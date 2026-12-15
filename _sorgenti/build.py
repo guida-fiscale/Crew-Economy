@@ -90,8 +90,11 @@ AVV = '''<div class="strip"><span class="code">AVVERTENZE</span></div><h2 class=
 <div class="cta cta-end"><a class="btn pri" href="home.html">Ho capito, vai alla Home</a></div>'''
 
 HOME = fill(open(D + '/home.html').read())
-DOMANDA = open(D + '/domanda.html').read()
+DOMANDA = open(D + '/domanda.html').read()  # il rimando al capitolo 1 e' aggiunto dopo la definizione di nextlink
 
+
+def nextlink(href, label):
+    return '<div class="next"><span class="next-l">Passaggio successivo</span><div class="cta cta-end"><a class="btn pri" href="%s">%s <span class="arr" aria-hidden="true">→</span></a></div></div>' % (href, label)
 CHAP = {
  1: ("Dall'imponibile all'imposta", 'LE BASI: FISCO E PREVIDENZA', 'Tutti i dipendenti · esempi da navigante', "Come dal lordo si arriva all'imponibile e dall'imponibile all'imposta."),
  2: ('I contributi INPS: chi paga cosa', 'LE BASI: FISCO E PREVIDENZA', 'Fondo Volo · personale di volo', 'Quanto versano il lavoratore e l\'azienda e quale parte dei contributi alimenta la pensione.'),
@@ -111,8 +114,9 @@ for n, (ttl, grp, scope, desc) in CHAP.items():
     subs = re.findall(r'<h3 id="([^"]+)">(.*?)</h3>', c)
     toc = ('<nav class="inchap" aria-label="In questo capitolo"><div class="inchap-h">In questo capitolo</div>' + ''.join(f'<a href="#{i}">{t}</a>' for i, t in subs) + '</nav>') if subs else ''
     strip = '<div class="strip"><span class="code">CAP. %02d</span><span class="grp">%s</span><span class="chip scope">%s</span><span class="meta">RIF. 2027</span></div>' % (n, grp, scope)
-    CHPAGES['capitolo-%d.html' % n] = ('%d. %s' % (n, ttl), strip + '<h2 id="s%d">%d. %s</h2>' % (n, n, ttl) + toc + c, desc)
+    CHPAGES['capitolo-%d.html' % n] = ('%d. %s' % (n, ttl), strip + '<h2 id="s%d">%d. %s</h2>' % (n, n, ttl) + toc + c + (nextlink('capitolo-%d.html' % (n + 1), 'Capitolo %d · %s' % (n + 1, CHAP[n + 1][0])) if n < 9 else nextlink('home.html', 'Torna alla Home')), desc)
 
+DOMANDA += nextlink('capitolo-1.html', "Capitolo 1 · " + CHAP[1][0])
 pages = {
  'index.html': ('Introduzione', INTROPAGE, 'Guida indipendente e gratuita per capire la busta paga del personale navigante.'),
  'home.html': ('Home', HOME, 'I capitoli della guida alla busta paga del personale navigante.'),

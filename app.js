@@ -54,3 +54,25 @@
   res.style.display='block';
  }
 })();
+(function(){
+ var r=document.getElementById('reg50-r'); if(!r)return;
+ var v=document.getElementById('reg50-v'),t=document.getElementById('reg50-t');
+ function irpef(x){var s=[[0,28000,.23],[28000,50000,.33],[50000,1e18,.43]],o=0;s.forEach(function(a){o+=Math.max(0,Math.min(x,a[1])-a[0])*a[2]});return o}
+ function col(L,q){var ip=L*q,inps=ip*.1351,imp=ip-inps,irp=irpef(imp*12)/12,net=L-inps-irp,tot=.38*ip;
+  return{lordo:L,esente:L-ip,prev:ip,inps:inps,imp:imp,irpef:irp,netto:net,az:.2522*ip,tot:tot,saldo:net+tot}}
+ function f(x,sg){var s=Math.abs(x).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');return(sg?(x>0.005?'+':x<-0.005?'−':''):'')+s+' €'}
+ function upd(){
+  var L=+r.value,a=col(L,1),b=col(L,.5);
+  v.textContent=String(L).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+'\u00a0\u20ac';
+  var ks=Object.keys(a);
+  ks.forEach(function(k){
+   var ca=document.querySelector('[data-c=a][data-r='+k+']'),cb=document.querySelector('[data-c=b][data-r='+k+']'),cd=document.querySelector('[data-c=d][data-r='+k+']');
+   if(ca)ca.textContent=f(a[k]);if(cb)cb.textContent=f(b[k]);if(cd)cd.textContent=k==='lordo'?'—':f(b[k]-a[k],true);
+  });
+  var d=b.netto-a.netto,mc=a.tot-b.tot,az=a.az-b.az,s=b.saldo-a.saldo;
+  var verdetto=s>=1?'un vantaggio positivo':s<=-1?'uno svantaggio: la tassazione agevolata risulta peggiore di quella al 100%':'sostanzialmente nullo';
+  t.innerHTML='Con il regime al 50% il lavoratore incassa subito <b>'+f(d)+' netti in più</b>. Ma alla pensione mancano <b>'+f(mc)+'</b> di contributi, di cui '+f(az)+' sono la quota dell’azienda. Sommando netto e contributi, il saldo è di <b>'+f(s,true)+'</b>: '+verdetto+(s>=1&&s<.1*d?' ma piccolo':'')+'.';
+  r.setAttribute('aria-valuetext',v.textContent);
+ }
+ r.addEventListener('input',upd);
+})();
