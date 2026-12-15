@@ -9,18 +9,26 @@
  var toc=document.getElementById('toc'),mb=document.getElementById('menuBtn');
  if(mb&&toc)mb.addEventListener('click',function(){toc.classList.toggle('open')});
 
- // riquadri a scomparsa: apri/chiudi tutti, e apri quello che contiene il punto raggiunto da un link o dalla ricerca
+ // schede (Approfondimento / Esempio / Da sapere): una alla volta, clic sulla scheda attiva per chiudere
  (function(){
-  var all=document.getElementById('toggleAll');
-  function det(){return document.querySelectorAll('details.more')}
-  if(all)all.addEventListener('click',function(){var open=all.getAttribute('data-open')!=='1';det().forEach(function(d){d.open=open});all.setAttribute('data-open',open?'1':'0');all.textContent=open?'Chiudi tutti i riquadri':'Apri tutti i riquadri'});
+  function sel(btn,on){
+   var g=btn.closest('.mtabs');if(!g)return;
+   g.querySelectorAll('.mtab').forEach(function(b){var p=document.getElementById(b.getAttribute('aria-controls'));var act=(b===btn&&on);b.setAttribute('aria-selected',act?'true':'false');b.tabIndex=0;if(p)p.hidden=!act});
+  }
+  document.querySelectorAll('.mtab').forEach(function(b){
+   b.addEventListener('click',function(){sel(b,b.getAttribute('aria-selected')!=='true')});
+   b.addEventListener('keydown',function(e){
+    var tabs=[].slice.call(b.parentNode.querySelectorAll('.mtab')),i=tabs.indexOf(b),n=null;
+    if(e.key==='ArrowRight')n=tabs[(i+1)%tabs.length];else if(e.key==='ArrowLeft')n=tabs[(i-1+tabs.length)%tabs.length];
+    if(n){e.preventDefault();n.focus();sel(n,true)}
+   });
+  });
   function reveal(){
    var id=decodeURIComponent(location.hash.slice(1));if(!id)return;
    var el=document.getElementById(id);if(!el)return;
-   var d=el.closest('details');while(d){d.open=true;d=d.parentElement&&d.parentElement.closest('details')}
+   var p=el.closest('.mpanel');if(p){var b=document.getElementById(p.getAttribute('aria-labelledby'));if(b)sel(b,true);el.scrollIntoView()}
   }
   window.addEventListener('hashchange',reveal);reveal();
-  window.addEventListener('beforeprint',function(){det().forEach(function(d){d.open=true})});
  })();
  var q=document.getElementById('q'),res=document.getElementById('results');
  if(!q||!window.SEARCH)return;

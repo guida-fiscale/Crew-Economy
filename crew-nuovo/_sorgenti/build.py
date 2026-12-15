@@ -15,6 +15,40 @@ IC = {
 }
 LAB = {'AP': 'Approfondimento', 'ES': 'Esempio pratico', 'DS': 'Da sapere'}
 def summ(k): return IC[k] + '<span class="lab">%s</span><span class="chev" aria-hidden="true"></span>' % LAB[k]
+ORDER = ['ap', 'es', 'ds']
+def tabs(html_):
+    soup = BeautifulSoup(html_, 'html.parser')
+    gid = [0]
+    def is_more(el): return getattr(el, 'name', None) == 'details' and 'more' in (el.get('class') or [])
+    for first in [d for d in soup.find_all('details') if is_more(d)]:
+        if first.parent is None or first.get('data-done'): continue
+        group = [first]; nxt = first.next_sibling
+        while nxt is not None:
+            if isinstance(nxt, str) and not nxt.strip(): nxt = nxt.next_sibling; continue
+            if is_more(nxt): group.append(nxt); nxt = nxt.next_sibling; continue
+            break
+        gid[0] += 1; g = gid[0]
+        by = {}
+        for d in group:
+            k = [c for c in d['class'] if c in ORDER][0]
+            summ = d.find('summary'); body = d.find('div', class_='more-b')
+            by.setdefault(k, []).append(body)
+        keys = [k for k in ORDER if k in by]
+        wrap = soup.new_tag('div', attrs={'class': 'mtabs', 'style': '--n:%d' % len(keys)})
+        bar = soup.new_tag('div', attrs={'class': 'mtab-bar', 'role': 'tablist'})
+        wrap.append(bar)
+        for k in keys:
+            btn = BeautifulSoup('<button type="button" role="tab" class="mtab %s" id="t%d%s" aria-controls="p%d%s" aria-selected="false">%s<span class="lab">%s</span></button>' % (k, g, k, g, k, IC[k.upper()], LAB[k.upper()]), 'html.parser')
+            bar.append(btn)
+        for k in keys:
+            pan = soup.new_tag('div', attrs={'class': 'mpanel %s' % k, 'role': 'tabpanel', 'id': 'p%d%s' % (g, k), 'aria-labelledby': 't%d%s' % (g, k), 'hidden': ''})
+            for body in by[k]:
+                for ch in list(body.children): pan.append(ch.extract())
+            wrap.append(pan)
+        first.insert_before(wrap)
+        for d in group: d.decompose()
+    return str(soup)
+
 def fill(t):
     for k in IC:
         t = t.replace('{{%s}}' % k, summ(k)).replace('{{IC_%s}}' % k, IC[k])
@@ -48,7 +82,7 @@ AVV = '''<div class="strip"><span class="code">AVVERTENZE</span></div><h2 class=
 HOME = fill(open(D + '/home.html').read())
 DOMANDA = open(D + '/domanda.html').read()
 
-c1 = fill(open(D + '/cap1.html').read())
+c1 = tabs(fill(open(D + '/cap1.html').read()))
 subs = re.findall(r'<h3 id="([^"]+)">(.*?)</h3>', c1)
 toc = '<nav class="inchap" aria-label="In questo capitolo"><div class="inchap-h">In questo capitolo</div>' + ''.join(f'<a href="#{i}">{t}</a>' for i, t in subs) + '</nav>'
 CAP1 = ('<div class="strip"><span class="code">CAP. 01</span><span class="grp">LE BASI: FISCO E PREVIDENZA</span><span class="chip scope">Tutti i dipendenti · esempi da navigante</span><span class="meta">RIF. 2027</span></div>'
