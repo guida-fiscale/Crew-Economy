@@ -77,7 +77,7 @@ INTRO = '''<section class="intro" id="intro"><h2 class="blk-h">Perché ho scritt
 <p>Per farlo, è necessario prima di tutto capire come è composto il nostro stipendio e quali meccanismi fiscali e previdenziali ne determinano il netto in busta paga.</p>
 <p>Vedremo come una parte del denaro che oggi percepiamo come stipendio non possa essere considerata, di fatto, reddito effettivamente disponibile. Si tratta di una quota che dovremmo accantonare autonomamente per compensare la minore contribuzione previdenziale e la conseguente riduzione della pensione futura.</p>
 <p>L'obiettivo finale è quindi cambiare il modo in cui leggiamo la nostra busta paga: comprendere che una parte del netto che percepiamo rappresenta, in realtà, una risorsa da destinare alla nostra futura pensione.</p>
-<div class="callout"><p><b>Una nota per il lettore:</b> chi non fosse interessato ad approfondire gli aspetti teorici, fiscali e previdenziali potrà andare direttamente al <a href="capitolo-9.html">capitolo 9</a>, dove verranno riassunti i concetti fondamentali e presentate alcune considerazioni pratiche e possibili soluzioni.</p></div>
+<div class="callout"><p><b>Una nota per il lettore:</b> chi non fosse interessato ad approfondire gli aspetti teorici, fiscali e previdenziali potrà andare direttamente al capitolo 9, dove verranno riassunti i concetti fondamentali e presentate alcune considerazioni pratiche e possibili soluzioni.</p></div>
 </section>
 <div class="cta cta-end"><a class="btn pri" href="avvertenze.html">Inizia la guida</a></div>'''
 
@@ -87,7 +87,7 @@ INTROPAGE = f'''<div class="hero">{hero_svg()}<div class="hero-in"><p class="kic
 AVV = '''<div class="strip"><span class="code">AVVERTENZE</span></div><h2 class="sec-h">Avvertenze</h2>
 <div class="callout"><p>Le informazioni contenute in questa guida hanno scopo puramente informativo e divulgativo e non costituiscono in alcun modo consulenza fiscale, contabile o legale. Sebbene il materiale sia stato redatto con la massima cura, la normativa fiscale è soggetta a continue evoluzioni e potrebbero essere presenti errori o imprecisioni: si consiglia pertanto di rivolgersi sempre a un professionista abilitato (come un commercialista o un CAF) per valutare la propria situazione specifica.</p>
 <p>Se dovessi riscontrare inesattezze o refusi nel testo, ti invito a segnalarli scrivendo a <a href="mailto:creweconomy@gmail.com">creweconomy@gmail.com</a> affinché possano essere verificati e corretti tempestivamente.</p></div>
-<div class="cta cta-end"><a class="btn pri" href="home.html">Ho capito, vai alla Home</a></div>'''
+<div class="cta cta-end"><a class="btn pri" href="home.html">Ho capito, vai alla Home</a><a class="btn" href="capitolo-9.html">Ho capito, vai alle implicazioni pratiche</a></div>'''
 
 HOME = fill(open(D + '/home.html').read())
 DOMANDA = open(D + '/domanda.html').read()  # il rimando al capitolo 1 e' aggiunto dopo la definizione di nextlink
