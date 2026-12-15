@@ -59,7 +59,17 @@ NAV = '''<a class="n0" href="index.html">Introduzione</a>
 <a class="n0" href="home.html">Home</a>
 <a class="ng" href="domanda.html">Perché la pensione sarà più bassa?</a>
 <a class="ng" href="home.html#basi">Le basi: fisco e previdenza</a>
-<a class="nc" href="capitolo-1.html"><span class="nn">1</span>Dall'imponibile all'imposta</a>'''
+<a class="nc" href="capitolo-1.html"><span class="nn">1</span>Dall'imponibile all'imposta</a>
+<a class="nc" href="capitolo-2.html"><span class="nn">2</span>I contributi INPS: chi paga cosa</a>
+<a class="nc" href="capitolo-3.html"><span class="nn">3</span>Capire la pensione contributiva</a>
+<a class="nc" href="capitolo-4.html"><span class="nn">4</span>Capire l'IRPEF</a>
+<a class="nc" href="capitolo-5.html"><span class="nn">5</span>Il regime al 50%</a>
+<a class="nc" href="capitolo-6.html"><span class="nn">6</span>Il TFR</a>
+<a class="nc" href="capitolo-7.html"><span class="nn">7</span>Fondaereo</a>
+<a class="ng" href="home.html#busta">La busta paga del navigante</a>
+<a class="nc" href="capitolo-8.html"><span class="nn">8</span>Le voci della busta paga</a>
+<a class="ng" href="home.html#pratica">Implicazioni pratiche</a>
+<a class="nc" href="capitolo-9.html"><span class="nn">9</span>Implicazioni pratiche</a>'''
 
 INTRO = '''<section class="intro" id="intro"><h2 class="blk-h">Perché ho scritto questa guida</h2>
 <p>Siamo tutti consapevoli che la nostra pensione non sarà in linea con gli stipendi percepiti durante la vita lavorativa.</p>
@@ -67,7 +77,7 @@ INTRO = '''<section class="intro" id="intro"><h2 class="blk-h">Perché ho scritt
 <p>Per farlo, è necessario prima di tutto capire come è composto il nostro stipendio e quali meccanismi fiscali e previdenziali ne determinano il netto in busta paga.</p>
 <p>Vedremo come una parte del denaro che oggi percepiamo come stipendio non possa essere considerata, di fatto, reddito effettivamente disponibile. Si tratta di una quota che dovremmo accantonare autonomamente per compensare la minore contribuzione previdenziale e la conseguente riduzione della pensione futura.</p>
 <p>L'obiettivo finale è quindi cambiare il modo in cui leggiamo la nostra busta paga: comprendere che una parte del netto che percepiamo rappresenta, in realtà, una risorsa da destinare alla nostra futura pensione.</p>
-<div class="callout"><p><b>Una nota per il lettore:</b> chi non fosse interessato ad approfondire gli aspetti teorici, fiscali e previdenziali potrà andare direttamente al capitolo 9, dove verranno riassunti i concetti fondamentali e presentate alcune considerazioni pratiche e possibili soluzioni.</p></div>
+<div class="callout"><p><b>Una nota per il lettore:</b> chi non fosse interessato ad approfondire gli aspetti teorici, fiscali e previdenziali potrà andare direttamente al <a href="capitolo-9.html">capitolo 9</a>, dove verranno riassunti i concetti fondamentali e presentate alcune considerazioni pratiche e possibili soluzioni.</p></div>
 </section>
 <div class="cta cta-end"><a class="btn pri" href="avvertenze.html">Inizia la guida</a></div>'''
 
@@ -82,19 +92,34 @@ AVV = '''<div class="strip"><span class="code">AVVERTENZE</span></div><h2 class=
 HOME = fill(open(D + '/home.html').read())
 DOMANDA = open(D + '/domanda.html').read()
 
-c1 = tabs(fill(open(D + '/cap1.html').read()))
-subs = re.findall(r'<h3 id="([^"]+)">(.*?)</h3>', c1)
-toc = '<nav class="inchap" aria-label="In questo capitolo"><div class="inchap-h">In questo capitolo</div>' + ''.join(f'<a href="#{i}">{t}</a>' for i, t in subs) + '</nav>'
-CAP1 = ('<div class="strip"><span class="code">CAP. 01</span><span class="grp">LE BASI: FISCO E PREVIDENZA</span><span class="chip scope">Tutti i dipendenti · esempi da navigante</span><span class="meta">RIF. 2027</span></div>'
-        "<h2 id=\"s1\">1. Dall'imponibile all'imposta</h2>" + toc + c1)
+CHAP = {
+ 1: ("Dall'imponibile all'imposta", 'LE BASI: FISCO E PREVIDENZA', 'Tutti i dipendenti · esempi da navigante', "Come dal lordo si arriva all'imponibile e dall'imponibile all'imposta."),
+ 2: ('I contributi INPS: chi paga cosa', 'LE BASI: FISCO E PREVIDENZA', 'Fondo Volo · personale di volo', 'Quanto versano il lavoratore e l\'azienda e quale parte dei contributi alimenta la pensione.'),
+ 3: ('Capire la pensione contributiva', 'LE BASI: FISCO E PREVIDENZA', 'Fondo Volo · personale di volo', 'Come i contributi diventano montante e il montante diventa pensione.'),
+ 4: ("Capire l'IRPEF", 'LE BASI: FISCO E PREVIDENZA', 'Tutti i dipendenti · esempi da navigante', 'Aliquota marginale e media, detrazioni e perché il regime al 50% riduce le imposte.'),
+ 5: ('Il regime al 50%', 'LE BASI: FISCO E PREVIDENZA', 'Personale navigante', 'Quanto vale davvero il vantaggio del regime al 50%, con un confronto concreto.'),
+ 6: ('Il trattamento di fine rapporto (TFR)', 'LE BASI: FISCO E PREVIDENZA', 'Tutti i dipendenti · esempi da navigante', 'Come si calcola il TFR del personale di volo, dove va e come viene tassato.'),
+ 7: ('Fondaereo: la previdenza complementare', 'LE BASI: FISCO E PREVIDENZA', 'Personale di volo', 'Contributi, vantaggio fiscale e limiti di deducibilità del fondo pensione del personale di volo.'),
+ 8: ('Le voci della busta paga', 'LA BUSTA PAGA DEL NAVIGANTE', 'Personale navigante', 'Le voci fisse, variabili e straordinarie del cedolino del navigante e la loro quota imponibile.'),
+ 9: ('Implicazioni pratiche', 'IMPLICAZIONI PRATICHE', 'Personale navigante', 'Cosa fare in pratica: quanto accantonare e che pensione aspettarsi.'),
+}
+CHPAGES = {}
+for n, (ttl, grp, scope, desc) in CHAP.items():
+    raw = open(D + '/cap%d.html' % n).read()
+    raw = raw.replace('{{S91}}', open(D + '/schema_9-1.html').read()).replace('{{S92}}', open(D + '/schema_9-2.html').read())
+    c = tabs(fill(raw))
+    subs = re.findall(r'<h3 id="([^"]+)">(.*?)</h3>', c)
+    toc = ('<nav class="inchap" aria-label="In questo capitolo"><div class="inchap-h">In questo capitolo</div>' + ''.join(f'<a href="#{i}">{t}</a>' for i, t in subs) + '</nav>') if subs else ''
+    strip = '<div class="strip"><span class="code">CAP. %02d</span><span class="grp">%s</span><span class="chip scope">%s</span><span class="meta">RIF. 2027</span></div>' % (n, grp, scope)
+    CHPAGES['capitolo-%d.html' % n] = ('%d. %s' % (n, ttl), strip + '<h2 id="s%d">%d. %s</h2>' % (n, n, ttl) + toc + c, desc)
 
 pages = {
  'index.html': ('Introduzione', INTROPAGE, 'Guida indipendente e gratuita per capire la busta paga del personale navigante.'),
  'home.html': ('Home', HOME, 'I capitoli della guida alla busta paga del personale navigante.'),
  'domanda.html': ('Perché la pensione sarà più bassa?', DOMANDA, 'La risposta in breve alla domanda da cui parte la guida.'),
- 'capitolo-1.html': ("1. Dall'imponibile all'imposta", CAP1, "Come dal lordo si arriva all'imponibile e dall'imponibile all'imposta."),
  'avvertenze.html': ('Avvertenze', AVV, 'Avvertenze e informazioni sull\'uso della guida.'),
 }
+pages.update(CHPAGES)
 search = []
 for f, (title, body, desc) in pages.items():
     nav = re.sub(r'<a ([^>]*href="%s")' % re.escape(f), r'<a aria-current="page" \1', NAV)
