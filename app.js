@@ -59,11 +59,11 @@
  var v=document.getElementById('reg50-v'),t=document.getElementById('reg50-t');
  function irpef(x){var s=[[0,28000,.23],[28000,50000,.33],[50000,1e18,.43]],o=0;s.forEach(function(a){o+=Math.max(0,Math.min(x,a[1])-a[0])*a[2]});return o}
  function detr(r){var b=0,u=0;if(r<=15000)b=1955;else if(r<=28000)b=1910+1190*(28000-r)/13000;else if(r<=50000)b=1910*(50000-r)/22000;if(r>20000&&r<=32000)u=1000;else if(r>32000&&r<40000)u=1000*(40000-r)/8000;return b+u}
- function col(L,q){var ip=L*q,inps=ip*.1351,imp=ip-inps,lor=irpef(imp*12)/12,d=Math.min(lor,detr(imp*12)/12),irp=lor-d,net=L-inps-irp,tot=.38*ip;
-  return{lordo:L,esente:L-ip,prev:ip,inps:inps,imp:imp,lorda:lor,detr:d,irpef:irp,netto:net,az:.2522*ip,tot:tot,saldo:net+tot}}
+ function col(L,q){var ip=L*q,cp=Math.min(ip,122295/12),inps=cp*.1351,imp=ip-inps,lor=irpef(imp*12)/12,d=Math.min(lor,detr(imp*12)/12),irp=lor-d,net=L-inps-irp,tot=.38*cp;
+  return{lordo:L,esente:L-ip,prev:cp,inps:inps,imp:imp,lorda:lor,detr:d,irpef:irp,netto:net,az:.2522*cp,tot:tot,saldo:net+tot}}
  function f(x,sg){var s=Math.abs(x).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');return(sg?(x>0.005?'+':x<-0.005?'−':''):'')+s+' €'}
  function upd(){
-  var L=+r.value,a=col(L,1),b=col(L,.5);
+  var p=+r.value,L=p<=60?2000+100*p:8000+200*(p-60),a=col(L,1),b=col(L,.5),m=document.getElementById('reg50-m');if(m){if(L*1>122295/12){m.hidden=false;m.textContent='Con questo lordo l’imponibile previdenziale al 100% supera il massimale: sulla parte eccedente non si versano contributi, né dal lavoratore né dall’azienda. Per questo la riga «Imponibile previdenziale» è limitata a '+f(122295/12)+' al mese.'}else m.hidden=true}
   v.textContent=String(L).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+'\u00a0\u20ac';
   var ks=Object.keys(a);
   ks.forEach(function(k){
