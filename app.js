@@ -68,7 +68,8 @@
   var ks=Object.keys(a);
   ks.forEach(function(k){
    var ca=document.querySelector('[data-c=a][data-r='+k+']'),cb=document.querySelector('[data-c=b][data-r='+k+']'),cd=document.querySelector('[data-c=d][data-r='+k+']');
-   if(ca)ca.textContent=f(a[k]);if(cb)cb.textContent=f(b[k]);if(cd)cd.textContent=k==='lordo'?'—':f(b[k]-a[k],true);
+   if(ca)ca.textContent=f(a[k]);if(cb)cb.textContent=f(b[k]);
+   if(cd){var E={inps:a.inps-b.inps,irpef:a.irpef-b.irpef,tot:b.tot-a.tot,saldo:b.saldo-a.saldo};cd.textContent=(k in E)?f(E[k],true):'\u2014'}
   });
   var d=b.netto-a.netto,mc=a.tot-b.tot,az=a.az-b.az,s=b.saldo-a.saldo;
   var verdetto=s>=1?'un vantaggio positivo':s<=-1?'uno svantaggio: la tassazione agevolata risulta peggiore di quella al 100%':'sostanzialmente nullo';

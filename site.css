@@ -234,3 +234,4 @@ mark.todo{background:#ffe08a;color:#111;padding:0 4px;border-radius:3px}
 .slider label{display:block;font-size:14.5px;margin-bottom:8px}
 .slider input[type=range]{width:100%;accent-color:var(--es,#1f8a5b);height:28px;cursor:pointer}
 @media print{.slider{display:none}}
+
