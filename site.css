@@ -199,7 +199,7 @@ details.more[open] .chev{transform:rotate(-135deg)}
 .legend .lg.ap{color:var(--ap);background:var(--apbg)}
 .legend .lg.es{color:var(--es);background:var(--esbg)}
 .legend .lg.ds{color:var(--ds);background:var(--dsbg)}
-.legend li b{display:block}
+.legend li b{display:inline}
 .btn-all{font:inherit;font-size:13.5px;border:1px solid var(--line);background:transparent;color:var(--link);border-radius:8px;padding:6px 12px;cursor:pointer}
 .btn-all:hover{border-color:var(--amber)}
 /* varie */
@@ -216,3 +216,4 @@ mark.todo{background:#ffe08a;color:#111;padding:0 4px;border-radius:3px}
 .part-h{display:flex;align-items:center;gap:10px;font-size:20px;margin:0 0 6px;padding:0;border:0}
 .part-h .pn{display:inline-flex;width:28px;height:28px;align-items:center;justify-content:center;background:var(--navy);color:#fff;border-left:3px solid var(--amber);border-radius:4px;font-family:var(--mono);font-size:13px}
 .part-d{margin:0 0 12px;color:var(--muted);font-size:15px}
+.toggle-row{margin:0 0 14px}

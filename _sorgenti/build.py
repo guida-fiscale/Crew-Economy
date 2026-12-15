@@ -45,7 +45,7 @@ AVV = '''<div class="strip"><span class="code">AVVERTENZE</span></div><h2 class=
 <p>Se dovessi riscontrare inesattezze o refusi nel testo, ti invito a segnalarli scrivendo a <a href="mailto:creweconomy@gmail.com">creweconomy@gmail.com</a> affinché possano essere verificati e corretti tempestivamente.</p></div>
 <div class="cta cta-end"><a class="btn pri" href="home.html">Ho capito, vai alla Home</a></div>'''
 
-HOME = open(D + '/home.html').read()
+HOME = fill(open(D + '/home.html').read())
 DOMANDA = open(D + '/domanda.html').read()
 
 c1 = fill(open(D + '/cap1.html').read())
