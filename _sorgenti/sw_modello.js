@@ -16,16 +16,27 @@ self.addEventListener('activate', function (e) {
 
 self.addEventListener('message', function (e) { if (e.data === 'aggiorna') self.skipWaiting(); });
 
-// prima la copia salvata (funziona offline), poi la rete; le pagine mancanti ripiegano sulla Home
+// pagine: prima la rete (si vedono subito le modifiche), la copia salvata solo offline.
+// altri file: prima la copia della stessa versione (?v=...), poi la rete, offline qualsiasi copia.
 self.addEventListener('fetch', function (e) {
   var r = e.request;
   if (r.method !== 'GET' || new URL(r.url).origin !== self.location.origin) return;
-  e.respondWith(caches.open(CACHE).then(function (c) {
-    return c.match(r, { ignoreSearch: true }).then(function (hit) {
-      if (hit) return hit;
-      return fetch(r).catch(function () {
-        return r.mode === 'navigate' ? c.match('home.html') : Response.error();
+  if (r.mode === 'navigate') {
+    e.respondWith(fetch(r).then(function (res) {
+      if (res.ok) { var copia = res.clone(); caches.open(CACHE).then(function (c) { c.put(r, copia); }); }
+      return res;
+    }).catch(function () {
+      return caches.open(CACHE).then(function (c) {
+        return c.match(r, { ignoreSearch: true }).then(function (hit) { return hit || c.match('home.html'); });
       });
+    }));
+    return;
+  }
+  e.respondWith(caches.open(CACHE).then(function (c) {
+    return c.match(r).then(function (hit) {
+      if (hit) return hit;
+      return fetch(r).then(function (res) { if (res.ok) c.put(r, res.clone()); return res; })
+        .catch(function () { return c.match(r, { ignoreSearch: true }).then(function (h) { return h || Response.error(); }); });
     });
   }));
 });
