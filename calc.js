@@ -98,7 +98,7 @@
       p.passaggi.eta.forEach(function (e, i) { if (e < p.etaPensione) tratti.push([qs[i + 1], Math.max(0, e - p.etaInizio)]); });
     }
     var pc = percorso(p.carriera, anni, tratti);
-    var montINPS = 0, F = 0, A = 0, CF = 0, CA = 0, ultimo = null, rF = p.rendF, rA = p.rendA;
+    var montINPS = 0, F = 0, A = 0, CF = 0, CA = 0, VOL = 0, RISP = 0, ultimo = null, rF = p.rendF, rA = p.rendA;
     pc.forEach(function (x, y) {
       var t = T[x.q], k = Math.min(x.anz, 27), eta = p.etaInizio + y;
       var fisso = 14 * (t.base[k] + t.ivmg[k]), ivoA = 12 * ivo(x.q, x.anz, p.ore);
@@ -112,10 +112,22 @@
       var impIrpef = impPrev - inps - lav + Math.max(0, lav + az - P.limiteDed);
       var irpefN = Math.max(0, irpef(impIrpef) - detrLav(impIrpef)), addiz = P.addiz * impIrpef;
       var netto = lordo - inps - lav - irpefN - addiz - 12 * P.speseFuoriBase;
-      var acc = p.pctAccantona * netto;
+      var acc = p.pctAccantona * netto, vol = 0, risp = 0;
+      if (p.volFondo) {
+        // l'accantonamento va prima in Fondaereo, fino al limite di deducibilità. Il versamento si deduce:
+        // a parità di sacrificio (acc), si versa anche l'imposta risparmiata, quindi vol = quota netta + risparmio.
+        var spazio = Math.max(0, P.limiteDed - lav - az);
+        var sv = function (v) { var i2 = impIrpef - v; return (irpefN + addiz) - (Math.max(0, irpef(i2) - detrLav(i2)) + P.addiz * i2); };
+        if (spazio > 0) {
+          if (spazio - sv(spazio) <= acc) { vol = spazio; risp = sv(spazio); }
+          else { vol = acc; for (var it = 0; it < 30; it++) vol = Math.min(spazio, acc + sv(vol)); risp = vol - acc; }
+        }
+      }
       montINPS = montINPS * (1 + P.rivalINPS) + P.computo * prevCap;
-      F = F * (1 + rF) + lav + az; CF += lav + az;
-      A = A * (1 + rA) + acc; CA += acc;
+      var accF = vol - risp; // parte del sacrificio netto finita in Fondaereo
+      F = F * (1 + rF) + lav + az + vol; CF += lav + az + vol;
+      A = A * (1 + rA) + acc - accF; CA += acc - accF;
+      VOL += vol; RISP += risp;
       ultimo = { q: x.q, anz: x.anz, lordoMese: lordo / 12, nettoMese: (netto - acc) / 12, nettoPrimaMese: netto / 12, accMese: acc / 12 };
     });
     var bonus = Math.min(5, Math.floor(anni / 5)), etaCoef = Math.min(71, p.etaPensione + bonus);
@@ -126,7 +138,7 @@
       anni: anni, bonus: bonus, etaCoef: etaCoef, ultimo: ultimo,
       pensINPSLordaMese: pensLorda / 12, pensINPSMese: pensNetta / 12,
       F: F, A: A, CF: CF, CA: CA, M: F + A, tFondo: tFondo, rend: rA, etaPensione: p.etaPensione,
-      accMedioMese: CA / (anni * 12),
+      accMedioMese: (CA + VOL - RISP) / (anni * 12), volMedioMese: VOL / (anni * 12), rispMedioMese: RISP / (anni * 12),
       tassoINPS: (pensNetta / 12) / ultimo.nettoMese
     };
   }
@@ -240,7 +252,7 @@
       limiti(ei, ep); disegna();
       var pass = { linea: ruolo.value, eta: cab() ? [st.v[0], st.v[1]] : [st.v[0]] };
       var p = { etaInizio: ei, etaPensione: ep, carriera: ruolo.value === 'condotta' ? 'FO-CPT' : 'AV-CC-CCS', passaggi: pass, ore: Math.max(30, Math.min(100, num('c-ore', 60))),
-        pctAccantona: Math.max(0, Math.min(50, num('c-acc', 10))) / 100, rendF: Math.max(0, Math.min(10, num('c-rendF', 3))) / 100, rendA: Math.max(0, Math.min(10, num('c-rendA', 4))) / 100, fondaereo: $('c-fondo').checked };
+        pctAccantona: Math.max(0, Math.min(50, num('c-acc', 10))) / 100, rendF: Math.max(0, Math.min(10, num('c-rendF', 3))) / 100, rendA: Math.max(0, Math.min(10, num('c-rendA', 4))) / 100, fondaereo: $('c-fondo').checked, volFondo: $('c-vol').checked };
       var res = calcola(p), zero = calcola(Object.assign({}, p, { pctAccantona: 0 }));
       $('o-anni').textContent = res.anni + ' anni';
       $('o-ultimo').textContent = eur(res.ultimo.nettoPrimaMese);
@@ -249,6 +261,8 @@
       $('o-inps').textContent = eur(res.pensINPSMese);
       $('o-tinps').textContent = pct(res.tassoINPS);
       $('o-tinps0').textContent = pct(zero.tassoINPS);
+      $('o-vol').textContent = eur(res.volMedioMese); $('o-risp').textContent = eur(res.rispMedioMese);
+      $('r-vol').hidden = $('r-risp').hidden = !p.volFondo;
       $('o-mf').textContent = eur(res.F); $('o-ma').textContent = eur(res.A); $('o-mt').textContent = eur(res.M);
       $('o-coef').textContent = (res.bonus ? ' (età considerata ' + res.etaCoef + ' anni grazie alla regola del Fondo Volo)' : '');
       // paragrafo 9.5
