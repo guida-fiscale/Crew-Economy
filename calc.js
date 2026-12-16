@@ -1,0 +1,218 @@
+/* Calcolatore della pensione – capitolo 9 della guida Crew-Economy.
+   Motore e interfaccia. Il motore funziona anche in Node (usato da build.py per la tabella del paragrafo 9.3).
+   Tabelle retributive: Accordo integrativo ITA, settembre 2026 (Allegato A), medio raggio per i piloti. */
+(function (root) {
+  'use strict';
+
+  // ---------- dati: [stipendio base x14, IVMG x14, tariffa IVO di riferimento] per anzianità 0..27 ----------
+  var T = {
+    FO: {
+      base: [912.42,918.36,924.30,930.24,936.19,942.13,971.06,1000.42,1029.35,1058.28,1087.23,1116.16,1145.51,1174.45,1203.40,1232.32,1261.27,1290.61,1319.56,1348.90,1377.84,1406.78,1436.14,1465.07,1494.00,1522.94,1551.87,1580.80],
+      ivmg: [2793.63,2820.62,2847.62,2874.62,2901.61,2928.61,3081.19,3204.28,3355.34,3474.90,3624.49,3740.93,3891.56,4004.22,4153.65,4260.67,4408.59,4512.18,4658.24,4755.84,4900.74,4994.86,5138.29,5227.51,5369.02,5458.24,5547.46,5636.88],
+      r0: [27.38,27.55,27.70,27.85,28.00,28.16,28.52,28.90,29.27,29.66,30.03,30.50,30.95,31.42,31.88,32.34,32.80,33.27,33.72,34.19,34.66,35.11,35.58,36.04,36.50,36.96,37.43,37.90],
+      r: [44.66,44.91,45.16,45.40,45.65,45.90,46.50,47.12,47.72,48.36,48.96,49.72,50.46,51.22,51.98,52.72,53.48,54.24,54.98,55.74,56.50,57.24,58.00,58.76,59.50,60.26,61.02,61.78],
+      pilota: true
+    },
+    CPT: {
+      base: [1143.02,1175.23,1207.44,1239.65,1271.86,1304.07,1344.33,1384.60,1424.86,1465.12,1504.99,1545.64,1585.52,1626.16,1666.05,1706.30,1746.18,1786.82,1826.71,1867.34,1907.22,1947.48,1987.75,2028.01,2068.64,2108.90,2149.17,2189.43],
+      ivmg: [3902.76,3984.72,4068.40,4153.70,4241.06,4330.12,4556.28,4739.96,4965.63,5163.26,5365.13,5537.95,5758.16,5924.46,6142.56,6302.55,6506.51,6672.26,6886.85,7033.64,7245.44,7388.00,7597.08,7731.88,7861.84,8011.22,8139.40,8269.56],
+      r0: [43.00,43.86,44.73,45.59,46.46,47.32,48.31,49.32,50.32,51.31,52.30,53.32,54.33,55.33,56.37,57.37,58.38,59.38,60.41,61.42,62.42,63.43,64.46,65.47,66.47,67.48,68.48,69.49],
+      r: [71.83,73.27,74.72,76.16,77.61,79.05,80.71,82.39,84.07,85.72,87.38,89.08,90.76,92.44,94.16,95.84,97.52,99.20,100.92,102.60,104.28,105.96,107.68,109.37,111.04,112.72,114.40,116.08],
+      pilota: true
+    },
+    AV: {
+      base: [749.81,771.59,793.25,814.93,836.60,858.27,895.33,931.88,968.08,979.46,990.60,1001.74,1012.68,1023.38,1033.87,1044.28,1054.45,1064.49,1074.35,1084.04,1093.55,1102.87,1111.99,1121.00,1129.80,1138.81,1147.82,1156.82],
+      ivmg: [730.64,750.94,771.24,791.56,811.85,832.16,878.03,907.58,951.06,962.80,989.12,995.90,1017.74,1024.09,1046.06,1052.07,1074.21,1079.82,1102.08,1107.63,1130.01,1134.87,1157.39,1161.83,1186.96,1191.42,1195.86,1200.30],
+      r: [8.51,8.65,8.79,8.93,9.07,9.21,9.57,9.83,10.10,10.37,10.64,10.76,10.88,11.00,11.12,11.24,11.36,11.48,11.60,11.73,11.85,11.97,12.09,12.21,12.41,12.53,12.65,12.77]
+    },
+    CC: {
+      base: [759.16,781.15,803.13,825.11,847.10,869.08,906.58,943.58,980.28,991.87,1003.30,1014.60,1025.51,1036.53,1047.26,1057.85,1068.26,1078.49,1088.56,1098.57,1108.25,1117.79,1127.12,1136.33,1145.16,1154.70,1164.26,1173.78],
+      ivmg: [832.12,853.42,874.74,896.05,917.36,938.67,984.30,1014.07,1058.33,1068.21,1083.80,1100.43,1123.19,1130.51,1153.60,1159.97,1183.12,1188.81,1212.40,1218.10,1241.52,1247.29,1269.58,1273.02,1302.14,1307.90,1313.67,1319.44],
+      r: [9.84,9.95,10.06,10.18,10.29,10.40,10.64,10.82,11.00,11.19,11.38,11.49,11.60,11.73,11.84,11.96,12.07,12.18,12.30,12.42,12.53,12.67,12.74,12.82,13.11,13.25,13.39,13.53]
+    },
+    CCS: {
+      base: [768.42,790.71,813.00,835.29,857.58,879.87,917.77,955.19,992.45,1004.28,1015.93,1027.39,1038.33,1049.71,1060.65,1071.40,1082.09,1092.47,1102.74,1113.00,1122.96,1132.68,1142.28,1151.68,1160.50,1170.90,1181.27,1191.63],
+      ivmg: [933.88,956.14,978.40,1000.60,1022.92,1045.18,1089.00,1119.67,1161.88,1173.56,1197.70,1205.25,1229.22,1236.63,1260.96,1267.55,1292.06,1298.10,1322.72,1328.50,1353.34,1359.72,1382.07,1384.22,1417.61,1423.40,1429.19,1434.98],
+      r: [11.18,11.26,11.34,11.43,11.51,11.59,11.69,11.80,11.90,12.01,12.12,12.23,12.34,12.45,12.56,12.67,12.78,12.89,13.00,13.11,13.22,13.37,13.40,13.43,13.82,13.93,14.04,14.15]
+    }
+  };
+
+  // carriere: qualifica in ciascun tratto, con il passaggio espresso come quota della carriera
+  var CARRIERE = {
+    'AV': { nome: 'AV', tratti: [['AV', 0]] },
+    'AV-CC': { nome: 'AV → CC', tratti: [['AV', 0], ['CC', 10 / 37]] },
+    'AV-CC-CCS': { nome: 'AV → CC → CCS', tratti: [['AV', 0], ['CC', 10 / 37], ['CCS', 20 / 37]] },
+    'FO': { nome: 'FO', tratti: [['FO', 0]] },
+    'FO-CPT': { nome: 'FO → CPT', tratti: [['FO', 0], ['CPT', 13 / 37]] }
+  };
+  var PER_RUOLO = { AV: ['AV', 'AV-CC', 'AV-CC-CCS'], CC: ['AV-CC', 'AV-CC-CCS'], CCS: ['AV-CC-CCS'], FO: ['FO', 'FO-CPT'], CPT: ['FO-CPT'] };
+
+  // parametri fissi
+  var P = {
+    inps: 0.1351, computo: 0.33, massimale: 122295, rivalINPS: 0.01, addiz: 0.025,
+    diariaGiorno: 51, giorni: 18, quotaDiarieImponibile: 1 / 6, speseFuoriBase: 500,
+    limiteDed: 5300, respGiorno: { CC: 10.50, CCS: 14.00 }, eta90: 90, impCedole: 0.125, impETF: 0.26,
+    coefINPS: { 62: 0.04725, 63: 0.04863, 64: 0.05009, 65: 0.05166, 66: 0.05334, 67: 0.05514, 68: 0.05707, 69: 0.05914, 70: 0.06139, 71: 0.06382 },
+    // stima dei coefficienti di rendita vitalizia (convenzione Fondaereo-UnipolSAI non disponibile): annuo, per età
+    coefVit: { 62: 0.0375, 63: 0.0387, 64: 0.0399, 65: 0.0412, 66: 0.0426, 67: 0.0440 }
+  };
+
+  function irpef(x) { var s = [[0, 28000, .23], [28000, 50000, .33], [50000, 1e18, .43]], o = 0; s.forEach(function (a) { o += Math.max(0, Math.min(x, a[1]) - a[0]) * a[2]; }); return o; }
+  function detrLav(r) { var b = 0, u = 0; if (r <= 15000) b = 1955; else if (r <= 28000) b = 1910 + 1190 * (28000 - r) / 13000; else if (r <= 50000) b = 1910 * (50000 - r) / 22000; if (r > 20000 && r <= 32000) u = 1000; else if (r > 32000 && r < 40000) u = 1000 * (40000 - r) / 8000; return b + u; }
+  function detrPens(r) { if (r <= 8500) return 1955; if (r <= 28000) return 700 + 1255 * (28000 - r) / 19500; if (r <= 50000) return 700 * (50000 - r) / 22000; return 0; }
+  function nettoPensione(lordo) { var i = Math.max(0, irpef(lordo) - detrPens(lordo)); return lordo - i - P.addiz * lordo; }
+
+  function ivo(q, anz, ore) {
+    var t = T[q], k = Math.min(anz, 27), h = Math.max(0, ore), o = 0, bande;
+    if (t.pilota) bande = [[30, 32, t.r0[k]], [32, 50, t.r[k]], [50, 70, 1.5 * t.r[k]], [70, 1e9, 2 * t.r[k]]];
+    else bande = [[30, 40, t.r[k]], [40, 60, 2 * t.r[k]], [60, 70, 3 * t.r[k]], [70, 80, 4 * t.r[k]], [80, 1e9, 8 * t.r[k]]];
+    bande.forEach(function (b) { o += Math.max(0, Math.min(h, b[1]) - b[0]) * b[2]; });
+    return o;
+  }
+
+  // anno per anno: qualifica e anzianità retributiva (nomina a CPT: anzianità al 75%, taglio max 3 anni, recuperato dal 6° all'8° anno)
+  function percorso(carriera, anni) {
+    var tr = CARRIERE[carriera].tratti, out = [], cambi = tr.map(function (x) { return Math.round(x[1] * anni); });
+    var taglio = 0, nomina = -1;
+    for (var y = 0; y < anni; y++) {
+      var j = 0; for (var i = 0; i < tr.length; i++) if (y >= cambi[i]) j = i;
+      var q = tr[j][0], anz = y;
+      if (q === 'CPT') {
+        if (nomina < 0) { nomina = y; taglio = Math.min(3, Math.round(0.25 * y)); }
+        var t = y - nomina, rec = t < 5 ? 0 : Math.min(taglio, Math.round(taglio * (t - 4) / 3));
+        anz = y - taglio + rec;
+      }
+      out.push({ q: q, anz: Math.max(0, anz) });
+    }
+    return out;
+  }
+
+  /* p: { etaInizio, etaPensione, carriera, ore, pctAccantona (0..1), rend (es. 0.04), fondaereo (bool) } */
+  function calcola(p) {
+    var anni = Math.max(1, p.etaPensione - p.etaInizio), pc = percorso(p.carriera, anni);
+    var montINPS = 0, F = 0, A = 0, CF = 0, CA = 0, ultimo = null, r = p.rend;
+    pc.forEach(function (x, y) {
+      var t = T[x.q], k = Math.min(x.anz, 27), eta = p.etaInizio + y;
+      var fisso = 14 * (t.base[k] + t.ivmg[k]), ivoA = 12 * ivo(x.q, x.anz, p.ore);
+      var diarie = 12 * P.diariaGiorno * P.giorni, diarieImp = diarie * P.quotaDiarieImponibile;
+      var resp = 12 * P.giorni * (P.respGiorno[x.q] || 0); // indennità giornaliera da responsabile di cabina, imponibile al 50%
+      var lordo = fisso + ivoA + diarie + resp;
+      var impPrev = 14 * t.base[k] + 0.5 * (14 * t.ivmg[k] + ivoA + resp) + diarieImp;
+      var prevCap = Math.min(impPrev, P.massimale), inps = P.inps * prevCap;
+      var retTFR = fisso, lav = 0, az = 0;
+      if (p.fondaereo) { lav = 0.02 * retTFR; az = (eta >= 50 && y >= 2 ? 0.04 : 0.03) * retTFR; }
+      var impIrpef = impPrev - inps - lav + Math.max(0, lav + az - P.limiteDed);
+      var irpefN = Math.max(0, irpef(impIrpef) - detrLav(impIrpef)), addiz = P.addiz * impIrpef;
+      var netto = lordo - inps - lav - irpefN - addiz - 12 * P.speseFuoriBase;
+      var acc = p.pctAccantona * netto;
+      montINPS = montINPS * (1 + P.rivalINPS) + P.computo * prevCap;
+      F = F * (1 + r) + lav + az; CF += lav + az;
+      A = A * (1 + r) + acc; CA += acc;
+      ultimo = { q: x.q, anz: x.anz, lordoMese: lordo / 12, nettoMese: (netto - acc) / 12, nettoPrimaMese: netto / 12, accMese: acc / 12 };
+    });
+    var bonus = Math.min(5, Math.floor(anni / 5)), etaCoef = Math.min(71, p.etaPensione + bonus);
+    var pensLorda = montINPS * (P.coefINPS[etaCoef] || P.coefINPS[62]);
+    var pensNetta = nettoPensione(pensLorda);
+    var tFondo = Math.max(0.09, 0.15 - 0.003 * Math.max(0, anni - 15));
+    return {
+      anni: anni, bonus: bonus, etaCoef: etaCoef, ultimo: ultimo,
+      pensINPSLordaMese: pensLorda / 12, pensINPSMese: pensNetta / 12,
+      F: F, A: A, CF: CF, CA: CA, M: F + A, tFondo: tFondo, rend: r, etaPensione: p.etaPensione,
+      tassoINPS: (pensNetta / 12) / ultimo.nettoMese
+    };
+  }
+
+  /* uso del montante (paragrafo 9.5): quote di vitalizio, prelievo fino a 90 anni, cedole. Ripartizione uguale sui due "salvadanai". */
+  function uso(res, q) {
+    var r = res.rend, eta = res.etaPensione, n = Math.max(1, P.eta90 - eta), cv = P.coefVit[Math.min(67, Math.max(62, eta))];
+    var tot = q.vit + q.pre + q.ced || 1, a = { vit: q.vit / tot, pre: q.pre / tot, ced: q.ced / tot };
+    function parte(share) {
+      var f = res.F * share, aa = res.A * share; // quote dei due salvadanai
+      return { f: f, a: aa };
+    }
+    // 1. vitalizio Fondaereo: la parte da contributi dedotti è tassata all'aliquota del fondo
+    var pv = parte(a.vit), vit = (pv.f * cv) * (1 - res.tFondo) + pv.a * cv;
+    // 2 e 3: la parte che viene dal fondo esce come capitale (tassata all'aliquota del fondo), il resto è già netto
+    function capitaleNetto(pp) { return pp.f * (1 - res.tFondo) + pp.a; }
+    var pp = parte(a.pre), X2 = capitaleNetto(pp), W = r > 0 ? X2 * r / (1 - Math.pow(1 + r, -n)) : X2 / n;
+    var contrib2 = (res.CF * a.pre) * (1 - res.tFondo) + res.CA * a.pre, guad = Math.max(0, 1 - contrib2 / (n * W || 1));
+    var pre = W * (1 - P.impETF * guad);
+    var pc = parte(a.ced), X3 = capitaleNetto(pc), ced = X3 * r * (1 - P.impCedole);
+    var base = res.ultimo.nettoMese, inps = res.pensINPSMese;
+    function tasso(annuo) { return (inps + annuo / 12) / base; }
+    return {
+      quote: a, n: n, coefVit: cv,
+      vitMese: vit / 12, preMese: pre / 12, cedMese: ced / 12, capitaleIntegro: X3,
+      totMese: (vit + pre + ced) / 12,
+      tassoVit: tasso(vit), tassoPre: tasso(pre), tassoCed: tasso(ced), tassoTot: tasso(vit + pre + ced),
+      avvisoFondo: res.F > 0 && a.vit < 0.5
+    };
+  }
+
+  // solo il montante intero in una sola opzione (per i confronti)
+  function opzioniPure(res) {
+    return {
+      vit: uso(res, { vit: 1, pre: 0, ced: 0 }),
+      pre: uso(res, { vit: 0, pre: 1, ced: 0 }),
+      ced: uso(res, { vit: 0, pre: 0, ced: 1 })
+    };
+  }
+
+  var API = { T: T, CARRIERE: CARRIERE, PER_RUOLO: PER_RUOLO, P: P, calcola: calcola, uso: uso, opzioniPure: opzioniPure };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+  root.CrewCalc = API;
+
+  // ---------------------------------- interfaccia ----------------------------------
+  if (typeof document === 'undefined') return;
+  function eur(x) { return Math.round(x).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' €'; }
+  function pct(x) { return Math.round(x * 100) + '%'; }
+  function $(id) { return document.getElementById(id); }
+  function init() {
+    var box = $('calc9'); if (!box) return;
+    var ruolo = $('c-ruolo'), car = $('c-carriera');
+    function riempiCarriere() {
+      var v = car.value; car.innerHTML = '';
+      PER_RUOLO[ruolo.value].forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = CARRIERE[k].nome; car.appendChild(o); });
+      if (PER_RUOLO[ruolo.value].indexOf(v) >= 0) car.value = v;
+    }
+    function num(id, def) { var x = parseFloat(String($(id).value).replace(',', '.')); return isFinite(x) ? x : def; }
+    function upd() {
+      var ei = Math.round(num('c-inizio', 25)), ep = Math.round(num('c-pensione', 62));
+      ei = Math.max(18, Math.min(50, ei)); ep = Math.max(Math.max(62, ei + 5), Math.min(67, ep));
+      var p = { etaInizio: ei, etaPensione: ep, carriera: car.value, ore: Math.max(30, Math.min(100, num('c-ore', 60))),
+        pctAccantona: Math.max(0, Math.min(50, num('c-acc', 10))) / 100, rend: Math.max(0, Math.min(10, num('c-rend', 4))) / 100, fondaereo: $('c-fondo').checked };
+      var res = calcola(p), zero = calcola(Object.assign({}, p, { pctAccantona: 0 }));
+      $('o-anni').textContent = res.anni + ' anni';
+      $('o-ultimo').textContent = eur(res.ultimo.nettoPrimaMese);
+      $('o-acc').textContent = eur(res.ultimo.accMese);
+      $('o-vive').textContent = eur(res.ultimo.nettoMese);
+      $('o-inps').textContent = eur(res.pensINPSMese);
+      $('o-tinps').textContent = pct(res.tassoINPS);
+      $('o-tinps0').textContent = pct(zero.tassoINPS);
+      $('o-mf').textContent = eur(res.F); $('o-ma').textContent = eur(res.A); $('o-mt').textContent = eur(res.M);
+      $('o-coef').textContent = (res.bonus ? ' (età considerata ' + res.etaCoef + ' anni grazie alla regola del Fondo Volo)' : '');
+      // paragrafo 9.5
+      var op = opzioniPure(res);
+      [['vit', 'Vit'], ['pre', 'Pre'], ['ced', 'Ced']].forEach(function (k) {
+        var u = op[k[0]];
+        $('p-' + k[0] + '-r').textContent = eur(u[k[0] + 'Mese']);
+        $('p-' + k[0] + '-t').textContent = pct(u['tasso' + k[1]]);
+      });
+      $('p-ced-cap').textContent = eur(op.ced.capitaleIntegro);
+      $('p-anni90').textContent = op.pre.n;
+      var q = { vit: Math.max(0, num('q-vit', 50)), pre: Math.max(0, num('q-pre', 25)), ced: Math.max(0, num('q-ced', 25)) };
+      var u = uso(res, q), s = q.vit + q.pre + q.ced;
+      $('q-somma').textContent = s === 100 ? '' : 'Le quote sommano a ' + s + '%: il calcolo le riporta a 100.';
+      $('q-r').textContent = eur(u.totMese);
+      $('q-t').textContent = pct(u.tassoTot);
+      $('q-cap').textContent = eur(u.capitaleIntegro);
+      $('q-avv').hidden = !u.avvisoFondo;
+      var semaf = $('o-semaforo'); semaf.textContent = res.tassoINPS >= 0.7 ? 'già sopra il 70% con la sola pensione INPS' : '';
+    }
+    ruolo.addEventListener('change', function () { riempiCarriere(); upd(); });
+    box.addEventListener('input', upd); box.addEventListener('change', upd);
+    var b5 = $('calc95'); if (b5) { b5.addEventListener('input', upd); b5.addEventListener('change', upd); }
+    riempiCarriere(); upd();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})(typeof window !== 'undefined' ? window : globalThis);

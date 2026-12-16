@@ -129,8 +129,11 @@ CHAP = {
  9: ('Implicazioni pratiche', 'IMPLICAZIONI PRATICHE', 'Personale navigante', 'Cosa fare in pratica: quanto accantonare e che pensione aspettarsi.'),
 }
 CHPAGES = {}
+import subprocess
+T93 = json.loads(subprocess.run(['node', D + '/tab93.js', ROOT + '/calc.js'], capture_output=True, text=True, check=True).stdout)
 for n, (ttl, grp, scope, desc) in CHAP.items():
     raw = open(D + '/cap%d.html' % n).read()
+    raw = raw.replace('{{T93}}', T93['table']).replace('{{T93A}}', ' e il '.join(T93['a'])).replace('{{T93B}}', ' e il '.join(T93['b']))
     raw = raw.replace('{{S91}}', open(D + '/schema_9-1.html').read()).replace('{{S92}}', open(D + '/schema_9-2.html').read())
     c = tabs(fill(raw))
     if n != 8: c = sigle(c)
