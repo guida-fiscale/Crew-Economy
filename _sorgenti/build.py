@@ -49,6 +49,28 @@ def tabs(html_):
         for d in group: d.decompose()
     return str(soup)
 
+
+# ---- sigle con spiegazione al passaggio del mouse (tutti i capitoli tranne l'8, dove sono definite) ----
+SIGLE = {
+ 'IVMG': 'Indennità di Volo Minima Garantita, spiegata nel capitolo 8',
+ 'IVO': 'Indennità di Volo Oraria, spiegata nel capitolo 8',
+ 'IVG': 'Indennità di Volo Giornaliera, spiegata nel capitolo 8',
+}
+RX_SIG = re.compile(r'\b(' + '|'.join(sorted(SIGLE, key=len, reverse=True)) + r')\b')
+NO_SIG = {'a', 'h2', 'h3', 'summary', 'button', 'abbr', 'script', 'style', 'label'}
+def sigle(html_):
+    soup = BeautifulSoup(html_, 'html.parser')
+    for node in list(soup.find_all(string=RX_SIG)):
+        if any(p.name in NO_SIG for p in node.parents if p.name): continue
+        parts = RX_SIG.split(str(node)); new = []
+        for i, part in enumerate(parts):
+            if i % 2:
+                t = soup.new_tag('abbr', attrs={'class': 'sig', 'tabindex': '0', 'data-tip': SIGLE[part]}); t.string = part; new.append(t)
+            elif part: new.append(part)
+        for x in new: node.insert_before(x)
+        node.extract()
+    return str(soup)
+
 def fill(t):
     for k in IC:
         t = t.replace('{{%s}}' % k, summ(k)).replace('{{IC_%s}}' % k, IC[k])
@@ -111,6 +133,7 @@ for n, (ttl, grp, scope, desc) in CHAP.items():
     raw = open(D + '/cap%d.html' % n).read()
     raw = raw.replace('{{S91}}', open(D + '/schema_9-1.html').read()).replace('{{S92}}', open(D + '/schema_9-2.html').read())
     c = tabs(fill(raw))
+    if n != 8: c = sigle(c)
     subs = re.findall(r'<h3 id="([^"]+)">(.*?)</h3>', c)
     toc = ('<nav class="inchap" aria-label="In questo capitolo"><div class="inchap-h">In questo capitolo</div>' + ''.join(f'<a href="#{i}">{t}</a>' for i, t in subs) + '</nav>') if subs else ''
     strip = '<div class="strip"><span class="code">CAP. %02d</span><span class="grp">%s</span><span class="chip scope">%s</span><span class="meta">RIF. 2027</span></div>' % (n, grp, scope)
