@@ -150,11 +150,18 @@ pages = {
  'avvertenze.html': ('Avvertenze', AVV, 'Avvertenze e informazioni sull\'uso della guida.'),
 }
 pages.update(CHPAGES)
+import hashlib
+def _h(n): return hashlib.md5(open(ROOT + '/' + n, 'rb').read()).hexdigest()[:8]
+_V = {n: _h(n) for n in ('site.css', 'app.js', 'calc.js')}
+def VERS(t):  # versione nei link, così il browser non usa copie vecchie
+    for n, v in _V.items():
+        t = t.replace('href="%s"' % n, 'href="%s?v=%s"' % (n, v)).replace('src="%s"' % n, 'src="%s?v=%s"' % (n, v))
+    return t
 search = []
 for f, (title, body, desc) in pages.items():
     nav = re.sub(r'<a ([^>]*href="%s")' % re.escape(f), r'<a aria-current="page" \1', NAV)
     t = SITE if f == 'index.html' else title + ' — ' + SITE
-    out = TPL.replace('{{TITLE}}', html.escape(t)).replace('{{DESC}}', html.escape(desc, quote=True)).replace('{{NAV}}', nav).replace('{{BODY}}', body).replace('{{FILE}}', f)
+    out = VERS(TPL.replace('{{TITLE}}', html.escape(t)).replace('{{DESC}}', html.escape(desc, quote=True)).replace('{{NAV}}', nav).replace('{{BODY}}', body).replace('{{FILE}}', f))
     open(ROOT + '/' + f, 'w').write(out)
     soup = BeautifulSoup(body, 'html.parser'); cur = title; cid = ''
     for el in soup.find_all(['h2', 'h3', 'p', 'li', 'td', 'th']):
