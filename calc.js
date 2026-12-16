@@ -45,7 +45,7 @@
     'FO': { nome: 'FO', tratti: [['FO', 0]] },
     'FO-CPT': { nome: 'FO → CPT', tratti: [['FO', 0], ['CPT', 0.40]] }
   };
-  var PER_RUOLO = { AV: ['AV', 'AV-CC', 'AV-CC-CCS'], CC: ['AV-CC', 'AV-CC-CCS'], CCS: ['AV-CC-CCS'], FO: ['FO', 'FO-CPT'], CPT: ['FO-CPT'] };
+  var PER_RUOLO = { condotta: ['FO', 'FO-CPT'], cabina: ['AV', 'AV-CC', 'AV-CC-CCS'] };
 
   // parametri fissi
   var P = {
@@ -71,8 +71,10 @@
   }
 
   // anno per anno: qualifica e anzianità retributiva (nomina a CPT: anzianità al 75%, taglio max 3 anni, recuperato dal 6° all'8° anno)
-  function percorso(carriera, anni) {
-    var tr = CARRIERE[carriera].tratti, out = [], cambi = tr.map(function (x) { return Math.round(x[1] * anni); });
+  // tr: [[qualifica, quota di carriera]] oppure, con anniEspliciti, [[qualifica, anno di carriera]]
+  function percorso(carriera, anni, tratti) {
+    var tr = tratti || CARRIERE[carriera].tratti, out = [];
+    var cambi = tr.map(function (x) { return tratti ? x[1] : Math.round(x[1] * anni); });
     var taglio = 0, nomina = -1;
     for (var y = 0; y < anni; y++) {
       var j = 0; for (var i = 0; i < tr.length; i++) if (y >= cambi[i]) j = i;
@@ -89,7 +91,13 @@
 
   /* p: { etaInizio, etaPensione, carriera, ore, pctAccantona (0..1), rendF (Fondaereo), rendA (investimenti alternativi), fondaereo (bool) } */
   function calcola(p) {
-    var anni = Math.max(1, p.etaPensione - p.etaInizio), pc = percorso(p.carriera, anni);
+    var anni = Math.max(1, p.etaPensione - p.etaInizio), tratti = null;
+    if (p.passaggi) { // età dei passaggi scelte dall'utente: { linea: 'condotta'|'cabina', eta: [..] }
+      var qs = p.passaggi.linea === 'condotta' ? ['FO', 'CPT'] : ['AV', 'CC', 'CCS'];
+      tratti = [[qs[0], 0]];
+      p.passaggi.eta.forEach(function (e, i) { if (e < p.etaPensione) tratti.push([qs[i + 1], Math.max(0, e - p.etaInizio)]); });
+    }
+    var pc = percorso(p.carriera, anni, tratti);
     var montINPS = 0, F = 0, A = 0, CF = 0, CA = 0, ultimo = null, rF = p.rendF, rA = p.rendA;
     pc.forEach(function (x, y) {
       var t = T[x.q], k = Math.min(x.anz, 27), eta = p.etaInizio + y;
@@ -123,22 +131,22 @@
     };
   }
 
-  /* uso del montante (paragrafo 9.5): quote di vitalizio, prelievo fino a 90 anni, cedole. Ripartizione uguale sui due "salvadanai". */
-  function uso(res, q) {
-    var r = res.rend, eta = res.etaPensione, n = Math.max(1, P.eta90 - eta), cv = P.coefVit[Math.min(67, Math.max(62, eta))];
+  /* uso del montante (paragrafo 9.5): quote di vitalizio, prelievo fino a 90 anni, cedole.
+     La ripartizione è uguale sui due salvadanai (Fondaereo e accantonamento). rB: rendimento lordo delle obbligazioni. */
+  function uso(res, q, rB) {
+    rB = rB == null ? 0.03 : rB;
+    var eta = res.etaPensione, n = Math.max(1, P.eta90 - eta), cv = P.coefVit[Math.min(67, Math.max(62, eta))];
     var tot = q.vit + q.pre + q.ced || 1, a = { vit: q.vit / tot, pre: q.pre / tot, ced: q.ced / tot };
-    function parte(share) {
-      var f = res.F * share, aa = res.A * share; // quote dei due salvadanai
-      return { f: f, a: aa };
+    // 1. vitalizio Fondaereo: la parte che viene dai contributi dedotti è tassata all'aliquota del fondo
+    var vit = res.F * a.vit * cv * (1 - res.tFondo) + res.A * a.vit * cv;
+    // 2 e 3: si incassa il capitale. La parte di Fondaereo è tassata all'aliquota del fondo;
+    // gli ETF dell'accantonamento si vendono e si paga il 26% sui guadagni.
+    function capitaleNetto(s) {
+      var f = res.F * s, aa = res.A * s, guad = Math.max(0, aa - res.CA * s);
+      return f * (1 - res.tFondo) + aa - P.impETF * guad;
     }
-    // 1. vitalizio Fondaereo: la parte da contributi dedotti è tassata all'aliquota del fondo
-    var pv = parte(a.vit), vit = (pv.f * cv) * (1 - res.tFondo) + pv.a * cv;
-    // 2 e 3: la parte che viene dal fondo esce come capitale (tassata all'aliquota del fondo), il resto è già netto
-    function capitaleNetto(pp) { return pp.f * (1 - res.tFondo) + pp.a; }
-    var pp = parte(a.pre), X2 = capitaleNetto(pp), W = r > 0 ? X2 * r / (1 - Math.pow(1 + r, -n)) : X2 / n;
-    var contrib2 = (res.CF * a.pre) * (1 - res.tFondo) + res.CA * a.pre, guad = Math.max(0, 1 - contrib2 / (n * W || 1));
-    var pre = W * (1 - P.impETF * guad);
-    var pc = parte(a.ced), X3 = capitaleNetto(pc), ced = X3 * r * (1 - P.impCedole);
+    var X2 = capitaleNetto(a.pre), pre = X2 / n;           // prelievo: capitale diviso per gli anni fino a 90
+    var X3 = capitaleNetto(a.ced), ced = X3 * rB * (1 - P.impCedole); // cedole: si vive degli interessi
     var base = res.ultimo.nettoMese, inps = res.pensINPSMese;
     function tasso(annuo) { return (inps + annuo / 12) / base; }
     return {
@@ -151,11 +159,11 @@
   }
 
   // solo il montante intero in una sola opzione (per i confronti)
-  function opzioniPure(res) {
+  function opzioniPure(res, rB) {
     return {
-      vit: uso(res, { vit: 1, pre: 0, ced: 0 }),
-      pre: uso(res, { vit: 0, pre: 1, ced: 0 }),
-      ced: uso(res, { vit: 0, pre: 0, ced: 1 })
+      vit: uso(res, { vit: 1, pre: 0, ced: 0 }, rB),
+      pre: uso(res, { vit: 0, pre: 1, ced: 0 }, rB),
+      ced: uso(res, { vit: 0, pre: 0, ced: 1 }, rB)
     };
   }
 
@@ -170,17 +178,30 @@
   function $(id) { return document.getElementById(id); }
   function init() {
     var box = $('calc9'); if (!box) return;
-    var ruolo = $('c-ruolo'), car = $('c-carriera');
-    function riempiCarriere() {
-      var v = car.value; car.innerHTML = '';
-      PER_RUOLO[ruolo.value].forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = CARRIERE[k].nome; car.appendChild(o); });
-      if (PER_RUOLO[ruolo.value].indexOf(v) >= 0) car.value = v;
+    var ruolo = $('c-ruolo'), sl = $('c-slider'), r1 = $('c-p1'), r2 = $('c-p2'), toccato = false;
+    var QUOTE = { condotta: [0.40], cabina: [0.25, 0.50] };
+    var NOMI = { FO: 'Primo ufficiale', CPT: 'Comandante', AV: 'Assistente di volo', CC: 'Capo cabina', CCS: 'Capo cabina senior' };
+    function limiti(ei, ep) {
+      [r1, r2].forEach(function (r) { r.min = ei + 1; r.max = ep; });
+      if (!toccato) { var q = QUOTE[ruolo.value]; r1.value = Math.round(ei + q[0] * (ep - ei)); if (q[1]) r2.value = Math.round(ei + q[1] * (ep - ei)); }
+      r2.hidden = ruolo.value === 'condotta'; sl.classList.toggle('due', ruolo.value === 'cabina');
+      if (ruolo.value === 'cabina' && +r2.value < +r1.value) r2.value = r1.value;
+    }
+    function disegna(ei, ep) {
+      var cab = ruolo.value === 'cabina', a = +r1.value, b = cab ? +r2.value : ep, span = ep - ei;
+      var p1 = (a - ei) / span * 100, p2 = (b - ei) / span * 100;
+      sl.style.setProperty('--p1', p1 + '%'); sl.style.setProperty('--p2', p2 + '%');
+      var qs = cab ? ['AV', 'CC', 'CCS'] : ['FO', 'CPT'], et = cab ? [ei, a, b] : [ei, a], txt = [];
+      et.forEach(function (e, i) { if (e < ep) txt.push(NOMI[qs[i]] + ' dai ' + e + ' anni'); });
+      $('c-slider-t').textContent = txt.length === 1 ? NOMI[qs[0]] + ' per tutta la carriera' : txt.join(' · ');
     }
     function num(id, def) { var x = parseFloat(String($(id).value).replace(',', '.')); return isFinite(x) ? x : def; }
     function upd() {
       var ei = Math.round(num('c-inizio', 25)), ep = Math.round(num('c-pensione', 62));
       ei = Math.max(18, Math.min(50, ei)); ep = Math.max(Math.max(62, ei + 5), Math.min(67, ep));
-      var p = { etaInizio: ei, etaPensione: ep, carriera: car.value, ore: Math.max(30, Math.min(100, num('c-ore', 60))),
+      limiti(ei, ep); disegna(ei, ep);
+      var pass = { linea: ruolo.value, eta: ruolo.value === 'condotta' ? [+r1.value] : [+r1.value, +r2.value] };
+      var p = { etaInizio: ei, etaPensione: ep, carriera: ruolo.value === 'condotta' ? 'FO-CPT' : 'AV-CC-CCS', passaggi: pass, ore: Math.max(30, Math.min(100, num('c-ore', 60))),
         pctAccantona: Math.max(0, Math.min(50, num('c-acc', 10))) / 100, rendF: Math.max(0, Math.min(10, num('c-rendF', 3))) / 100, rendA: Math.max(0, Math.min(10, num('c-rendA', 4))) / 100, fondaereo: $('c-fondo').checked };
       var res = calcola(p), zero = calcola(Object.assign({}, p, { pctAccantona: 0 }));
       $('o-anni').textContent = res.anni + ' anni';
@@ -193,7 +214,7 @@
       $('o-mf').textContent = eur(res.F); $('o-ma').textContent = eur(res.A); $('o-mt').textContent = eur(res.M);
       $('o-coef').textContent = (res.bonus ? ' (età considerata ' + res.etaCoef + ' anni grazie alla regola del Fondo Volo)' : '');
       // paragrafo 9.5
-      var op = opzioniPure(res);
+      var rB = Math.max(0, Math.min(10, num('c-rendB', 3))) / 100, op = opzioniPure(res, rB);
       [['vit', 'Vit'], ['pre', 'Pre'], ['ced', 'Ced']].forEach(function (k) {
         var u = op[k[0]];
         $('p-' + k[0] + '-r').textContent = eur(u[k[0] + 'Mese']);
@@ -202,7 +223,7 @@
       $('p-ced-cap').textContent = eur(op.ced.capitaleIntegro);
       $('p-anni90').textContent = op.pre.n;
       var q = { vit: Math.max(0, num('q-vit', 50)), pre: Math.max(0, num('q-pre', 25)), ced: Math.max(0, num('q-ced', 25)) };
-      var u = uso(res, q), s = q.vit + q.pre + q.ced;
+      var u = uso(res, q, rB), s = q.vit + q.pre + q.ced;
       $('q-somma').textContent = s === 100 ? '' : 'Le quote sommano a ' + s + '%: il calcolo le riporta a 100.';
       $('q-r').textContent = eur(u.totMese);
       $('q-t').textContent = pct(u.tassoTot);
@@ -210,10 +231,12 @@
       $('q-avv').hidden = !u.avvisoFondo;
       var semaf = $('o-semaforo'); semaf.textContent = res.tassoINPS >= 0.7 ? 'già sopra il 70% con la sola pensione INPS' : '';
     }
-    ruolo.addEventListener('change', function () { riempiCarriere(); upd(); });
+    ruolo.addEventListener('change', function () { toccato = false; upd(); });
+    [r1, r2].forEach(function (r) { r.addEventListener('input', function () { toccato = true; if (ruolo.value === 'cabina') { if (r === r1 && +r2.value < +r1.value) r2.value = r1.value; if (r === r2 && +r2.value < +r1.value) r1.value = r2.value; } }); });
+    ['c-inizio', 'c-pensione'].forEach(function (id) { $(id).addEventListener('change', function () { toccato = false; }); });
     box.addEventListener('input', upd); box.addEventListener('change', upd);
-    var b5 = $('calc95'); if (b5) { b5.addEventListener('input', upd); b5.addEventListener('change', upd); }
-    riempiCarriere(); upd();
+    ['calc95', 'calc95b'].forEach(function (id) { var b5 = $(id); if (b5) { b5.addEventListener('input', upd); b5.addEventListener('change', upd); } });
+    upd();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })(typeof window !== 'undefined' ? window : globalThis);

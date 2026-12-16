@@ -279,3 +279,16 @@ abbr.sig:focus-visible{outline:2px solid var(--link);outline-offset:2px;border-r
 @media (max-width:600px){#calc95 table{font-size:13px}#calc95 th,#calc95 td{padding:8px 6px}#calc95 thead th{white-space:normal}.qrow label{width:58px}.qrow input{padding:6px}}
 @media (max-width:600px){#calc95 th{white-space:normal!important}#calc95 td{font-size:12.5px}}
 @media (max-width:600px){#calc95 table{min-width:0}#calc95 tbody th{width:52%}}
+.clab{display:grid;gap:4px;font-size:13.5px;font-weight:600;color:var(--ink)}
+.clab small{font-weight:400;color:var(--muted);font-size:12px}
+.car-slider{position:relative;height:34px;margin-top:4px;--p1:40%;--p2:100%}
+.cs-track{position:absolute;left:0;right:0;top:12px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--infoline) 0 var(--p1),var(--navy) var(--p1) 100%)}
+.car-slider.due .cs-track{background:linear-gradient(90deg,#8fb6e8 0 var(--p1),var(--infoline) var(--p1) var(--p2),var(--navy) var(--p2) 100%)}
+.car-slider input[type=range]{position:absolute;left:0;top:0;width:100%;height:34px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.car-slider input[type=range]::-webkit-slider-runnable-track{background:none;height:34px}
+.car-slider input[type=range]::-moz-range-track{background:none}
+.car-slider input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:22px;height:22px;margin-top:6px;border-radius:50%;background:#fff;border:3px solid var(--navy);cursor:grab;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.car-slider input[type=range]::-moz-range-thumb{pointer-events:auto;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--navy);cursor:grab}
+.car-slider input[type=range]:focus-visible::-webkit-slider-thumb{outline:2px solid var(--link);outline-offset:2px}
+.cs-t{font-weight:400;font-size:13px;color:var(--ink)}
+.calc-in1{max-width:360px;margin:0 0 10px;padding:12px 14px;border:1.5px solid var(--infoline);border-radius:12px;background:var(--info)}

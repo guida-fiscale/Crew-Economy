@@ -30,13 +30,15 @@
 </div></details>
 
 <h3 id="s9-4">9.4 Il calcolatore</h3>
-<p>Per stimare la propria situazione si possono inserire età di inizio e di fine carriera, ruolo, carriera prevista, ore di volo medie al mese e la quota del netto che si vuole mettere da parte ogni mese. Il calcolatore stima l'ultimo stipendio, la pensione INPS e il <b>montante</b>, cioè la somma accumulata: quella in Fondaereo e quella dell'accantonamento, ciascuna fatta crescere al proprio rendimento.</p>
+<p>Per stimare la propria situazione si possono inserire età di inizio e di fine carriera, condotta o cabina, età dei passaggi di qualifica, ore di volo medie al mese e la quota del netto che si vuole mettere da parte ogni mese. Il calcolatore stima l'ultimo stipendio, la pensione INPS e il <b>montante</b>, cioè la somma accumulata: quella in Fondaereo e quella dell'accantonamento, ciascuna fatta crescere al proprio rendimento.</p>
 <div class="calc" id="calc9">
 <div class="calc-in">
 <label>Età di inizio carriera<input id="c-inizio" type="number" min="18" max="50" value="25" inputmode="numeric"></label>
 <label>Età di pensionamento<input id="c-pensione" type="number" min="62" max="67" value="62" inputmode="numeric"></label>
-<label>Ruolo<select id="c-ruolo"><option value="AV">Assistente di volo</option><option value="CC">Capo cabina</option><option value="CCS">Capo cabina senior</option><option value="FO" selected>Primo ufficiale</option><option value="CPT">Comandante</option></select></label>
-<label>Carriera prevista<select id="c-carriera"></select></label>
+<label>Ruolo<select id="c-ruolo"><option value="condotta" selected>Condotta</option><option value="cabina">Cabina</option></select></label>
+<div class="clab">Carriera prevista<small>sposta i cursori per scegliere a che età avvengono i passaggi; portati in fondo, la carriera resta tutta nella prima qualifica</small>
+<div class="car-slider" id="c-slider"><div class="cs-track"></div><input id="c-p1" type="range" step="1" aria-label="Età del primo passaggio"><input id="c-p2" type="range" step="1" aria-label="Età del secondo passaggio"></div>
+<div class="cs-t" id="c-slider-t"></div></div>
 <label>Ore di volo medie al mese<input id="c-ore" type="number" min="30" max="100" value="60" inputmode="numeric"></label>
 <label>Quota del netto da mettere da parte (%)<input id="c-acc" type="number" min="0" max="50" step="1" value="10" inputmode="decimal"></label>
 <label>Rendimento di Fondaereo, lordo (% annuo)<input id="c-rendF" type="number" min="0" max="10" step="0.5" value="3" inputmode="decimal"></label>
@@ -80,12 +82,13 @@
 <h3 id="s9-5">9.5 Cosa fare del montante</h3>
 <p>Al pensionamento il montante si può usare in tre modi, che si possono anche combinare destinando a ciascuno una parte della somma:</p>
 <ul>
-<li><b>Rendita vitalizia di Fondaereo.</b> Il fondo trasforma il montante in una pensione integrativa che dura tutta la vita, anche se si vive più a lungo del previsto. In cambio, nella forma semplice, alla morte non resta nulla agli eredi.</li>
-<li><b>Prelievo programmato fino a 90 anni.</b> Il montante resta investito, per esempio in ETF, e ogni anno se ne preleva una parte, in modo da esaurirlo a 90 anni. L'importo è più alto della rendita vitalizia; se si muore prima, il residuo va agli eredi, ma chi supera i 90 anni non ha più nulla.</li>
-<li><b>Obbligazioni con cedole.</b> Si vive solo degli interessi e il <b>montante resta integro</b>, anche per gli eredi. L'importo è il più basso dei tre e, con cedole fisse, il suo potere d'acquisto cala con l'inflazione.</li>
+<li><b>Rendita vitalizia di Fondaereo.</b> È l'opzione <b>più sicura</b>: il fondo trasforma il montante in una pensione integrativa che dura tutta la vita, anche se si vive più a lungo del previsto. In cambio, nella forma semplice, alla morte non resta nulla agli eredi.</li>
+<li><b>Prelievo programmato fino a 90 anni.</b> Al pensionamento si vendono gli investimenti, per esempio gli ETF, pagando le imposte sui guadagni, e il capitale ottenuto si divide in parti uguali, una per ogni anno fino ai 90. Se si muore prima, il residuo va agli eredi; chi supera i 90 anni non ha più nulla.</li>
+<li><b>Obbligazioni con cedole.</b> Il capitale si investe in obbligazioni, per esempio titoli di Stato, e si vive solo degli interessi: il <b>montante resta integro</b>, anche per gli eredi. L'importo dipende dal rendimento delle obbligazioni al momento dell'acquisto e, con cedole fisse, il suo potere d'acquisto cala con l'inflazione.</li>
 </ul>
 <p>Per i soldi in Fondaereo c'è un vincolo: al pensionamento se ne può ritirare in capitale al massimo la metà, il resto deve diventare una pensione integrativa (<a href="capitolo-7.html#s7-6">paragrafo&nbsp;7.6</a>). Le altre due strade valgono quindi per l'accantonamento e per la parte ritirata in capitale.</p>
-<p>Con i dati inseriti nel calcolatore, ecco quanto vale ciascuna opzione se si usa tutto il montante in un solo modo. Il tasso di sostituzione comprende la pensione INPS.</p>
+<p>Con i dati inseriti nel calcolatore, ecco quanto vale ciascuna opzione se si usa tutto il montante in un solo modo. Il tasso di sostituzione comprende la pensione INPS. Per le obbligazioni si può scegliere il rendimento.</p>
+<div class="calc-in calc-in1" id="calc95b"><label>Rendimento delle obbligazioni, lordo (% annuo)<input id="c-rendB" type="number" min="0" max="10" step="0.25" value="3" inputmode="decimal"></label></div>
 <div class="tw" id="calc95"><table><thead><tr><th>Opzione</th><th>In più al mese, netto</th><th>Tasso</th></tr></thead><tbody>
 <tr><th>Rendita vitalizia di Fondaereo</th><td id="p-vit-r"></td><td id="p-vit-t"></td></tr>
 <tr><th>Prelievo fino a 90 anni<br><small>per <span id="p-anni90"></span> anni</small></th><td id="p-pre-r"></td><td id="p-pre-t"></td></tr>
@@ -94,8 +97,8 @@
 </tbody></table></div>
 <p class="note" id="q-avv" hidden><i>Con meno del 50% in rendita, la parte che viene da Fondaereo supera il massimo ritirabile in capitale: per quella parte servirebbe comunque una delle forme di pensione integrativa del fondo.</i></p>
 <details class="more ap"><summary>{{AP}}</summary><div class="more-b">
-<p><b>Ipotesi.</b> La rendita vitalizia usa un coefficiente stimato: circa il 3,75% del montante all'anno a 62 anni, che sale con l'età di pensionamento. I coefficienti effettivi sono quelli della convenzione tra Fondaereo e UnipolSAI in vigore al momento della richiesta. La rendita è rivalutabile, cioè può crescere negli anni con i rendimenti della gestione: qui è considerata solo la prima. Prelievo e cedole usano il rendimento degli investimenti alternativi.</p>
-<p><b>Imposte.</b> La parte che viene dai contributi dedotti in Fondaereo è tassata tra il 15% e il 9%, a seconda degli anni di iscrizione. Sui guadagni degli ETF si paga il 26%, sulle cedole dei titoli di Stato il 12,5%. La quota messa da parte dal netto è già tassata.</p>
+<p><b>Ipotesi.</b> La rendita vitalizia usa un coefficiente stimato: circa il 3,75% del montante all'anno a 62 anni, che sale con l'età di pensionamento. I coefficienti effettivi sono quelli della convenzione tra Fondaereo e UnipolSAI in vigore al momento della richiesta. La rendita è rivalutabile, cioè può crescere negli anni con i rendimenti della gestione: qui è considerata solo la prima. Per il prelievo il capitale, una volta incassato, non viene più investito. Per le obbligazioni il rendimento preimpostato è il 3% lordo: alla fine del 2026 un BTP a 10 anni rende poco più del 4%, ma nel corso dell'anno è stato anche sotto il 3,5%, e chi andrà in pensione tra molti anni troverà rendimenti che oggi non si possono conoscere.</p>
+<p><b>Imposte.</b> La parte che viene dai contributi dedotti in Fondaereo è tassata tra il 15% e il 9%, a seconda degli anni di iscrizione. Gli ETF si vendono al pensionamento, pagando il 26% sui guadagni; sulle cedole dei titoli di Stato si paga il 12,5%. La quota messa da parte dal netto è già tassata.</p>
 </div></details>
 <details class="more ds"><summary>{{DS}}</summary><div class="more-b">
 <p>Nessuna delle tre opzioni è migliore in assoluto: la rendita vitalizia protegge dal rischio di vivere a lungo, il prelievo dà più reddito ma finisce, le cedole lasciano intatto il capitale ma rendono meno. La scelta dipende da salute, famiglia, eredi e propensione al rischio di ciascuno.</p>
