@@ -175,3 +175,15 @@ for r in search:
     if k not in seen: seen.add(k); S.append(r)
 open(ROOT + '/search-index.js', 'w').write('window.SEARCH=' + json.dumps(S, ensure_ascii=False, separators=(',', ':')) + ';')
 print(len(pages), 'pagine;', len(S), 'voci di ricerca')
+
+
+# ---- app installabile e consultabile offline (PWA) ----
+import shutil
+subprocess.run(['python3', D + '/icone.py', ROOT], check=True)
+shutil.copy(D + '/manifest.webmanifest', ROOT + '/manifest.webmanifest')
+_esclusi = {'README.md', 'sw.js'}
+_file = sorted(n for n in os.listdir(ROOT) if os.path.isfile(os.path.join(ROOT, n)) and not n.startswith('.') and n not in _esclusi and not n.endswith('.zip'))
+_ver = hashlib.md5(b''.join(open(os.path.join(ROOT, n), 'rb').read() for n in _file)).hexdigest()[:10]
+_sw = open(D + '/sw_modello.js').read().replace('{{VERSIONE}}', _ver).replace('{{FILE}}', json.dumps(['./'] + _file))
+open(ROOT + '/sw.js', 'w').write(_sw)
+print('PWA: %d file salvati per l\'uso offline, versione %s' % (len(_file), _ver))

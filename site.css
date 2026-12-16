@@ -294,3 +294,10 @@ abbr.sig:focus-visible{outline:2px solid var(--link);outline-offset:2px;border-r
 .qrow label.wide{width:auto}
 .qrow label.wide input{width:84px}
 input.inl{width:3.6em;padding:3px 5px;font:inherit;font-weight:600;text-align:center;border:1px solid var(--infoline);border-radius:6px;background:var(--panel);color:var(--ink)}
+.cs-seg[hidden],.cs-h[hidden]{display:none!important}
+.pwa-bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:1100;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:10px 12px 10px 16px;border-radius:12px;background:var(--navy);color:#fff;font:400 14px/1.35 var(--sans);box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.pwa-bar .pwa-ok{font:600 13.5px var(--sans);padding:6px 12px;border:0;border-radius:8px;background:#f2a900;color:#0b2545;cursor:pointer;white-space:nowrap}
+.pwa-bar .pwa-x{font:400 20px/1 var(--sans);padding:2px 6px;border:0;background:none;color:#fff;opacity:.8;cursor:pointer}
+:root[data-theme="dark"] .pwa-bar{background:#1d3557}
+@media print{.pwa-bar{display:none}}
+@media (max-width:600px){.pwa-bar{left:12px;right:12px;bottom:12px;transform:none;max-width:none}}

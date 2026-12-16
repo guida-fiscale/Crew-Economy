@@ -95,3 +95,36 @@
  document.addEventListener('keydown',function(e){if(e.key==='Escape')hide()});
  window.addEventListener('scroll',hide,{passive:true});
 })();
+
+/* ---- uso offline: registrazione del service worker, avviso di aggiornamento, istruzioni per iPhone ---- */
+(function () {
+  if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
+  function barra(id, testo, bottone, azione) {
+    if (document.getElementById(id)) return;
+    var b = document.createElement('div'); b.className = 'pwa-bar'; b.id = id; b.setAttribute('role', 'status');
+    var t = document.createElement('span'); t.textContent = testo; b.appendChild(t);
+    if (bottone) { var k = document.createElement('button'); k.type = 'button'; k.className = 'pwa-ok'; k.textContent = bottone; k.onclick = azione; b.appendChild(k); }
+    var x = document.createElement('button'); x.type = 'button'; x.className = 'pwa-x'; x.setAttribute('aria-label', 'Chiudi'); x.textContent = '×';
+    x.onclick = function () { b.remove(); if (id === 'pwa-ios') { try { localStorage.setItem('pwa-ios-visto', '1'); } catch (e) {} } };
+    b.appendChild(x); document.body.appendChild(b);
+  }
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').then(function (reg) {
+      function nuova(w) {
+        barra('pwa-agg', 'È disponibile una versione aggiornata della guida.', 'Aggiorna', function () { w.postMessage('aggiorna'); });
+      }
+      if (reg.waiting && navigator.serviceWorker.controller) nuova(reg.waiting);
+      reg.addEventListener('updatefound', function () {
+        var w = reg.installing; if (!w) return;
+        w.addEventListener('statechange', function () { if (w.state === 'installed' && navigator.serviceWorker.controller) nuova(w); });
+      });
+    }).catch(function () {});
+    var ricaricata = false, cera = !!navigator.serviceWorker.controller; // alla prima visita non si ricarica
+    navigator.serviceWorker.addEventListener('controllerchange', function () { if (cera && !ricaricata) { ricaricata = true; location.reload(); } cera = true; });
+    // iPhone e iPad non propongono l'installazione: lo spiega una volta
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var installata = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+    var visto = false; try { visto = localStorage.getItem('pwa-ios-visto') === '1'; } catch (e) {}
+    if (ios && !installata && !visto) barra('pwa-ios', 'Per usare la guida anche offline: tocca Condividi e poi «Aggiungi alla schermata Home».');
+  });
+})();

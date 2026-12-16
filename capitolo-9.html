@@ -11,8 +11,14 @@
 <meta property="og:locale" content="it_IT">
 <meta name="theme-color" content="#0b2545">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Crew-Economy">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preload" href="ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=645a60fb">
+<link rel="stylesheet" href="site.css?v=ed4b328f">
 <script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 </head>
 <body>
@@ -145,14 +151,15 @@
 <p><b>Un calcolatore resta uno strumento limitato.</b> Non può tenere conto di part-time, congedi, malattie lunghe, cambi di compagnia o di base, né delle scelte di ciascuno. Serve a capire l'ordine di grandezza, non a prevedere il proprio assegno. La percentuale da mettere da parte resta però un'indicazione utile anche se i numeri cambiano: se si guadagna di più o di meno, crescono o calano insieme stipendio, accantonamento e pensione, e il tasso di sostituzione varia di poco.</p>
 </div></div>
 <h3 id="s9-5">9.5 Cosa fare del montante</h3>
-<p>Al pensionamento il montante si può usare in tre modi, che si possono anche combinare destinando a ciascuno una parte della somma:</p>
+<p>Al pensionamento il montante si può usare in diversi modi, che si possono anche combinare destinando a ciascuno una parte della somma:</p>
 <ul>
 <li><b>Rendita vitalizia di Fondaereo.</b> È l'opzione <b>più sicura</b>: il fondo trasforma il montante in una pensione integrativa che dura tutta la vita, anche se si vive più a lungo del previsto. In cambio, nella forma semplice, alla morte non resta nulla agli eredi.</li>
 <li><b>Prelievo programmato.</b> Al pensionamento si vendono gli investimenti, per esempio gli ETF, pagando le imposte sui guadagni, e il capitale ottenuto si divide in parti uguali, una per ogni anno fino all'età scelta. Se si muore prima, il residuo va agli eredi; chi supera quell'età non ha più nulla.</li>
 <li><b>Obbligazioni con cedole.</b> Il capitale si investe in obbligazioni, per esempio titoli di Stato, e si vive solo degli interessi: il <b>montante resta integro</b>, anche per gli eredi. L'importo dipende dal rendimento delle obbligazioni al momento dell'acquisto e, con cedole fisse, il suo potere d'acquisto cala con l'inflazione.</li>
+<li><b>Restare investiti in ETF.</b> Si lascia il montante investito e lo si vende un po' alla volta, quando serve. Il calcolatore non può stimarla, perché il risultato dipende interamente da come andranno i mercati. Avvicinandosi alla pensione è anche la strada più rischiosa: se i soldi servono in un momento in cui il mercato è in calo, si è costretti a vendere in perdita, e quella perdita non si recupera più. Può avere senso per una parte del montante, insieme ad altri strumenti o alle altre opzioni.</li>
 </ul>
-<p>Per i soldi in Fondaereo c'è un vincolo: al pensionamento se ne può ritirare in capitale al massimo la metà, il resto deve diventare una pensione integrativa (<a href="capitolo-7.html#s7-6">paragrafo 7.6</a>). Le altre due strade valgono quindi per l'accantonamento e per la parte ritirata in capitale.</p>
-<p>Con i dati inseriti nel calcolatore, ecco quanto vale ciascuna opzione se si usa tutto il montante in un solo modo. Il tasso di sostituzione comprende la pensione INPS. Nelle righe del prelievo e delle obbligazioni si possono cambiare l'età finale e il rendimento.</p>
+<p>Per i soldi in Fondaereo c'è un vincolo: al pensionamento se ne può ritirare in capitale al massimo la metà, il resto deve diventare una pensione integrativa (<a href="capitolo-7.html#s7-6">paragrafo 7.6</a>). Le altre strade valgono quindi per l'accantonamento e per la parte ritirata in capitale.</p>
+<p>Con i dati inseriti nel calcolatore, ecco quanto valgono le prime tre opzioni se si usa tutto il montante in un solo modo. Il tasso di sostituzione comprende la pensione INPS. Nelle righe del prelievo e delle obbligazioni si possono cambiare l'età finale e il rendimento.</p>
 <div class="tw" id="calc95"><table><thead><tr><th>Opzione</th><th>In più al mese, netto</th><th>Tasso</th></tr></thead><tbody>
 <tr><th>Rendita vitalizia di Fondaereo</th><td id="p-vit-r"></td><td id="p-vit-t"></td></tr>
 <tr><th>Prelievo fino a <input aria-label="Età fino a cui prelevare" class="inl" id="c-fine" inputmode="numeric" max="110" min="63" type="number" value="90"/> anni<br/><small>per <span id="p-anni90"></span> anni</small></th><td id="p-pre-r"></td><td id="p-pre-t"></td></tr>
@@ -163,9 +170,9 @@
 <div class="mtabs" style="--n:2"><div class="mtab-bar" role="tablist"><button aria-controls="p4ap" aria-selected="false" class="mtab ap" id="t4ap" role="tab" type="button"><svg aria-hidden="true" class="ic" fill="none" focusable="false" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="20"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6.5c3.5-2 6.5-2 9-1v13c-2.5-1-5.5-1-9 1-3.5-2-6.5-2-9-1z"></path><path d="M12 6.5v13"></path></svg><span class="lab">Approfondimento</span></button><button aria-controls="p4ds" aria-selected="false" class="mtab ds" id="t4ds" role="tab" type="button"><svg aria-hidden="true" class="ic" fill="none" focusable="false" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="20"><path d="M12 3.5 22 20H2z"></path><path d="M12 10v4.5M12 17.2h.01"></path></svg><span class="lab">Da sapere</span></button></div><div aria-labelledby="t4ap" class="mpanel ap" hidden="" id="p4ap" role="tabpanel">
 <p><b>Ipotesi.</b> La rendita vitalizia usa un coefficiente stimato: circa il 3,75% del montante all'anno a 62 anni, che sale con l'età di pensionamento. I coefficienti effettivi sono quelli della convenzione tra Fondaereo e UnipolSAI in vigore al momento della richiesta. La rendita è rivalutabile, cioè può crescere negli anni con i rendimenti della gestione: qui è considerata solo la prima. Per il prelievo il capitale, una volta incassato, non viene più investito. Per le obbligazioni il rendimento preimpostato è il 3% lordo: alla fine del 2026 un BTP a 10 anni rende poco più del 4%, ma nel corso dell'anno è stato anche sotto il 3,5%, e chi andrà in pensione tra molti anni troverà rendimenti che oggi non si possono conoscere.</p>
 <p><b>Imposte.</b> La parte che viene dai contributi dedotti in Fondaereo è tassata tra il 15% e il 9%, a seconda degli anni di iscrizione. Gli ETF si vendono al pensionamento, pagando il 26% sui guadagni; sulle cedole dei titoli di Stato si paga il 12,5%. La quota messa da parte dal netto è già tassata.</p>
-<p><b>Altre strade.</b> Le tre opzioni non sono le uniche: esistono altri modi di usare il montante, anche più efficienti di quelli proposti, che però richiedono competenze in materia che questa guida non può fornire. Per valutarli conviene rivolgersi a un consulente finanziario indipendente.</p>
+<p><b>Altre strade.</b> Queste opzioni non sono le uniche: esistono altri modi di usare il montante, anche più efficienti di quelli proposti, che però richiedono competenze in materia che questa guida non può fornire. Per valutarli conviene rivolgersi a un consulente finanziario indipendente.</p>
 </div><div aria-labelledby="t4ds" class="mpanel ds" hidden="" id="p4ds" role="tabpanel">
-<p>Nessuna delle tre opzioni è migliore in assoluto: la rendita vitalizia protegge dal rischio di vivere a lungo; il prelievo lascia agli eredi la parte del montante non ancora prelevata, ma finisce all'età scelta; le cedole lasciano intatto tutto il capitale, ma il reddito dipende dai rendimenti delle obbligazioni. La scelta dipende da salute, famiglia, eredi e propensione al rischio di ciascuno.</p>
+<p>Nessuna opzione è migliore in assoluto: la rendita vitalizia protegge dal rischio di vivere a lungo; il prelievo lascia agli eredi la parte del montante non ancora prelevata, ma finisce all'età scelta; le cedole lasciano intatto tutto il capitale, ma il reddito dipende dai rendimenti delle obbligazioni. La scelta dipende da salute, famiglia, eredi e propensione al rischio di ciascuno.</p>
 </div></div>
 <script defer="" src="calc.js?v=f036aa16"></script>
 <div class="next"><span class="next-l">Passaggio successivo</span><div class="cta cta-end"><a class="btn pri" href="home.html">Torna alla Home <span class="arr" aria-hidden="true">→</span></a></div></div>
@@ -176,6 +183,6 @@
 <p>Guida indipendente a scopo informativo e divulgativo: non è consulenza fiscale, contabile o legale. <a href="avvertenze.html">Leggi le avvertenze complete</a>. Nessun cookie, nessun tracciamento.</p>
 </div></footer>
 <script src="search-index.js"></script>
-<script src="app.js?v=dc667d66"></script>
+<script src="app.js?v=0f26b10d"></script>
 </body>
 </html>
