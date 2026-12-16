@@ -178,29 +178,67 @@
   function $(id) { return document.getElementById(id); }
   function init() {
     var box = $('calc9'); if (!box) return;
-    var ruolo = $('c-ruolo'), sl = $('c-slider'), r1 = $('c-p1'), r2 = $('c-p2'), toccato = false;
+    var ruolo = $('c-ruolo'), sl = $('c-slider'), h1 = $('c-p1'), h2 = $('c-p2'), toccato = false;
     var QUOTE = { condotta: [0.40], cabina: [0.25, 0.50] };
     var NOMI = { FO: 'Primo ufficiale', CPT: 'Comandante', AV: 'Assistente di volo', CC: 'Capo cabina', CCS: 'Capo cabina senior' };
+    var st = { ei: 25, ep: 62, v: [40, 62] }; // età dei passaggi
+    function cab() { return ruolo.value === 'cabina'; }
     function limiti(ei, ep) {
-      [r1, r2].forEach(function (r) { r.min = ei + 1; r.max = ep; });
-      if (!toccato) { var q = QUOTE[ruolo.value]; r1.value = Math.round(ei + q[0] * (ep - ei)); if (q[1]) r2.value = Math.round(ei + q[1] * (ep - ei)); }
-      r2.hidden = ruolo.value === 'condotta'; sl.classList.toggle('due', ruolo.value === 'cabina');
-      if (ruolo.value === 'cabina' && +r2.value < +r1.value) r2.value = r1.value;
+      st.ei = ei; st.ep = ep;
+      if (!toccato) { var q = QUOTE[ruolo.value]; st.v[0] = Math.round(ei + q[0] * (ep - ei)); st.v[1] = q[1] ? Math.round(ei + q[1] * (ep - ei)) : ep; }
+      st.v[0] = Math.max(ei + 1, Math.min(ep, st.v[0])); st.v[1] = Math.max(ei + 1, Math.min(ep, st.v[1]));
+      if (!cab()) st.v[1] = ep; else if (st.v[1] < st.v[0]) st.v[1] = st.v[0];
     }
-    function disegna(ei, ep) {
-      var cab = ruolo.value === 'cabina', a = +r1.value, b = cab ? +r2.value : ep, span = ep - ei;
-      var p1 = (a - ei) / span * 100, p2 = (b - ei) / span * 100;
-      sl.style.setProperty('--p1', p1 + '%'); sl.style.setProperty('--p2', p2 + '%');
-      var qs = cab ? ['AV', 'CC', 'CCS'] : ['FO', 'CPT'], et = cab ? [ei, a, b] : [ei, a], txt = [];
-      et.forEach(function (e, i) { if (e < ep) txt.push(NOMI[qs[i]] + ' dai ' + e + ' anni'); });
+    function pos(e) { return (e - st.ei) / (st.ep - st.ei) * 100; }
+    function disegna() {
+      var c = cab(), qs = c ? ['AV', 'CC', 'CCS'] : ['FO', 'CPT'], et = c ? [st.ei, st.v[0], st.v[1], st.ep] : [st.ei, st.v[0], st.ep];
+      for (var i = 0; i < 3; i++) {
+        var seg = $('cs-s' + i);
+        if (i >= qs.length) { seg.hidden = true; continue; }
+        var a = pos(et[i]), b = pos(et[i + 1]);
+        seg.hidden = b - a <= 0; seg.style.left = a + '%'; seg.style.width = (b - a) + '%';
+        seg.className = 'cs-seg q-' + qs[i]; seg.textContent = b - a >= 9 ? qs[i] : '';
+        seg.title = NOMI[qs[i]];
+        seg.style.borderRadius = (a === 0 ? '7px ' : '0 ') + (b >= 100 ? '7px 7px ' : '0 0 ') + (a === 0 ? '7px' : '0');
+      }
+      h1.style.left = pos(st.v[0]) + '%'; h2.style.left = pos(st.v[1]) + '%'; h2.hidden = !c;
+      [h1, h2].forEach(function (h, k) {
+        h.setAttribute('aria-valuemin', st.ei + 1); h.setAttribute('aria-valuemax', st.ep); h.setAttribute('aria-valuenow', st.v[k]);
+        h.setAttribute('aria-valuetext', st.v[k] >= st.ep ? 'nessun passaggio' : st.v[k] + ' anni');
+        h.setAttribute('aria-label', 'Età del passaggio a ' + NOMI[qs[k + 1]]);
+      });
+      var txt = [];
+      for (var k = 0; k < qs.length; k++) { var e = et[k]; if (e < st.ep && (k === 0 || e < et[k + 1] || k === qs.length - 1)) txt.push(NOMI[qs[k]] + ' dai ' + e + ' anni'); }
       $('c-slider-t').textContent = txt.length === 1 ? NOMI[qs[0]] + ' per tutta la carriera' : txt.join(' · ');
     }
+    function imposta(k, e) {
+      e = Math.max(st.ei + 1, Math.min(st.ep, Math.round(e))); st.v[k] = e; toccato = true;
+      if (cab()) { if (k === 0 && st.v[1] < e) st.v[1] = e; if (k === 1 && st.v[0] > e) st.v[0] = e; }
+      upd();
+    }
+    function etaDa(x) { var r = sl.getBoundingClientRect(); return st.ei + (x - r.left) / r.width * (st.ep - st.ei); }
+    var trascina = -1;
+    [h1, h2].forEach(function (h, k) {
+      h.addEventListener('pointerdown', function (ev) { trascina = k; h.setPointerCapture(ev.pointerId); ev.preventDefault(); ev.stopPropagation(); });
+      h.addEventListener('pointermove', function (ev) { if (trascina === k) imposta(k, etaDa(ev.clientX)); });
+      h.addEventListener('pointerup', function () { trascina = -1; });
+      h.addEventListener('keydown', function (ev) {
+        var d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -5, PageUp: 5 }[ev.key];
+        if (ev.key === 'Home') d = st.ei + 1 - st.v[k]; if (ev.key === 'End') d = st.ep - st.v[k];
+        if (d) { imposta(k, st.v[k] + d); ev.preventDefault(); }
+      });
+    });
+    sl.addEventListener('pointerdown', function (ev) { // clic sulla barra: sposta il segnalino più vicino
+      var e = etaDa(ev.clientX), k = cab() && Math.abs(e - st.v[1]) < Math.abs(e - st.v[0]) ? 1 : 0;
+      if (cab() && st.v[0] === st.v[1]) k = e > st.v[0] ? 1 : 0;
+      imposta(k, e); trascina = k; (k ? h2 : h1).setPointerCapture(ev.pointerId); (k ? h2 : h1).focus();
+    });
     function num(id, def) { var x = parseFloat(String($(id).value).replace(',', '.')); return isFinite(x) ? x : def; }
     function upd() {
       var ei = Math.round(num('c-inizio', 25)), ep = Math.round(num('c-pensione', 62));
       ei = Math.max(18, Math.min(50, ei)); ep = Math.max(Math.max(62, ei + 5), Math.min(67, ep));
-      limiti(ei, ep); disegna(ei, ep);
-      var pass = { linea: ruolo.value, eta: ruolo.value === 'condotta' ? [+r1.value] : [+r1.value, +r2.value] };
+      limiti(ei, ep); disegna();
+      var pass = { linea: ruolo.value, eta: cab() ? [st.v[0], st.v[1]] : [st.v[0]] };
       var p = { etaInizio: ei, etaPensione: ep, carriera: ruolo.value === 'condotta' ? 'FO-CPT' : 'AV-CC-CCS', passaggi: pass, ore: Math.max(30, Math.min(100, num('c-ore', 60))),
         pctAccantona: Math.max(0, Math.min(50, num('c-acc', 10))) / 100, rendF: Math.max(0, Math.min(10, num('c-rendF', 3))) / 100, rendA: Math.max(0, Math.min(10, num('c-rendA', 4))) / 100, fondaereo: $('c-fondo').checked };
       var res = calcola(p), zero = calcola(Object.assign({}, p, { pctAccantona: 0 }));
@@ -232,7 +270,6 @@
       var semaf = $('o-semaforo'); semaf.textContent = res.tassoINPS >= 0.7 ? 'già sopra il 70% con la sola pensione INPS' : '';
     }
     ruolo.addEventListener('change', function () { toccato = false; upd(); });
-    [r1, r2].forEach(function (r) { r.addEventListener('input', function () { toccato = true; if (ruolo.value === 'cabina') { if (r === r1 && +r2.value < +r1.value) r2.value = r1.value; if (r === r2 && +r2.value < +r1.value) r1.value = r2.value; } }); });
     ['c-inizio', 'c-pensione'].forEach(function (id) { $(id).addEventListener('change', function () { toccato = false; }); });
     box.addEventListener('input', upd); box.addEventListener('change', upd);
     ['calc95', 'calc95b'].forEach(function (id) { var b5 = $(id); if (b5) { b5.addEventListener('input', upd); b5.addEventListener('change', upd); } });

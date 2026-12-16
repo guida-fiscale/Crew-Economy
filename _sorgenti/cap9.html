@@ -36,8 +36,8 @@
 <label>Età di inizio carriera<input id="c-inizio" type="number" min="18" max="50" value="25" inputmode="numeric"></label>
 <label>Età di pensionamento<input id="c-pensione" type="number" min="62" max="67" value="62" inputmode="numeric"></label>
 <label>Ruolo<select id="c-ruolo"><option value="condotta" selected>Condotta</option><option value="cabina">Cabina</option></select></label>
-<div class="clab">Carriera prevista<small>sposta i cursori per scegliere a che età avvengono i passaggi; portati in fondo, la carriera resta tutta nella prima qualifica</small>
-<div class="car-slider" id="c-slider"><div class="cs-track"></div><input id="c-p1" type="range" step="1" aria-label="Età del primo passaggio"><input id="c-p2" type="range" step="1" aria-label="Età del secondo passaggio"></div>
+<div class="clab">Carriera prevista<small>sposta i segnalini per scegliere a che età avvengono i passaggi; portati in fondo, la carriera resta tutta nella prima qualifica</small>
+<div class="car-slider" id="c-slider"><div class="cs-seg" id="cs-s0"></div><div class="cs-seg" id="cs-s1"></div><div class="cs-seg" id="cs-s2"></div><div class="cs-h" id="c-p1" role="slider" tabindex="0"></div><div class="cs-h" id="c-p2" role="slider" tabindex="0"></div></div>
 <div class="cs-t" id="c-slider-t"></div></div>
 <label>Ore di volo medie al mese<input id="c-ore" type="number" min="30" max="100" value="60" inputmode="numeric"></label>
 <label>Quota del netto da mettere da parte (%)<input id="c-acc" type="number" min="0" max="50" step="1" value="10" inputmode="decimal"></label>
@@ -88,17 +88,17 @@
 </ul>
 <p>Per i soldi in Fondaereo c'è un vincolo: al pensionamento se ne può ritirare in capitale al massimo la metà, il resto deve diventare una pensione integrativa (<a href="capitolo-7.html#s7-6">paragrafo&nbsp;7.6</a>). Le altre due strade valgono quindi per l'accantonamento e per la parte ritirata in capitale.</p>
 <p>Con i dati inseriti nel calcolatore, ecco quanto vale ciascuna opzione se si usa tutto il montante in un solo modo. Il tasso di sostituzione comprende la pensione INPS. Per le obbligazioni si può scegliere il rendimento.</p>
-<div class="calc-in calc-in1" id="calc95b"><label>Rendimento delle obbligazioni, lordo (% annuo)<input id="c-rendB" type="number" min="0" max="10" step="0.25" value="3" inputmode="decimal"></label></div>
 <div class="tw" id="calc95"><table><thead><tr><th>Opzione</th><th>In più al mese, netto</th><th>Tasso</th></tr></thead><tbody>
 <tr><th>Rendita vitalizia di Fondaereo</th><td id="p-vit-r"></td><td id="p-vit-t"></td></tr>
 <tr><th>Prelievo fino a 90 anni<br><small>per <span id="p-anni90"></span> anni</small></th><td id="p-pre-r"></td><td id="p-pre-t"></td></tr>
-<tr><th>Obbligazioni con cedole<br><small>capitale che resta: <span id="p-ced-cap"></span></small></th><td id="p-ced-r"></td><td id="p-ced-t"></td></tr>
+<tr><th>Obbligazioni con cedole<div class="qrow"><label class="wide">Rendimento lordo %<input id="c-rendB" type="number" min="0" max="10" step="0.25" value="3" inputmode="decimal"></label></div><small>capitale che resta: <span id="p-ced-cap"></span></small></th><td id="p-ced-r"></td><td id="p-ced-t"></td></tr>
 <tr class="comb"><th>Combinazione<div class="qrow"><label>Vitalizio %<input id="q-vit" type="number" min="0" max="100" value="50"></label><label>Prelievo %<input id="q-pre" type="number" min="0" max="100" value="25"></label><label>Cedole %<input id="q-ced" type="number" min="0" max="100" value="25"></label></div><small id="q-somma"></small><small>capitale che resta: <span id="q-cap"></span></small></th><td id="q-r"></td><td id="q-t"></td></tr>
 </tbody></table></div>
 <p class="note" id="q-avv" hidden><i>Con meno del 50% in rendita, la parte che viene da Fondaereo supera il massimo ritirabile in capitale: per quella parte servirebbe comunque una delle forme di pensione integrativa del fondo.</i></p>
 <details class="more ap"><summary>{{AP}}</summary><div class="more-b">
 <p><b>Ipotesi.</b> La rendita vitalizia usa un coefficiente stimato: circa il 3,75% del montante all'anno a 62 anni, che sale con l'età di pensionamento. I coefficienti effettivi sono quelli della convenzione tra Fondaereo e UnipolSAI in vigore al momento della richiesta. La rendita è rivalutabile, cioè può crescere negli anni con i rendimenti della gestione: qui è considerata solo la prima. Per il prelievo il capitale, una volta incassato, non viene più investito. Per le obbligazioni il rendimento preimpostato è il 3% lordo: alla fine del 2026 un BTP a 10 anni rende poco più del 4%, ma nel corso dell'anno è stato anche sotto il 3,5%, e chi andrà in pensione tra molti anni troverà rendimenti che oggi non si possono conoscere.</p>
 <p><b>Imposte.</b> La parte che viene dai contributi dedotti in Fondaereo è tassata tra il 15% e il 9%, a seconda degli anni di iscrizione. Gli ETF si vendono al pensionamento, pagando il 26% sui guadagni; sulle cedole dei titoli di Stato si paga il 12,5%. La quota messa da parte dal netto è già tassata.</p>
+<p><b>Altre strade.</b> Le tre opzioni non sono le uniche: esistono altri modi di usare il montante, anche più efficienti di quelli proposti, che però richiedono competenze in materia che questa guida non può fornire. Per valutarli conviene rivolgersi a un consulente finanziario indipendente.</p>
 </div></details>
 <details class="more ds"><summary>{{DS}}</summary><div class="more-b">
 <p>Nessuna delle tre opzioni è migliore in assoluto: la rendita vitalizia protegge dal rischio di vivere a lungo, il prelievo dà più reddito ma finisce, le cedole lasciano intatto il capitale ma rendono meno. La scelta dipende da salute, famiglia, eredi e propensione al rischio di ciascuno.</p>
