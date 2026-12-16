@@ -270,6 +270,7 @@
       [['vit', 'Vit'], ['pre', 'Pre'], ['ced', 'Ced']].forEach(function (k) {
         var u = op[k[0]];
         $('p-' + k[0] + '-r').textContent = eur(u[k[0] + 'Mese']);
+        $('p-' + k[0] + '-tot').textContent = eur(u[k[0] + 'Mese'] + res.pensINPSMese);
         $('p-' + k[0] + '-t').textContent = pct(u['tasso' + k[1]]);
       });
       $('p-ced-cap').textContent = eur(op.ced.capitaleIntegro);
@@ -277,7 +278,8 @@
       var q = { vit: Math.max(0, num('q-vit', 50)), pre: Math.max(0, num('q-pre', 25)), ced: Math.max(0, num('q-ced', 25)) };
       var u = uso(res, q, rB, fine), s = q.vit + q.pre + q.ced;
       $('q-somma').textContent = s === 100 ? '' : 'Le quote sommano a ' + s + '%: il calcolo le riporta a 100.';
-      $('q-r').textContent = eur(u.totMese);
+      $('q-r').textContent = eur(u.totMese); $('q-tot').textContent = eur(u.totMese + res.pensINPSMese);
+      Array.prototype.forEach.call(document.querySelectorAll('#calc95 td.inps'), function (td) { td.textContent = eur(res.pensINPSMese); });
       $('q-t').textContent = pct(u.tassoTot);
       $('q-cap').textContent = eur(u.capitaleIntegro);
       $('q-avv').hidden = !u.avvisoFondo;

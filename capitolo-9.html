@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="Crew-Economy">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preload" href="ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=ed4b328f">
+<link rel="stylesheet" href="site.css?v=9f492f4b">
 <script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 </head>
 <body>
@@ -159,12 +159,12 @@
 <li><b>Restare investiti in ETF.</b> Si lascia il montante investito e lo si vende un po' alla volta, quando serve. Il calcolatore non può stimarla, perché il risultato dipende interamente da come andranno i mercati. Avvicinandosi alla pensione è anche la strada più rischiosa: se i soldi servono in un momento in cui il mercato è in calo, si è costretti a vendere in perdita, e quella perdita non si recupera più. Può avere senso per una parte del montante, insieme ad altri strumenti o alle altre opzioni.</li>
 </ul>
 <p>Per i soldi in Fondaereo c'è un vincolo: al pensionamento se ne può ritirare in capitale al massimo la metà, il resto deve diventare una pensione integrativa (<a href="capitolo-7.html#s7-6">paragrafo 7.6</a>). Le altre strade valgono quindi per l'accantonamento e per la parte ritirata in capitale.</p>
-<p>Con i dati inseriti nel calcolatore, ecco quanto valgono le prime tre opzioni se si usa tutto il montante in un solo modo. Il tasso di sostituzione comprende la pensione INPS. Nelle righe del prelievo e delle obbligazioni si possono cambiare l'età finale e il rendimento.</p>
-<div class="tw" id="calc95"><table><thead><tr><th>Opzione</th><th>In più al mese, netto</th><th>Tasso</th></tr></thead><tbody>
-<tr><th>Rendita vitalizia di Fondaereo</th><td id="p-vit-r"></td><td id="p-vit-t"></td></tr>
-<tr><th>Prelievo fino a <input aria-label="Età fino a cui prelevare" class="inl" id="c-fine" inputmode="numeric" max="110" min="63" type="number" value="90"/> anni<br/><small>per <span id="p-anni90"></span> anni</small></th><td id="p-pre-r"></td><td id="p-pre-t"></td></tr>
-<tr><th>Obbligazioni al <input aria-label="Rendimento lordo delle obbligazioni" class="inl" id="c-rendB" inputmode="decimal" max="10" min="0" step="0.25" type="number" value="3"/>% con cedole<br/><small>rendimento lordo; capitale che resta: <span id="p-ced-cap"></span></small></th><td id="p-ced-r"></td><td id="p-ced-t"></td></tr>
-<tr class="comb"><th>Combinazione<div class="qrow"><label>Vitalizio %<input id="q-vit" max="100" min="0" type="number" value="50"/></label><label>Prelievo %<input id="q-pre" max="100" min="0" type="number" value="25"/></label><label>Cedole %<input id="q-ced" max="100" min="0" type="number" value="25"/></label></div><small id="q-somma"></small><small>capitale che resta: <span id="q-cap"></span></small></th><td id="q-r"></td><td id="q-t"></td></tr>
+<p>Con i dati inseriti nel calcolatore, ecco quanto valgono le prime tre opzioni se si usa tutto il montante in un solo modo. L'integrazione si somma alla pensione INPS; il tasso di sostituzione è calcolato sul totale. Nelle righe del prelievo e delle obbligazioni si possono cambiare l'età finale e il rendimento.</p>
+<div class="tw" id="calc95"><table><thead><tr><th>Opzione</th><th>Integrazione mensile netta</th><th>Pensione INPS netta</th><th>Totale mensile netto</th><th>Tasso</th></tr></thead><tbody>
+<tr><th>Rendita vitalizia di Fondaereo</th><td id="p-vit-r"></td><td class="inps"></td><td id="p-vit-tot"></td><td id="p-vit-t"></td></tr>
+<tr><th>Prelievo fino a <input aria-label="Età fino a cui prelevare" class="inl" id="c-fine" inputmode="numeric" max="110" min="63" type="number" value="90"/> anni<br/><small>per <span id="p-anni90"></span> anni</small></th><td id="p-pre-r"></td><td class="inps"></td><td id="p-pre-tot"></td><td id="p-pre-t"></td></tr>
+<tr><th>Obbligazioni al <input aria-label="Rendimento lordo delle obbligazioni" class="inl" id="c-rendB" inputmode="decimal" max="10" min="0" step="0.25" type="number" value="3"/>% con cedole<br/><small>rendimento lordo; capitale che resta: <span id="p-ced-cap"></span></small></th><td id="p-ced-r"></td><td class="inps"></td><td id="p-ced-tot"></td><td id="p-ced-t"></td></tr>
+<tr class="comb"><th>Combinazione<div class="qrow"><label>Vitalizio %<input id="q-vit" max="100" min="0" type="number" value="50"/></label><label>Prelievo %<input id="q-pre" max="100" min="0" type="number" value="25"/></label><label>Cedole %<input id="q-ced" max="100" min="0" type="number" value="25"/></label></div><small id="q-somma"></small><small>capitale che resta: <span id="q-cap"></span></small></th><td id="q-r"></td><td class="inps"></td><td id="q-tot"></td><td id="q-t"></td></tr>
 </tbody></table></div>
 <p class="note" hidden="" id="q-avv"><i>Con meno del 50% in rendita, la parte che viene da Fondaereo supera il massimo ritirabile in capitale: per quella parte servirebbe comunque una delle forme di pensione integrativa del fondo.</i></p>
 <div class="mtabs" style="--n:2"><div class="mtab-bar" role="tablist"><button aria-controls="p4ap" aria-selected="false" class="mtab ap" id="t4ap" role="tab" type="button"><svg aria-hidden="true" class="ic" fill="none" focusable="false" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="20"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6.5c3.5-2 6.5-2 9-1v13c-2.5-1-5.5-1-9 1-3.5-2-6.5-2-9-1z"></path><path d="M12 6.5v13"></path></svg><span class="lab">Approfondimento</span></button><button aria-controls="p4ds" aria-selected="false" class="mtab ds" id="t4ds" role="tab" type="button"><svg aria-hidden="true" class="ic" fill="none" focusable="false" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="20"><path d="M12 3.5 22 20H2z"></path><path d="M12 10v4.5M12 17.2h.01"></path></svg><span class="lab">Da sapere</span></button></div><div aria-labelledby="t4ap" class="mpanel ap" hidden="" id="p4ap" role="tabpanel">
@@ -174,7 +174,7 @@
 </div><div aria-labelledby="t4ds" class="mpanel ds" hidden="" id="p4ds" role="tabpanel">
 <p>Nessuna opzione è migliore in assoluto: la rendita vitalizia protegge dal rischio di vivere a lungo; il prelievo lascia agli eredi la parte del montante non ancora prelevata, ma finisce all'età scelta; le cedole lasciano intatto tutto il capitale, ma il reddito dipende dai rendimenti delle obbligazioni. La scelta dipende da salute, famiglia, eredi e propensione al rischio di ciascuno.</p>
 </div></div>
-<script defer="" src="calc.js?v=f036aa16"></script>
+<script defer="" src="calc.js?v=dc47c2cd"></script>
 <div class="next"><span class="next-l">Passaggio successivo</span><div class="cta cta-end"><a class="btn pri" href="home.html">Torna alla Home <span class="arr" aria-hidden="true">→</span></a></div></div>
 </main>
 </div>
