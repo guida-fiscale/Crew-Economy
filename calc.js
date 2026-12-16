@@ -40,10 +40,10 @@
   // carriere: qualifica in ciascun tratto, con il passaggio espresso come quota della carriera
   var CARRIERE = {
     'AV': { nome: 'AV', tratti: [['AV', 0]] },
-    'AV-CC': { nome: 'AV → CC', tratti: [['AV', 0], ['CC', 10 / 37]] },
-    'AV-CC-CCS': { nome: 'AV → CC → CCS', tratti: [['AV', 0], ['CC', 10 / 37], ['CCS', 20 / 37]] },
+    'AV-CC': { nome: 'AV → CC', tratti: [['AV', 0], ['CC', 0.25]] },
+    'AV-CC-CCS': { nome: 'AV → CC → CCS', tratti: [['AV', 0], ['CC', 0.25], ['CCS', 0.50]] },
     'FO': { nome: 'FO', tratti: [['FO', 0]] },
-    'FO-CPT': { nome: 'FO → CPT', tratti: [['FO', 0], ['CPT', 13 / 37]] }
+    'FO-CPT': { nome: 'FO → CPT', tratti: [['FO', 0], ['CPT', 0.40]] }
   };
   var PER_RUOLO = { AV: ['AV', 'AV-CC', 'AV-CC-CCS'], CC: ['AV-CC', 'AV-CC-CCS'], CCS: ['AV-CC-CCS'], FO: ['FO', 'FO-CPT'], CPT: ['FO-CPT'] };
 
@@ -87,10 +87,10 @@
     return out;
   }
 
-  /* p: { etaInizio, etaPensione, carriera, ore, pctAccantona (0..1), rend (es. 0.04), fondaereo (bool) } */
+  /* p: { etaInizio, etaPensione, carriera, ore, pctAccantona (0..1), rendF (Fondaereo), rendA (investimenti alternativi), fondaereo (bool) } */
   function calcola(p) {
     var anni = Math.max(1, p.etaPensione - p.etaInizio), pc = percorso(p.carriera, anni);
-    var montINPS = 0, F = 0, A = 0, CF = 0, CA = 0, ultimo = null, r = p.rend;
+    var montINPS = 0, F = 0, A = 0, CF = 0, CA = 0, ultimo = null, rF = p.rendF, rA = p.rendA;
     pc.forEach(function (x, y) {
       var t = T[x.q], k = Math.min(x.anz, 27), eta = p.etaInizio + y;
       var fisso = 14 * (t.base[k] + t.ivmg[k]), ivoA = 12 * ivo(x.q, x.anz, p.ore);
@@ -106,8 +106,8 @@
       var netto = lordo - inps - lav - irpefN - addiz - 12 * P.speseFuoriBase;
       var acc = p.pctAccantona * netto;
       montINPS = montINPS * (1 + P.rivalINPS) + P.computo * prevCap;
-      F = F * (1 + r) + lav + az; CF += lav + az;
-      A = A * (1 + r) + acc; CA += acc;
+      F = F * (1 + rF) + lav + az; CF += lav + az;
+      A = A * (1 + rA) + acc; CA += acc;
       ultimo = { q: x.q, anz: x.anz, lordoMese: lordo / 12, nettoMese: (netto - acc) / 12, nettoPrimaMese: netto / 12, accMese: acc / 12 };
     });
     var bonus = Math.min(5, Math.floor(anni / 5)), etaCoef = Math.min(71, p.etaPensione + bonus);
@@ -117,7 +117,8 @@
     return {
       anni: anni, bonus: bonus, etaCoef: etaCoef, ultimo: ultimo,
       pensINPSLordaMese: pensLorda / 12, pensINPSMese: pensNetta / 12,
-      F: F, A: A, CF: CF, CA: CA, M: F + A, tFondo: tFondo, rend: r, etaPensione: p.etaPensione,
+      F: F, A: A, CF: CF, CA: CA, M: F + A, tFondo: tFondo, rend: rA, etaPensione: p.etaPensione,
+      accMedioMese: CA / (anni * 12),
       tassoINPS: (pensNetta / 12) / ultimo.nettoMese
     };
   }
@@ -180,11 +181,11 @@
       var ei = Math.round(num('c-inizio', 25)), ep = Math.round(num('c-pensione', 62));
       ei = Math.max(18, Math.min(50, ei)); ep = Math.max(Math.max(62, ei + 5), Math.min(67, ep));
       var p = { etaInizio: ei, etaPensione: ep, carriera: car.value, ore: Math.max(30, Math.min(100, num('c-ore', 60))),
-        pctAccantona: Math.max(0, Math.min(50, num('c-acc', 10))) / 100, rend: Math.max(0, Math.min(10, num('c-rend', 4))) / 100, fondaereo: $('c-fondo').checked };
+        pctAccantona: Math.max(0, Math.min(50, num('c-acc', 10))) / 100, rendF: Math.max(0, Math.min(10, num('c-rendF', 3))) / 100, rendA: Math.max(0, Math.min(10, num('c-rendA', 4))) / 100, fondaereo: $('c-fondo').checked };
       var res = calcola(p), zero = calcola(Object.assign({}, p, { pctAccantona: 0 }));
       $('o-anni').textContent = res.anni + ' anni';
       $('o-ultimo').textContent = eur(res.ultimo.nettoPrimaMese);
-      $('o-acc').textContent = eur(res.ultimo.accMese);
+      $('o-acc').textContent = eur(res.accMedioMese);
       $('o-vive').textContent = eur(res.ultimo.nettoMese);
       $('o-inps').textContent = eur(res.pensINPSMese);
       $('o-tinps').textContent = pct(res.tassoINPS);

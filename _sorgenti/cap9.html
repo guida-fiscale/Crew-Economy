@@ -30,7 +30,7 @@
 </div></details>
 
 <h3 id="s9-4">9.4 Il calcolatore</h3>
-<p>Per stimare la propria situazione si possono inserire età di inizio e di fine carriera, ruolo, carriera prevista, ore di volo medie al mese e la quota del netto che si vuole mettere da parte ogni mese. Il calcolatore stima l'ultimo stipendio, la pensione INPS e il <b>montante</b>, cioè la somma accumulata: quella in Fondaereo e quella dell'accantonamento, fatte crescere al rendimento scelto.</p>
+<p>Per stimare la propria situazione si possono inserire età di inizio e di fine carriera, ruolo, carriera prevista, ore di volo medie al mese e la quota del netto che si vuole mettere da parte ogni mese. Il calcolatore stima l'ultimo stipendio, la pensione INPS e il <b>montante</b>, cioè la somma accumulata: quella in Fondaereo e quella dell'accantonamento, ciascuna fatta crescere al proprio rendimento.</p>
 <div class="calc" id="calc9">
 <div class="calc-in">
 <label>Età di inizio carriera<input id="c-inizio" type="number" min="18" max="50" value="25" inputmode="numeric"></label>
@@ -39,31 +39,42 @@
 <label>Carriera prevista<select id="c-carriera"></select></label>
 <label>Ore di volo medie al mese<input id="c-ore" type="number" min="30" max="100" value="60" inputmode="numeric"></label>
 <label>Quota del netto da mettere da parte (%)<input id="c-acc" type="number" min="0" max="50" step="1" value="10" inputmode="decimal"></label>
-<label>Rendimento atteso, lordo (% annuo)<input id="c-rend" type="number" min="0" max="10" step="0.5" value="4" inputmode="decimal"></label>
+<label>Rendimento di Fondaereo, lordo (% annuo)<input id="c-rendF" type="number" min="0" max="10" step="0.5" value="3" inputmode="decimal"></label>
+<label>Rendimento degli investimenti alternativi, lordo (% annuo)<input id="c-rendA" type="number" min="0" max="10" step="0.5" value="4" inputmode="decimal"></label>
 <label class="chk"><input id="c-fondo" type="checkbox" checked> Verso il 2% in Fondaereo</label>
 </div>
 <div class="calc-out">
 <div class="row"><span>Anni di carriera</span><b id="o-anni"></b></div>
 <div class="row"><span>Ultimo stipendio netto mensile</span><b id="o-ultimo"></b></div>
-<div class="row"><span>Messo da parte ogni mese</span><b id="o-acc"></b></div>
-<div class="row"><span>Netto su cui si vive</span><b id="o-vive"></b></div>
+<div class="row"><span>Messo da parte ogni mese<small>media della carriera</small></span><b id="o-acc"></b></div>
+<div class="row"><span>Ultimo stipendio netto dopo l'accantonamento<small>quello su cui si vive davvero</small></span><b id="o-vive"></b></div>
 <div class="row"><span>Pensione INPS netta mensile<small id="o-coef"></small></span><b id="o-inps"></b></div>
-<div class="row"><span>Tasso di sostituzione con la sola pensione INPS<small>rispetto al netto su cui si vive; senza accantonamento: <span id="o-tinps0"></span> <span id="o-semaforo"></span></small></span><b id="o-tinps"></b></div>
+<div class="row"><span>Tasso di sostituzione con la sola pensione INPS<small>rispetto all'ultimo netto dopo l'accantonamento; senza accantonamento: <span id="o-tinps0"></span> <span id="o-semaforo"></span></small></span><b id="o-tinps"></b></div>
 <div class="row"><span>Montante in Fondaereo</span><b id="o-mf"></b></div>
 <div class="row"><span>Montante dell'accantonamento</span><b id="o-ma"></b></div>
 <div class="row tot"><span>Montante totale</span><b id="o-mt"></b></div>
 </div>
 </div>
-<p class="note"><i>Importi in euro di oggi. Il 2% e il contributo dell'azienda vanno in Fondaereo; la quota messa da parte è calcolata sul netto, già tassato.</i></p>
+<p class="note"><i>Importi in euro di oggi. Il 2% e il contributo dell'azienda vanno in Fondaereo. La quota da mettere da parte è una percentuale del <b>netto in busta paga</b>, già tassato: non è la stessa percentuale di un versamento volontario a Fondaereo, che si calcola sulla retribuzione lorda ed è deducibile.</i></p>
 <details class="more ap"><summary>{{AP}}</summary><div class="more-b">
-<p><b>Ipotesi di calcolo.</b> Tutta la carriera in ITA, con le tabelle di settembre 2026 mantenute ferme; piloti sul medio raggio. Passaggi di qualifica nella stessa proporzione della carriera tipo: capo cabina al 27% della carriera, capo cabina senior al 54%, comandante al 35%. Alla nomina a comandante l'anzianità retributiva scende al 75% (al massimo 3 anni in meno) e si recupera dal sesto all'ottavo anno, come prevede l'Accordo. Diarie di 51 € per 18 giorni al mese, di cui circa un sesto imponibile; spese fuori base di 500 € al mese tolte dal netto. Per capo cabina e capo cabina senior è compresa l'indennità giornaliera da responsabile. Non sono considerati IVG, stand-by e la quota di IVO pagata con le ferie.</p>
-<p>Trattenuta INPS del 13,51% e massimale contributivo; IRPEF con gli scaglioni 2026, detrazioni da lavoro dipendente e addizionali del 2,5%. Fondaereo: 2% del lavoratore e contributo dell'azienda del 3%, 4% dai 50 anni, sulla retribuzione utile per il TFR. Pensione INPS: montante pari al 33% dell'imponibile previdenziale, rivalutato dell'1% l'anno, coefficiente del 2027 con la regola del Fondo Volo, al netto di IRPEF e addizionali. Il rendimento si applica sia a Fondaereo sia all'accantonamento.</p>
+<p><b>Ipotesi di calcolo.</b></p>
+<ul>
+<li>Tutta la carriera in ITA, con il contratto attuale e senza ulteriori aumenti; piloti sul medio raggio.</li>
+<li>Passaggi di qualifica in proporzione alla carriera: capo cabina al 25%, capo cabina senior al 50%, comandante al 40%.</li>
+<li>Diarie di 51 € per 18 giorni al mese, di cui circa un sesto imponibile.</li>
+<li>Spese fuori base di 500 € al mese, tolte dal netto.</li>
+<li>Trattenuta INPS del 13,51%, con il massimale contributivo.</li>
+<li>IRPEF con gli scaglioni 2026, detrazioni da lavoro dipendente e addizionali del 2,5%.</li>
+<li>Fondaereo: 2% del lavoratore e contributo dell'azienda del 3%, 4% dai 50 anni.</li>
+<li>Pensione INPS: montante pari al 33% dell'imponibile previdenziale, rivalutato dell'1% l'anno, coefficiente del 2027 con la regola del Fondo Volo, al netto di IRPEF e addizionali.</li>
+<li>Il rendimento di Fondaereo si applica ai contributi del fondo, quello degli investimenti alternativi alla quota messa da parte.</li>
+</ul>
 </div></details>
 <details class="more ds"><summary>{{DS}}</summary><div class="more-b">
-<p><b>Il 4% è prudente.</b> Un investimento di lungo periodo in buona parte azionario ha reso storicamente di più, ma è meglio non contarci: il rendimento non è garantito, e ci sono anni negativi.</p>
+<p><b>Il 3% e il 4% sono prudenti.</b> Nel lungo periodo i comparti di Fondaereo e gli investimenti in buona parte azionari hanno reso storicamente di più, ma è meglio non contarci: il rendimento non è garantito, e ci sono anni negativi.</p>
 <p><b>Inflazione.</b> Il calcolatore lavora come se i prezzi restassero fermi: stipendi, pensione e montante sono tutti in euro di oggi. Nella realtà l'inflazione riduce il potere d'acquisto dei soldi messi da parte, e quello che conta è il rendimento al netto dell'inflazione: con un rendimento del 4% e un'inflazione del 2%, il guadagno vero è circa il 2%.</p>
-<p><b>Aumenti di stipendio.</b> Ogni rinnovo contrattuale cambia tutti i numeri in gioco: stipendio, contributi, pensione e quota da mettere da parte.</p>
-<p><b>Un calcolatore resta uno strumento limitato.</b> Non può tenere conto di part-time, congedi, malattie lunghe, cambi di compagnia o di base, né delle scelte di ciascuno. Serve a capire l'ordine di grandezza, non a prevedere il proprio assegno.</p>
+<p><b>Aumenti di stipendio.</b> Ogni rinnovo contrattuale cambia tutti i numeri in gioco: stipendio, contributi, pensione e quota da mettere da parte. Se nel tempo gli stipendi crescono più dell'inflazione, gli importi in euro di oggi saranno più alti di quelli calcolati; se crescono meno, più bassi. Il tasso di sostituzione invece cambia poco, e può persino scendere: la pensione dipende da tutta la carriera, mentre l'ultimo stipendio risente subito degli aumenti più recenti.</p>
+<p><b>Un calcolatore resta uno strumento limitato.</b> Non può tenere conto di part-time, congedi, malattie lunghe, cambi di compagnia o di base, né delle scelte di ciascuno. Serve a capire l'ordine di grandezza, non a prevedere il proprio assegno. La percentuale da mettere da parte resta però un'indicazione utile anche se i numeri cambiano: se si guadagna di più o di meno, crescono o calano insieme stipendio, accantonamento e pensione, e il tasso di sostituzione varia di poco.</p>
 </div></details>
 
 <h3 id="s9-5">9.5 Cosa fare del montante</h3>
@@ -83,7 +94,7 @@
 </tbody></table></div>
 <p class="note" id="q-avv" hidden><i>Con meno del 50% in rendita, la parte che viene da Fondaereo supera il massimo ritirabile in capitale: per quella parte servirebbe comunque una delle forme di pensione integrativa del fondo.</i></p>
 <details class="more ap"><summary>{{AP}}</summary><div class="more-b">
-<p><b>Ipotesi.</b> La rendita vitalizia usa un coefficiente stimato: circa il 3,75% del montante all'anno a 62 anni, che sale con l'età di pensionamento. I coefficienti effettivi sono quelli della convenzione tra Fondaereo e UnipolSAI in vigore al momento della richiesta. La rendita è rivalutabile, cioè può crescere negli anni con i rendimenti della gestione: qui è considerata solo la prima. Prelievo e cedole usano lo stesso rendimento del calcolatore.</p>
+<p><b>Ipotesi.</b> La rendita vitalizia usa un coefficiente stimato: circa il 3,75% del montante all'anno a 62 anni, che sale con l'età di pensionamento. I coefficienti effettivi sono quelli della convenzione tra Fondaereo e UnipolSAI in vigore al momento della richiesta. La rendita è rivalutabile, cioè può crescere negli anni con i rendimenti della gestione: qui è considerata solo la prima. Prelievo e cedole usano il rendimento degli investimenti alternativi.</p>
 <p><b>Imposte.</b> La parte che viene dai contributi dedotti in Fondaereo è tassata tra il 15% e il 9%, a seconda degli anni di iscrizione. Sui guadagni degli ETF si paga il 26%, sulle cedole dei titoli di Stato il 12,5%. La quota messa da parte dal netto è già tassata.</p>
 </div></details>
 <details class="more ds"><summary>{{DS}}</summary><div class="more-b">
