@@ -133,9 +133,9 @@
 
   /* uso del montante (paragrafo 9.5): quote di vitalizio, prelievo fino a 90 anni, cedole.
      La ripartizione è uguale sui due salvadanai (Fondaereo e accantonamento). rB: rendimento lordo delle obbligazioni. */
-  function uso(res, q, rB) {
-    rB = rB == null ? 0.03 : rB;
-    var eta = res.etaPensione, n = Math.max(1, P.eta90 - eta), cv = P.coefVit[Math.min(67, Math.max(62, eta))];
+  function uso(res, q, rB, etaFine) {
+    rB = rB == null ? 0.03 : rB; etaFine = etaFine || P.eta90;
+    var eta = res.etaPensione, n = Math.max(1, etaFine - eta), cv = P.coefVit[Math.min(67, Math.max(62, eta))];
     var tot = q.vit + q.pre + q.ced || 1, a = { vit: q.vit / tot, pre: q.pre / tot, ced: q.ced / tot };
     // 1. vitalizio Fondaereo: la parte che viene dai contributi dedotti è tassata all'aliquota del fondo
     var vit = res.F * a.vit * cv * (1 - res.tFondo) + res.A * a.vit * cv;
@@ -159,11 +159,11 @@
   }
 
   // solo il montante intero in una sola opzione (per i confronti)
-  function opzioniPure(res, rB) {
+  function opzioniPure(res, rB, etaFine) {
     return {
-      vit: uso(res, { vit: 1, pre: 0, ced: 0 }, rB),
-      pre: uso(res, { vit: 0, pre: 1, ced: 0 }, rB),
-      ced: uso(res, { vit: 0, pre: 0, ced: 1 }, rB)
+      vit: uso(res, { vit: 1, pre: 0, ced: 0 }, rB, etaFine),
+      pre: uso(res, { vit: 0, pre: 1, ced: 0 }, rB, etaFine),
+      ced: uso(res, { vit: 0, pre: 0, ced: 1 }, rB, etaFine)
     };
   }
 
@@ -252,7 +252,7 @@
       $('o-mf').textContent = eur(res.F); $('o-ma').textContent = eur(res.A); $('o-mt').textContent = eur(res.M);
       $('o-coef').textContent = (res.bonus ? ' (età considerata ' + res.etaCoef + ' anni grazie alla regola del Fondo Volo)' : '');
       // paragrafo 9.5
-      var rB = Math.max(0, Math.min(10, num('c-rendB', 3))) / 100, op = opzioniPure(res, rB);
+      var rB = Math.max(0, Math.min(10, num('c-rendB', 3))) / 100, fine = Math.max(res.etaPensione + 1, Math.min(110, Math.round(num('c-fine', 90)))), op = opzioniPure(res, rB, fine);
       [['vit', 'Vit'], ['pre', 'Pre'], ['ced', 'Ced']].forEach(function (k) {
         var u = op[k[0]];
         $('p-' + k[0] + '-r').textContent = eur(u[k[0] + 'Mese']);
@@ -261,7 +261,7 @@
       $('p-ced-cap').textContent = eur(op.ced.capitaleIntegro);
       $('p-anni90').textContent = op.pre.n;
       var q = { vit: Math.max(0, num('q-vit', 50)), pre: Math.max(0, num('q-pre', 25)), ced: Math.max(0, num('q-ced', 25)) };
-      var u = uso(res, q, rB), s = q.vit + q.pre + q.ced;
+      var u = uso(res, q, rB, fine), s = q.vit + q.pre + q.ced;
       $('q-somma').textContent = s === 100 ? '' : 'Le quote sommano a ' + s + '%: il calcolo le riporta a 100.';
       $('q-r').textContent = eur(u.totMese);
       $('q-t').textContent = pct(u.tassoTot);

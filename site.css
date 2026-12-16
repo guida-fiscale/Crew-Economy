@@ -293,3 +293,4 @@ abbr.sig:focus-visible{outline:2px solid var(--link);outline-offset:2px;border-r
 .cs-h:active{cursor:grabbing}
 .qrow label.wide{width:auto}
 .qrow label.wide input{width:84px}
+input.inl{width:3.6em;padding:3px 5px;font:inherit;font-weight:600;text-align:center;border:1px solid var(--infoline);border-radius:6px;background:var(--panel);color:var(--ink)}

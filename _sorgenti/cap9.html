@@ -87,11 +87,11 @@
 <li><b>Obbligazioni con cedole.</b> Il capitale si investe in obbligazioni, per esempio titoli di Stato, e si vive solo degli interessi: il <b>montante resta integro</b>, anche per gli eredi. L'importo dipende dal rendimento delle obbligazioni al momento dell'acquisto e, con cedole fisse, il suo potere d'acquisto cala con l'inflazione.</li>
 </ul>
 <p>Per i soldi in Fondaereo c'è un vincolo: al pensionamento se ne può ritirare in capitale al massimo la metà, il resto deve diventare una pensione integrativa (<a href="capitolo-7.html#s7-6">paragrafo&nbsp;7.6</a>). Le altre due strade valgono quindi per l'accantonamento e per la parte ritirata in capitale.</p>
-<p>Con i dati inseriti nel calcolatore, ecco quanto vale ciascuna opzione se si usa tutto il montante in un solo modo. Il tasso di sostituzione comprende la pensione INPS. Per le obbligazioni si può scegliere il rendimento.</p>
+<p>Con i dati inseriti nel calcolatore, ecco quanto vale ciascuna opzione se si usa tutto il montante in un solo modo. Il tasso di sostituzione comprende la pensione INPS. Nelle righe del prelievo e delle obbligazioni si possono cambiare l'età finale e il rendimento.</p>
 <div class="tw" id="calc95"><table><thead><tr><th>Opzione</th><th>In più al mese, netto</th><th>Tasso</th></tr></thead><tbody>
 <tr><th>Rendita vitalizia di Fondaereo</th><td id="p-vit-r"></td><td id="p-vit-t"></td></tr>
-<tr><th>Prelievo fino a 90 anni<br><small>per <span id="p-anni90"></span> anni</small></th><td id="p-pre-r"></td><td id="p-pre-t"></td></tr>
-<tr><th>Obbligazioni con cedole<div class="qrow"><label class="wide">Rendimento lordo %<input id="c-rendB" type="number" min="0" max="10" step="0.25" value="3" inputmode="decimal"></label></div><small>capitale che resta: <span id="p-ced-cap"></span></small></th><td id="p-ced-r"></td><td id="p-ced-t"></td></tr>
+<tr><th>Prelievo fino a <input class="inl" id="c-fine" type="number" min="63" max="110" value="90" inputmode="numeric" aria-label="Età fino a cui prelevare"> anni<br><small>per <span id="p-anni90"></span> anni</small></th><td id="p-pre-r"></td><td id="p-pre-t"></td></tr>
+<tr><th>Obbligazioni al <input class="inl" id="c-rendB" type="number" min="0" max="10" step="0.25" value="3" inputmode="decimal" aria-label="Rendimento lordo delle obbligazioni">% con cedole<br><small>rendimento lordo; capitale che resta: <span id="p-ced-cap"></span></small></th><td id="p-ced-r"></td><td id="p-ced-t"></td></tr>
 <tr class="comb"><th>Combinazione<div class="qrow"><label>Vitalizio %<input id="q-vit" type="number" min="0" max="100" value="50"></label><label>Prelievo %<input id="q-pre" type="number" min="0" max="100" value="25"></label><label>Cedole %<input id="q-ced" type="number" min="0" max="100" value="25"></label></div><small id="q-somma"></small><small>capitale che resta: <span id="q-cap"></span></small></th><td id="q-r"></td><td id="q-t"></td></tr>
 </tbody></table></div>
 <p class="note" id="q-avv" hidden><i>Con meno del 50% in rendita, la parte che viene da Fondaereo supera il massimo ritirabile in capitale: per quella parte servirebbe comunque una delle forme di pensione integrativa del fondo.</i></p>
@@ -101,6 +101,6 @@
 <p><b>Altre strade.</b> Le tre opzioni non sono le uniche: esistono altri modi di usare il montante, anche più efficienti di quelli proposti, che però richiedono competenze in materia che questa guida non può fornire. Per valutarli conviene rivolgersi a un consulente finanziario indipendente.</p>
 </div></details>
 <details class="more ds"><summary>{{DS}}</summary><div class="more-b">
-<p>Nessuna delle tre opzioni è migliore in assoluto: la rendita vitalizia protegge dal rischio di vivere a lungo, il prelievo dà più reddito ma finisce, le cedole lasciano intatto il capitale ma rendono meno. La scelta dipende da salute, famiglia, eredi e propensione al rischio di ciascuno.</p>
+<p>Nessuna delle tre opzioni è migliore in assoluto: la rendita vitalizia protegge dal rischio di vivere a lungo; il prelievo lascia agli eredi la parte del montante non ancora prelevata, ma finisce all'età scelta; le cedole lasciano intatto tutto il capitale, ma il reddito dipende dai rendimenti delle obbligazioni. La scelta dipende da salute, famiglia, eredi e propensione al rischio di ciascuno.</p>
 </div></details>
 <script src="calc.js" defer></script>
