@@ -339,3 +339,4 @@ input.inl{width:3.6em;padding:3px 5px;font:inherit;font-weight:600;text-align:ce
 .cs-oggi{position:absolute;top:-6px;bottom:-6px;width:2px;margin-left:-1px;background:var(--ink);pointer-events:none;z-index:1}
 .cs-oggi span{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font:600 10px/1 var(--sans);color:var(--ink);text-transform:uppercase;letter-spacing:.05em}
 .cs-past[hidden],.cs-oggi[hidden]{display:none}
+.firma{text-align:right;font-style:italic;margin:1.2em 0 1.6em}
