@@ -90,8 +90,8 @@
   /* Stipendio effettivo in un anno della carriera: netto in busta meno 500 € di diarie spese per i pasti e meno l'accantonamento.
      Divide il netto dell'anno fra i 12 mesi normali e le due mensilità aggiuntive (13ª e 14ª: stipendio base e IVMG, senza IVO né diarie).
      Le mensilità aggiuntive pagano IRPEF all'aliquota marginale e niente addizionali, che si trattengono nei mesi normali. */
-  function effettivo(p, res, y) {
-    var x = res.percorso[y], a = anno(x.q, x.anz, p.ore, { eta: p.etaInizio + y, anzAzienda: y, fondaereo: p.fondaereo });
+  function effettivo(q0, anz0, eta, p) {
+    var x = { q: q0, anz: anz0 }, a = anno(x.q, x.anz, p.ore, { eta: eta, anzAzienda: x.anz, fondaereo: p.fondaereo });
     var t = T[x.q], k = Math.min(x.anz, MAXANZ), lordoX = t.base[k] + t.ivmg[k], prevX = t.base[k] + 0.5 * t.ivmg[k];
     var inpsX = a.inps * prevX / a.impPrev, lavX = a.lav / 14, impX = prevX - inpsX - lavX;
     var irpX = (irpef(a.impIrpef) - irpef(a.impIrpef - 2 * impX)) / 2, nettoX = lordoX - inpsX - lavX - irpX;
@@ -232,15 +232,17 @@
     var NOMI = { FO: 'Primo ufficiale', CPT: 'Comandante', AV: 'Assistente di volo', CC: 'Capo cabina', CCS: 'Capo cabina senior' };
     var st = { ei: 25, ep: 62, v: [40, 62] }; // età dei passaggi
     var S0 = leggiStato();
-    if (S0.linea) ruolo.value = S0.linea;
+    if (S0.q && T[S0.q]) ruolo.value = S0.q; else if (S0.linea) ruolo.value = S0.linea === 'condotta' ? 'FO' : 'AV';
+    function linea() { return lineaDi(ruolo.value); }
+    var lineaPrima = linea();
     if (S0.ei) $('c-inizio').value = S0.ei;
     if (S0.ep) $('c-pensione').value = S0.ep;
     if (S0.ore) $('c-ore').value = S0.ore;
     if (S0.v && S0.v.length === 2) { st.v = S0.v.slice(); toccato = true; }
-    function cab() { return ruolo.value === 'cabina'; }
+    function cab() { return linea() === 'cabina'; }
     function limiti(ei, ep) {
       st.ei = ei; st.ep = ep;
-      if (!toccato) { var q = QUOTE[ruolo.value]; st.v[0] = Math.round(ei + q[0] * (ep - ei)); st.v[1] = q[1] ? Math.round(ei + q[1] * (ep - ei)) : ep; }
+      if (!toccato) { var q = QUOTE[linea()]; st.v[0] = Math.round(ei + q[0] * (ep - ei)); st.v[1] = q[1] ? Math.round(ei + q[1] * (ep - ei)) : ep; }
       st.v[0] = Math.max(ei + 1, Math.min(ep, st.v[0])); st.v[1] = Math.max(ei + 1, Math.min(ep, st.v[1]));
       if (!cab()) st.v[1] = ep; else if (st.v[1] < st.v[0]) st.v[1] = st.v[0];
     }
@@ -293,23 +295,22 @@
       var ei = Math.round(num('c-inizio', 25)), ep = Math.round(num('c-pensione', 62));
       ei = Math.max(18, Math.min(50, ei)); ep = Math.max(Math.max(62, ei + 5), Math.min(67, ep));
       limiti(ei, ep); disegna();
-      var oreS = Math.max(30, Math.min(100, num('c-ore', 60))), salva = { linea: ruolo.value, ei: ei, ep: ep, v: st.v.slice(), ore: oreS }, eS = leggiStato().eta;
-      if (eS) { salva.q = qualificaA(ruolo.value, eS, st.v); salva.anz = Math.max(0, Math.min(MAXANZ, eS - ei)); }
+      var oreS = Math.max(30, Math.min(100, num('c-ore', 60))), salva = { linea: linea(), q: ruolo.value, ei: ei, ep: ep, v: st.v.slice(), ore: oreS };
       scriviStato(salva);
-      var pass = { linea: ruolo.value, eta: cab() ? [st.v[0], st.v[1]] : [st.v[0]] };
-      var p = { etaInizio: ei, etaPensione: ep, carriera: ruolo.value === 'condotta' ? 'FO-CPT' : 'AV-CC-CCS', passaggi: pass, ore: Math.max(30, Math.min(100, num('c-ore', 60))),
+      var pass = { linea: linea(), eta: cab() ? [st.v[0], st.v[1]] : [st.v[0]] };
+      var p = { etaInizio: ei, etaPensione: ep, carriera: linea() === 'condotta' ? 'FO-CPT' : 'AV-CC-CCS', passaggi: pass, ore: Math.max(30, Math.min(100, num('c-ore', 60))),
         pctAccantona: Math.max(0, Math.min(50, num('c-acc', 10))) / 100, rendF: Math.max(0, Math.min(10, num('c-rendF', 3))) / 100, rendA: Math.max(0, Math.min(10, num('c-rendA', 4))) / 100, fondaereo: $('c-fondo').checked, volFondo: $('c-vol').checked };
       var res = calcola(p), zero = calcola(Object.assign({}, p, { pctAccantona: 0 }));
-      var ia = $('c-anzamm'); if (ia) {
-        if (!ia.dataset.ok) { var Sa = leggiStato(); if (Sa.eta && Sa.ei) ia.value = Sa.eta - Sa.ei; ia.dataset.ok = 1; }
-        var y = Math.max(0, Math.min(res.anni - 1, Math.round(+ia.value || 0))); ia.max = res.anni - 1;
-        var ef = effettivo(p, res, y), NOMIQ = { FO: 'primo ufficiale', CPT: 'comandante', AV: 'assistente di volo', CC: 'capo cabina', CCS: 'capo cabina senior' };
-        $('o-fase').textContent = 'Con ' + y + (y === 1 ? ' anno' : ' anni') + ' di anzianità: ' + NOMIQ[ef.q] + '.';
+      var ea = $('c-effanz'); if (ea) {
+        if (!ea.dataset.ok) { var Sa = leggiStato(); if (Sa.anz != null) ea.value = Sa.anz; ea.dataset.ok = 1; }
+        var qE = ruolo.value, aE = Math.max(0, Math.min(MAXANZ, Math.round(+ea.value || 0))), etaE = leggiStato().eta || (ei + aE);
+        var ef = effettivo(qE, aE, etaE, p);
         $('o-eff1').textContent = eur(ef.normale);
-        $('o-eff1d').textContent = 'netto in busta ' + eur(ef.bustaMese) + ', meno ' + eur(ef.pasti) + ' di diarie per i pasti, meno ' + eur(ef.accMese) + ' messi da parte';
+        $('o-eff1d').textContent = 'netto in busta ' + eur(ef.bustaMese) + ', meno ' + eur(ef.pasti) + ' di diarie per i pasti e ' + eur(ef.accMese) + ' di accantonamento';
         $('o-eff2').textContent = eur(ef.conAggiuntiva);
-        $('o-eff2d').textContent = 'il mese normale più la mensilità aggiuntiva: ' + eur(ef.nettoX) + ' netti, meno ' + eur(ef.accX) + ' messi da parte. In media, sull\u2019anno: ' + eur(ef.media) + ' al mese';
-        if (document.activeElement === ia || leggiStato().eta) scriviStato({ eta: ei + y, q: ef.q, anz: Math.min(MAXANZ, ef.anz) });
+        $('o-eff2d').textContent = 'in più: ' + eur(ef.nettoX) + ' netti, meno ' + eur(ef.accX) + ' di accantonamento';
+        $('o-eff3').textContent = eur(ef.media);
+        if (document.activeElement === ea) scriviStato({ anz: aE });
       }
       $('o-anni').textContent = res.anni + ' anni';
       $('o-ultimo').textContent = eur(res.ultimo.nettoPrimaMese);
@@ -342,7 +343,7 @@
       $('q-avv').hidden = !u.avvisoFondo;
       var semaf = $('o-semaforo'); semaf.textContent = res.tassoINPS >= 0.7 ? 'già sopra il 70% con la sola pensione INPS' : '';
     }
-    ruolo.addEventListener('change', function () { toccato = false; upd(); });
+    ruolo.addEventListener('change', function () { if (linea() !== lineaPrima) toccato = false; lineaPrima = linea(); upd(); });
     ['c-inizio', 'c-pensione'].forEach(function (id) { $(id).addEventListener('change', function () { toccato = false; }); });
     box.addEventListener('input', upd); box.addEventListener('change', upd);
     ['calc95', 'calc95b', 'calc94b'].forEach(function (id) { var b5 = $(id); if (b5) { b5.addEventListener('input', upd); b5.addEventListener('change', upd); } });

@@ -99,12 +99,12 @@
 <p>Sono carriere medie, e per i piloti è considerato solo il medio raggio. Calcolare tutte le combinazioni sarebbe troppo complesso, e non renderebbe il risultato più affidabile: inflazione, aumenti contrattuali e scelte individuali spostano i numeri molto più di qualsiasi dettaglio della carriera.</p>
 </div></div>
 <h3 id="s9-4">9.4 Il calcolatore</h3>
-<p>Per stimare la propria situazione si possono inserire età di inizio e di fine carriera, condotta o cabina, età dei passaggi di qualifica, ore di volo medie al mese e la quota del netto che si vuole mettere da parte ogni mese. Il calcolatore stima l'ultimo stipendio, la pensione INPS e il <b>montante</b>, cioè la somma accumulata: quella in Fondaereo e quella dell'accantonamento, ciascuna fatta crescere al proprio rendimento.</p>
+<p>A partire dalla propria carriera, il calcolatore stima l'ultimo stipendio, la pensione INPS e il <b>montante</b>, cioè la somma accumulata: quella in Fondaereo e quella dell'accantonamento, ciascuna fatta crescere al proprio rendimento.</p>
 <div class="calc" id="calc9">
 <div class="calc-in">
 <label>Età di inizio carriera<input id="c-inizio" inputmode="numeric" max="50" min="18" type="number" value="25"/></label>
 <label>Età di pensionamento<input id="c-pensione" inputmode="numeric" max="67" min="62" type="number" value="62"/></label>
-<label>Ruolo<select id="c-ruolo"><option selected="" value="condotta">Condotta</option><option value="cabina">Cabina</option></select></label>
+<label>Ruolo<select id="c-ruolo"><option value="AV">Assistente di volo</option><option value="CC">Capo cabina</option><option value="CCS">Capo cabina senior</option><option selected="" value="FO">Primo ufficiale</option><option value="CPT">Comandante</option></select><small>per la carriera conta solo condotta o cabina; la qualifica serve allo stipendio effettivo, più sotto</small></label>
 <div class="clab">Carriera prevista<small>sposta i segnalini per scegliere a che età avvengono i passaggi; portati in fondo, la carriera resta tutta nella prima qualifica</small>
 <div class="car-slider" id="c-slider"><div class="cs-seg" id="cs-s0"></div><div class="cs-seg" id="cs-s1"></div><div class="cs-seg" id="cs-s2"></div><div class="cs-h" id="c-p1" role="slider" tabindex="0"></div><div class="cs-h" id="c-p2" role="slider" tabindex="0"></div></div>
 <div class="cs-t" id="c-slider-t"></div></div>
@@ -119,9 +119,9 @@
 <div class="row"><span>Anni di carriera</span><b id="o-anni"></b></div>
 <div class="row"><span>Ultimo stipendio netto mensile</span><b id="o-ultimo"></b></div>
 <div class="row"><span>Messo da parte ogni mese<small>media della carriera</small></span><b id="o-acc"></b></div>
-<div class="row" hidden="" id="r-vol"><span>Versato in Fondaereo oltre il 2%<small>media della carriera, al mese, comprese le imposte risparmiate</small></span><b id="o-vol"></b></div>
-<div class="row" hidden="" id="r-risp"><span>Di cui imposte risparmiate grazie alla deduzione<small>media della carriera, al mese</small></span><b id="o-risp"></b></div>
-<div class="row"><span>Ultimo stipendio netto dopo l'accantonamento<small>quello su cui si vive davvero</small></span><b id="o-vive"></b></div>
+<div class="row" hidden="" id="r-vol"><span>Versato in Fondaereo oltre il 2%<small>media mensile, comprese le imposte risparmiate</small></span><b id="o-vol"></b></div>
+<div class="row" hidden="" id="r-risp"><span>Di cui imposte risparmiate grazie alla deduzione</span><b id="o-risp"></b></div>
+<div class="row"><span>Ultimo stipendio netto dopo l'accantonamento</span><b id="o-vive"></b></div>
 <div class="row"><span>Pensione INPS netta mensile<small id="o-coef"></small></span><b id="o-inps"></b></div>
 <div class="row"><span>Tasso di sostituzione con la sola pensione INPS<small>rispetto all'ultimo netto dopo l'accantonamento; senza accantonamento: <span id="o-tinps0"></span> <span id="o-semaforo"></span></small></span><b id="o-tinps"></b></div>
 <div class="row"><span>Montante in Fondaereo</span><b id="o-mf"></b></div>
@@ -131,18 +131,19 @@
 </div>
 <div class="calc calc-p" id="calc94b">
 <div class="calc-in">
-<p class="calc-tit"><b>Lo stipendio effettivo in una fase della carriera</b></p>
-<label>Anzianità amministrativa (anni)<input id="c-anzamm" inputmode="numeric" max="49" min="0" type="number" value="10"/><small>anni trascorsi dall'inizio della carriera; il resto viene dai dati del calcolatore sopra</small></label>
-<p class="calc-nota" id="o-fase"></p>
+<p class="calc-tit"><b>Ma quindi, quanto sarebbe il mio stipendio effettivo?</b></p>
+<label>Anzianità (anni)<input id="c-effanz" inputmode="numeric" max="27" min="0" type="number" value="3"/><small>quella che determina lo stipendio in tabella; da 27 anni in su non cambia più</small></label>
+<p class="calc-nota">Ruolo, ore di volo, quota da mettere da parte e Fondaereo vengono dal calcolatore sopra.</p>
 </div>
 <div class="calc-out">
-<div class="row tot"><span>Stipendio effettivo in un mese normale<small id="o-eff1d"></small></span><b id="o-eff1"></b></div>
-<div class="row tot"><span>Stipendio effettivo nel mese della 13ª o della 14ª<small id="o-eff2d"></small></span><b id="o-eff2"></b></div>
+<div class="row tot"><span>In un mese normale<small id="o-eff1d"></small></span><b id="o-eff1"></b></div>
+<div class="row tot"><span>Nel mese della 13ª o della 14ª<small id="o-eff2d"></small></span><b id="o-eff2"></b></div>
+<div class="row"><span>In media sull'anno<small>13ª e 14ª divise sui 12 mesi</small></span><b id="o-eff3"></b></div>
 </div>
 </div>
-<p class="note"><i>Lo stipendio effettivo è il netto in busta paga meno 500 € al mese di diarie, che si spendono comunque per mangiare fuori base, e meno la quota messa da parte. La 13ª e la 14ª sono fatte di stipendio base e <abbr class="sig" data-tip="Indennità di Volo Minima Garantita, spiegata nel capitolo 8" tabindex="0">IVMG</abbr>, senza <abbr class="sig" data-tip="Indennità di Volo Oraria, spiegata nel capitolo 8" tabindex="0">IVO</abbr> né diarie, e sono tassate all'aliquota più alta raggiunta.</i></p>
-<p class="note"><i>Importi in euro di oggi. Il 2% e il contributo dell'azienda vanno in Fondaereo. La quota da mettere da parte è una percentuale del <b>netto in busta paga</b>, già tassato: non è la stessa percentuale di un versamento volontario a Fondaereo, che si calcola sulla retribuzione lorda ed è deducibile.</i></p>
-<p class="note"><i>Con la seconda spunta, la quota messa da parte va prima in Fondaereo, fino a quando il totale dei versamenti dell'anno (2%, contributo dell'azienda e versamento volontario) arriva a 5.300 €; solo il resto va negli investimenti alternativi. Il versamento in Fondaereo si deduce dal reddito: con lo stesso sacrificio sul netto si può versare di più, perché una parte torna come minori imposte. Il calcolatore versa nel fondo anche questa parte. Se il profilo non arriva al limite, tutto va in Fondaereo e il montante dell'accantonamento resta a zero.</i></p>
+<p class="note"><i>Le diarie servono comunque per mangiare fuori base, per questo se ne tolgono 500 € al mese. La 13ª e la 14ª sono fatte di stipendio base e <abbr class="sig" data-tip="Indennità di Volo Minima Garantita, spiegata nel capitolo 8" tabindex="0">IVMG</abbr>, senza <abbr class="sig" data-tip="Indennità di Volo Oraria, spiegata nel capitolo 8" tabindex="0">IVO</abbr> né diarie, e sono tassate all'aliquota più alta raggiunta.</i></p>
+<p class="note"><i>Importi in euro di oggi. La quota da mettere da parte è una percentuale del <b>netto in busta paga</b>, già tassato: non è la stessa percentuale di un versamento volontario a Fondaereo, che si calcola sulla retribuzione lorda ed è deducibile.</i></p>
+<p class="note"><i>Con la seconda spunta, la quota messa da parte va prima in Fondaereo, fino a quando il totale dei versamenti dell'anno (2%, contributo dell'azienda e versamento volontario) arriva a 5.300 €; solo il resto va negli investimenti alternativi. Il versamento in Fondaereo si deduce dal reddito: con lo stesso sacrificio sul netto si può versare di più, perché una parte torna come minori imposte. Se il profilo non arriva al limite, tutto va in Fondaereo e il montante dell'accantonamento resta a zero.</i></p>
 <div class="mtabs" style="--n:2"><div class="mtab-bar" role="tablist"><button aria-controls="p3ap" aria-selected="false" class="mtab ap" id="t3ap" role="tab" type="button"><svg aria-hidden="true" class="ic" fill="none" focusable="false" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="20"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6.5c3.5-2 6.5-2 9-1v13c-2.5-1-5.5-1-9 1-3.5-2-6.5-2-9-1z"></path><path d="M12 6.5v13"></path></svg><span class="lab">Approfondimento</span></button><button aria-controls="p3ds" aria-selected="false" class="mtab ds" id="t3ds" role="tab" type="button"><svg aria-hidden="true" class="ic" fill="none" focusable="false" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="20"><path d="M12 3.5 22 20H2z"></path><path d="M12 10v4.5M12 17.2h.01"></path></svg><span class="lab">Da sapere</span></button></div><div aria-labelledby="t3ap" class="mpanel ap" hidden="" id="p3ap" role="tabpanel">
 <p><b>Ipotesi di calcolo.</b></p>
 <ul>
@@ -154,7 +155,6 @@
 <li>Fondaereo: 2% del lavoratore e contributo dell'azienda del 3%, 4% dai 50 anni.</li>
 <li>Pensione INPS: montante pari al 33% dell'imponibile previdenziale, rivalutato dell'1% l'anno, coefficiente del 2027 con la regola del Fondo Volo, al netto di IRPEF e addizionali.</li>
 <li>Il rendimento di Fondaereo si applica ai contributi del fondo, compreso l'eventuale versamento volontario; quello degli investimenti alternativi alla quota messa da parte fuori dal fondo.</li>
-<li>Il versamento volontario in Fondaereo comprende le imposte risparmiate con la deduzione, così il sacrificio sul netto resta quello scelto.</li>
 </ul>
 </div><div aria-labelledby="t3ds" class="mpanel ds" hidden="" id="p3ds" role="tabpanel">
 <p><b>Il 3% e il 4% sono prudenti.</b> Nel lungo periodo i comparti di Fondaereo e gli investimenti in buona parte azionari hanno reso storicamente di più, ma è meglio non contarci: il rendimento non è garantito, e ci sono anni negativi.</p>
@@ -195,7 +195,7 @@
 </div></footer>
 <script src="search-index.js"></script>
 <script src="dati.js?v=776c6c51"></script>
-<script src="calc.js?v=1bbd7626"></script>
+<script src="calc.js?v=07749576"></script>
 <script src="app.js?v=161501b3"></script>
 <script data-goatcounter="https://crew-economy.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
