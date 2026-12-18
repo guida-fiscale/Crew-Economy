@@ -384,9 +384,8 @@
         $('o-inps0').textContent = !$('c-inpsstima').checked ? '' : 'Montante INPS stimato da ' + (ei - iniz) + ' anni di contributi: ' + eur(mI) + '. È una stima approssimativa: ricostruisce gli anni passati con la carriera indicata nel cursore e con gli stipendi del contratto di oggi, quindi può discostarsi molto dal valore reale, anche di decine di migliaia di euro. Per un risultato affidabile serve il dato dell\u2019INPS.';
         p.oggi = { qs: Q.slice(c), anz: anzO, eta: st.v.slice(c, nH()), montINPS: mI, F: Math.max(0, num('c-fondo0', 0)), A: Math.max(0, num('c-acc0', 0)) };
       }
-      $('l-anni').textContent = oggi ? 'Anni alla pensione' : 'Anni di carriera';
       $('l-media').textContent = oggi ? 'media fino alla pensione' : 'media della carriera';
-      var res = calcola(p), zero = calcola(Object.assign({}, p, { pctAccantona: 0 }));
+      var res = calcola(p);
       var ea = $('c-anz'); if (ea) {
         var qE = ruolo.value, aE = Math.max(0, Math.min(MAXANZ, Math.round(+ea.value || 0))), etaE = leggiStato().eta || (ei + aE);
         var ef = effettivo(qE, aE, etaE, p);
@@ -397,15 +396,11 @@
         $('o-eff3').textContent = eur(ef.media);
         scriviStato({ anz: aE });
       }
-      $('o-anni').textContent = res.anni + ' anni';
       $('o-ultimo').textContent = eur(res.ultimo.nettoPrimaMese);
       $('o-acc').textContent = eur(res.accMedioMese);
       $('o-vive').textContent = eur(res.ultimo.nettoMese);
       $('o-inps').textContent = eur(res.pensINPSMese);
       $('o-tinps').textContent = pct(res.tassoINPS);
-      $('o-tinps0').textContent = pct(zero.tassoINPS);
-      $('o-vol').textContent = eur(res.volMedioMese); $('o-risp').textContent = eur(res.rispMedioMese);
-      $('r-vol').hidden = $('r-risp').hidden = !p.volFondo;
       $('o-mf').textContent = eur(res.F); $('o-ma').textContent = eur(res.A); $('o-mt').textContent = eur(res.M);
       $('o-coef').textContent = (res.bonus ? ' (età considerata ' + res.etaCoef + ' anni grazie alla regola del Fondo Volo)' : '');
       // paragrafo 9.5
@@ -419,7 +414,6 @@
       $('p-ced-cap').textContent = eur(op.ced.capitaleIntegro);
       $('p-anni90').textContent = op.pre.n;
       Array.prototype.forEach.call(document.querySelectorAll('#calc95 td.inps'), function (td) { td.textContent = eur(res.pensINPSMese); });
-      var semaf = $('o-semaforo'); semaf.textContent = res.tassoINPS >= 0.7 ? 'già sopra il 70% con la sola pensione INPS' : '';
     }
     ruolo.addEventListener('change', function () { if (linea() !== lineaPrima) st1.t = false; if (ruolo.value !== qPrima) st2.t = false; lineaPrima = linea(); qPrima = ruolo.value; upd(); });
     ['c-inizio', 'c-pensione', 'c-eta'].forEach(function (id) { $(id).addEventListener('change', function () { st.t = false; }); });

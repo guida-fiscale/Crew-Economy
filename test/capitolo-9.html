@@ -126,14 +126,11 @@
 <div class="cs-t" id="c-slider-t"></div></div>
 </div>
 <div class="calc-out">
-<div class="row"><span id="l-anni">Anni di carriera</span><b id="o-anni"></b></div>
 <div class="row"><span>Ultimo stipendio netto mensile</span><b id="o-ultimo"></b></div>
 <div class="row"><span>Messo da parte ogni mese<small id="l-media">media della carriera</small></span><b id="o-acc"></b></div>
-<div class="row" hidden="" id="r-vol"><span>Versato in Fondaereo oltre il 2%<small>media mensile, comprese le imposte risparmiate</small></span><b id="o-vol"></b></div>
-<div class="row" hidden="" id="r-risp"><span>Di cui imposte risparmiate grazie alla deduzione</span><b id="o-risp"></b></div>
 <div class="row"><span>Ultimo stipendio netto dopo l'accantonamento</span><b id="o-vive"></b></div>
 <div class="row"><span>Pensione INPS netta mensile<small id="o-coef"></small></span><b id="o-inps"></b></div>
-<div class="row"><span>Tasso di sostituzione con la sola pensione INPS<small>rispetto all'ultimo netto dopo l'accantonamento; senza accantonamento: <span id="o-tinps0"></span> <span id="o-semaforo"></span></small></span><b id="o-tinps"></b></div>
+<div class="row"><span>Tasso di sostituzione con la sola pensione INPS</span><b id="o-tinps"></b></div>
 <div class="row"><span>Montante in Fondaereo</span><b id="o-mf"></b></div>
 <div class="row"><span>Montante dell'accantonamento</span><b id="o-ma"></b></div>
 <div class="row tot"><span>Montante totale</span><b id="o-mt"></b></div>
@@ -142,7 +139,7 @@
 <div class="calc calc-p" id="calc94b">
 <div class="calc-in">
 <p class="calc-tit"><b>Ma quindi, quanto sarebbe il mio stipendio effettivo?</b></p>
-<p class="calc-nota">È lo stipendio netto in busta paga, meno la quota messa da parte e meno 500 € al mese di diarie, che si spendono comunque per mangiare fuori base. Usa qualifica, anzianità e gli altri dati inseriti sopra.</p>
+<p class="calc-nota">Due voci della busta paga non andrebbero considerate reddito da spendere: le diarie, che servono a mangiare fuori base, e la quota da accantonare. Questo specchietto le toglie, e mostra così uno stipendio più realistico. Per semplicità le diarie spese sono fissate a 500 € al mese, ma la cifra può cambiare molto da un navigante all'altro.</p>
 </div>
 <div class="calc-out">
 <div class="row tot"><span>In un mese normale<small id="o-eff1d"></small></span><b id="o-eff1"></b></div>
@@ -150,11 +147,6 @@
 <div class="row"><span>In media sull'anno<small>13ª e 14ª divise sui 12 mesi</small></span><b id="o-eff3"></b></div>
 </div>
 </div>
-<p class="note"><i>La 13ª e la 14ª sono fatte di stipendio base e <abbr class="sig" data-tip="Indennità di Volo Minima Garantita, spiegata nel capitolo 8" tabindex="0">IVMG</abbr>, senza <abbr class="sig" data-tip="Indennità di Volo Oraria, spiegata nel capitolo 8" tabindex="0">IVO</abbr> né diarie, e sono tassate all'aliquota più alta raggiunta.</i></p>
-<p class="note solo-oggi" hidden=""><i>In questa simulazione il TFR è compreso: sia nella posizione di partenza in Fondaereo, sia nei versamenti futuri. Si considerano almeno 25 anni di contributi al Fondo Volo, quindi l'anticipo massimo di 5 anni sul coefficiente, e il massimo degli anni di iscrizione a Fondaereo, quindi l'imposta minima del 9% sulla prestazione. Per chi ha contributi versati prima del 1996 non è possibile calcolare la pensione INPS: la stima la tratta come se fosse tutta contributiva.</i></p>
-<p class="note"><i>I dati inseriti restano sul tuo dispositivo: non vengono inviati né salvati altrove. Il browser li ricorda solo per riproporli alla visita successiva.</i></p>
-<p class="note"><i>Importi in euro di oggi. La quota da mettere da parte è una percentuale del <b>netto in busta paga</b>, già tassato: non è la stessa percentuale di un versamento volontario a Fondaereo, che si calcola sulla retribuzione lorda ed è deducibile.</i></p>
-<p class="note"><i>Con la seconda spunta, la quota messa da parte va prima in Fondaereo, fino a quando il totale dei versamenti dell'anno (2%, contributo dell'azienda e versamento volontario) arriva a 5.300 €; solo il resto va negli investimenti alternativi. Il versamento in Fondaereo si deduce dal reddito: con lo stesso sacrificio sul netto si può versare di più, perché una parte torna come minori imposte. Se il profilo non arriva al limite, tutto va in Fondaereo e il montante dell'accantonamento resta a zero.</i></p>
 <div class="mtabs" style="--n:2"><div class="mtab-bar" role="tablist"><button aria-controls="p3ap" aria-selected="false" class="mtab ap" id="t3ap" role="tab" type="button"><svg aria-hidden="true" class="ic" fill="none" focusable="false" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="20"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6.5c3.5-2 6.5-2 9-1v13c-2.5-1-5.5-1-9 1-3.5-2-6.5-2-9-1z"></path><path d="M12 6.5v13"></path></svg><span class="lab">Approfondimento</span></button><button aria-controls="p3ds" aria-selected="false" class="mtab ds" id="t3ds" role="tab" type="button"><svg aria-hidden="true" class="ic" fill="none" focusable="false" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="20"><path d="M12 3.5 22 20H2z"></path><path d="M12 10v4.5M12 17.2h.01"></path></svg><span class="lab">Da sapere</span></button></div><div aria-labelledby="t3ap" class="mpanel ap" hidden="" id="p3ap" role="tabpanel">
 <p><b>Ipotesi di calcolo.</b></p>
 <ul>
@@ -204,7 +196,7 @@
 </div></footer>
 <script src="search-index.js"></script>
 <script src="dati.js?v=a6e7c30f"></script>
-<script src="calc.js?v=a279d2f8"></script>
+<script src="calc.js?v=5cb12602"></script>
 <script src="app.js?v=c0da0779"></script>
 
 <div style="position:fixed;left:0;right:0;bottom:0;z-index:99;background:#b00020;color:#fff;font:600 13px/1.4 sans-serif;text-align:center;padding:6px">VERSIONE DI PROVA – non è il sito ufficiale</div></body>
