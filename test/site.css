@@ -328,3 +328,4 @@ input.inl{width:3.6em;padding:3px 5px;font:inherit;font-weight:600;text-align:ce
 .calc-tabs button[aria-selected=true]{background:var(--navy);color:#fff}
 .solo-oggi[hidden],.solo-inizio[hidden]{display:none!important}
 .calc-nota:empty{display:none}
+.calc-in [hidden]{display:none!important}
