@@ -127,3 +127,16 @@
     if (ios && !installata && !visto) barra('pwa-ios', 'Per usare la guida anche offline: tocca Condividi e poi «Aggiungi alla schermata Home».');
   });
 })();
+
+/* ---- passaggio nascosto fra sito ufficiale e versione di prova: 7 tocchi su «Menu», poi 1 su «Notte»/«Giorno» ---- */
+(function () {
+  var mb = document.getElementById('menuBtn'), tb = document.getElementById('themeBtn'); if (!mb || !tb) return;
+  var n = 0, t0 = 0;
+  mb.addEventListener('click', function () { var t = Date.now(); if (t - t0 > 8000) n = 0; t0 = t; n++; });
+  tb.addEventListener('click', function () {
+    var ok = n === 7 && Date.now() - t0 < 8000; n = 0; if (!ok) return;
+    var p = location.pathname, m = p.match(/^(.*\/)test\/(.*)$/);
+    var dest = m ? m[1] + m[2] : p.replace(/\/([^\/]*)$/, '/test/$1');
+    location.href = dest + location.hash;
+  });
+})();
