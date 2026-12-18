@@ -341,6 +341,9 @@
       oggi = o; st = o ? st2 : st1;
       $('t-inizio').setAttribute('aria-selected', !o); $('t-oggi').setAttribute('aria-selected', o);
       document.querySelectorAll('.solo-oggi').forEach(function (e) { e.hidden = !o || (e.id === 'l-inps0' && $('c-inpsstima').checked); });
+      // l'età di inizio carriera: in cima nella prima scheda, sotto la spunta della stima INPS nella seconda
+      var li = $('l-inizio');
+      if (o) $('l-stima').after(li); else $('c-eta').closest('label').before(li);
       vediInizio();
       scriviStato({ tab: o ? 'oggi' : 'inizio' }); upd();
     }
