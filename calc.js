@@ -4,38 +4,14 @@
 (function (root) {
   'use strict';
 
-  // ---------- dati: [stipendio base x14, IVMG x14, tariffa IVO di riferimento] per anzianità 0..27 ----------
-  var T = {
-    FO: {
-      base: [912.42,918.36,924.30,930.24,936.19,942.13,971.06,1000.42,1029.35,1058.28,1087.23,1116.16,1145.51,1174.45,1203.40,1232.32,1261.27,1290.61,1319.56,1348.90,1377.84,1406.78,1436.14,1465.07,1494.00,1522.94,1551.87,1580.80],
-      ivmg: [2793.63,2820.62,2847.62,2874.62,2901.61,2928.61,3081.19,3204.28,3355.34,3474.90,3624.49,3740.93,3891.56,4004.22,4153.65,4260.67,4408.59,4512.18,4658.24,4755.84,4900.74,4994.86,5138.29,5227.51,5369.02,5458.24,5547.46,5636.88],
-      r0: [27.38,27.55,27.70,27.85,28.00,28.16,28.52,28.90,29.27,29.66,30.03,30.50,30.95,31.42,31.88,32.34,32.80,33.27,33.72,34.19,34.66,35.11,35.58,36.04,36.50,36.96,37.43,37.90],
-      r: [44.66,44.91,45.16,45.40,45.65,45.90,46.50,47.12,47.72,48.36,48.96,49.72,50.46,51.22,51.98,52.72,53.48,54.24,54.98,55.74,56.50,57.24,58.00,58.76,59.50,60.26,61.02,61.78],
-      pilota: true
-    },
-    CPT: {
-      base: [1143.02,1175.23,1207.44,1239.65,1271.86,1304.07,1344.33,1384.60,1424.86,1465.12,1504.99,1545.64,1585.52,1626.16,1666.05,1706.30,1746.18,1786.82,1826.71,1867.34,1907.22,1947.48,1987.75,2028.01,2068.64,2108.90,2149.17,2189.43],
-      ivmg: [3902.76,3984.72,4068.40,4153.70,4241.06,4330.12,4556.28,4739.96,4965.63,5163.26,5365.13,5537.95,5758.16,5924.46,6142.56,6302.55,6506.51,6672.26,6886.85,7033.64,7245.44,7388.00,7597.08,7731.88,7861.84,8011.22,8139.40,8269.56],
-      r0: [43.00,43.86,44.73,45.59,46.46,47.32,48.31,49.32,50.32,51.31,52.30,53.32,54.33,55.33,56.37,57.37,58.38,59.38,60.41,61.42,62.42,63.43,64.46,65.47,66.47,67.48,68.48,69.49],
-      r: [71.83,73.27,74.72,76.16,77.61,79.05,80.71,82.39,84.07,85.72,87.38,89.08,90.76,92.44,94.16,95.84,97.52,99.20,100.92,102.60,104.28,105.96,107.68,109.37,111.04,112.72,114.40,116.08],
-      pilota: true
-    },
-    AV: {
-      base: [749.81,771.59,793.25,814.93,836.60,858.27,895.33,931.88,968.08,979.46,990.60,1001.74,1012.68,1023.38,1033.87,1044.28,1054.45,1064.49,1074.35,1084.04,1093.55,1102.87,1111.99,1121.00,1129.80,1138.81,1147.82,1156.82],
-      ivmg: [730.64,750.94,771.24,791.56,811.85,832.16,878.03,907.58,951.06,962.80,989.12,995.90,1017.74,1024.09,1046.06,1052.07,1074.21,1079.82,1102.08,1107.63,1130.01,1134.87,1157.39,1161.83,1186.96,1191.42,1195.86,1200.30],
-      r: [8.51,8.65,8.79,8.93,9.07,9.21,9.57,9.83,10.10,10.37,10.64,10.76,10.88,11.00,11.12,11.24,11.36,11.48,11.60,11.73,11.85,11.97,12.09,12.21,12.41,12.53,12.65,12.77]
-    },
-    CC: {
-      base: [759.16,781.15,803.13,825.11,847.10,869.08,906.58,943.58,980.28,991.87,1003.30,1014.60,1025.51,1036.53,1047.26,1057.85,1068.26,1078.49,1088.56,1098.57,1108.25,1117.79,1127.12,1136.33,1145.16,1154.70,1164.26,1173.78],
-      ivmg: [832.12,853.42,874.74,896.05,917.36,938.67,984.30,1014.07,1058.33,1068.21,1083.80,1100.43,1123.19,1130.51,1153.60,1159.97,1183.12,1188.81,1212.40,1218.10,1241.52,1247.29,1269.58,1273.02,1302.14,1307.90,1313.67,1319.44],
-      r: [9.84,9.95,10.06,10.18,10.29,10.40,10.64,10.82,11.00,11.19,11.38,11.49,11.60,11.73,11.84,11.96,12.07,12.18,12.30,12.42,12.53,12.67,12.74,12.82,13.11,13.25,13.39,13.53]
-    },
-    CCS: {
-      base: [768.42,790.71,813.00,835.29,857.58,879.87,917.77,955.19,992.45,1004.28,1015.93,1027.39,1038.33,1049.71,1060.65,1071.40,1082.09,1092.47,1102.74,1113.00,1122.96,1132.68,1142.28,1151.68,1160.50,1170.90,1181.27,1191.63],
-      ivmg: [933.88,956.14,978.40,1000.60,1022.92,1045.18,1089.00,1119.67,1161.88,1173.56,1197.70,1205.25,1229.22,1236.63,1260.96,1267.55,1292.06,1298.10,1322.72,1328.50,1353.34,1359.72,1382.07,1384.22,1417.61,1423.40,1429.19,1434.98],
-      r: [11.18,11.26,11.34,11.43,11.51,11.59,11.69,11.80,11.90,12.01,12.12,12.23,12.34,12.45,12.56,12.67,12.78,12.89,13.00,13.11,13.22,13.37,13.40,13.43,13.82,13.93,14.04,14.15]
-    }
-  };
+  // ---------- dati: tutti i valori vengono dall'archivio _sorgenti/dati.json (in pagina: dati.js) ----------
+  var DATI = root.DATI || (typeof require !== 'undefined' ? require('./dati.js') : null);
+  var T = {};
+  Object.keys(DATI.contratto.tabelle).forEach(function (q) {
+    var t = DATI.contratto.tabelle[q];
+    T[q] = { base: t.stipendio_base, ivmg: t.ivmg, r: t.ivo_tariffa, r0: t.ivo_tariffa_31_32, pilota: !!t.ivo_tariffa_31_32 };
+  });
+  var MAXANZ = T.FO.base.length - 1;
 
   // carriere: qualifica in ciascun tratto, con il passaggio espresso come quota della carriera
   var CARRIERE = {
@@ -48,22 +24,44 @@
   var PER_RUOLO = { condotta: ['FO', 'FO-CPT'], cabina: ['AV', 'AV-CC', 'AV-CC-CCS'] };
 
   // parametri fissi
+  function pc(x) { return x / 100; }
+  function coef(o) { var r = {}; Object.keys(o).forEach(function (k) { if (k[0] !== '_') r[+k] = pc(o[k]); }); return r; }
+  var I = DATI.inps, F_ = DATI.fondaereo, DI = DATI.diarie, PI = DATI.pensione_integrativa;
   var P = {
-    inps: 0.1351, computo: 0.33, massimale: 122295, rivalINPS: 0.01, addiz: 0.025,
-    diariaGiorno: 51, giorni: 18, quotaDiarieImponibile: 1 / 6, speseFuoriBase: 500,
-    limiteDed: 5300, respGiorno: { CC: 10.50, CCS: 14.00 }, eta90: 90, impCedole: 0.125, impETF: 0.26,
-    coefINPS: { 62: 0.04725, 63: 0.04863, 64: 0.05009, 65: 0.05166, 66: 0.05334, 67: 0.05514, 68: 0.05707, 69: 0.05914, 70: 0.06139, 71: 0.06382 },
-    // stima dei coefficienti di rendita vitalizia (convenzione Fondaereo-UnipolSAI non disponibile): annuo, per età
-    coefVit: { 62: 0.0375, 63: 0.0387, 64: 0.0399, 65: 0.0412, 66: 0.0426, 67: 0.0440 }
+    inps: pc(I.trattenuta_lavoratore), computo: pc(I.aliquota_computo), massimale: I.massimale, rivalINPS: pc(I.rivalutazione_montante), addiz: pc(DATI.irpef.addizionali),
+    diariaGiorno: DI.media_giornaliera, giorni: DI.giorni_al_mese, quotaDiarieImponibile: pc(DI.quota_imponibile), speseFuoriBase: DI.spese_fuori_base_mese,
+    limiteDed: F_.limite_deduzione, respGiorno: DATI.contratto.indennita_responsabile_giorno, eta90: DATI.calcolatore.eta_fine_prelievo,
+    impCedole: pc(PI.imposta_titoli_stato), impETF: pc(PI.imposta_etf),
+    fLav: pc(F_.contributo_lavoratore), fAz: pc(F_.contributo_azienda), fAz50: pc(F_.contributo_azienda_dai_50), fAnzMin: F_.anzianita_minima_mesi_per_4 / 12,
+    fImpMax: pc(F_.imposta_prestazione_massima), fImpMin: pc(F_.imposta_prestazione_minima), fRid: pc(F_.riduzione_per_anno_oltre_15),
+    tfrDiv: DATI.tfr.divisore, tfrContr: pc(DATI.tfr.contributo_inps),
+    coefINPS: coef(DATI.coefficienti_trasformazione), coefVit: coef(PI.coefficienti_vitalizio),
+    bonusMax: DATI.fondo_volo.anticipo_massimo_anni, bonusOgni: DATI.fondo_volo.anni_di_volo_per_anno
   };
+  var etaC = Object.keys(P.coefINPS).map(Number), etaMinC = Math.min.apply(null, etaC), etaMaxC = Math.max.apply(null, etaC);
+  var etaV = Object.keys(P.coefVit).map(Number), etaMinV = Math.min.apply(null, etaV), etaMaxV = Math.max.apply(null, etaV);
 
-  function irpef(x) { var s = [[0, 28000, .23], [28000, 50000, .33], [50000, 1e18, .43]], o = 0; s.forEach(function (a) { o += Math.max(0, Math.min(x, a[1]) - a[0]) * a[2]; }); return o; }
-  function detrLav(r) { var b = 0, u = 0; if (r <= 15000) b = 1955; else if (r <= 28000) b = 1910 + 1190 * (28000 - r) / 13000; else if (r <= 50000) b = 1910 * (50000 - r) / 22000; if (r > 20000 && r <= 32000) u = 1000; else if (r > 32000 && r < 40000) u = 1000 * (40000 - r) / 8000; return b + u; }
-  function detrPens(r) { if (r <= 8500) return 1955; if (r <= 28000) return 700 + 1255 * (28000 - r) / 19500; if (r <= 50000) return 700 * (50000 - r) / 22000; return 0; }
+  function irpef(x) {
+    var o = 0, da = 0;
+    DATI.irpef.scaglioni.forEach(function (a) { var fino = a[0] == null ? 1e18 : a[0]; o += Math.max(0, Math.min(x, fino) - da) * pc(a[1]); da = fino; });
+    return o;
+  }
+  function detrLav(r) {
+    var d = DATI.irpef.detrazioni_lavoro, b = 0, u = 0;
+    if (r <= d.fino_a) b = d.piena; else if (r <= d.soglia_media) b = d.base + d.maggiorazione * (d.soglia_media - r) / (d.soglia_media - d.fino_a);
+    else if (r <= d.azzeramento) b = d.base * (d.azzeramento - r) / (d.azzeramento - d.soglia_media);
+    if (r > d.ulteriore_da && r <= d.ulteriore_piena_fino) u = d.ulteriore; else if (r > d.ulteriore_piena_fino && r < d.ulteriore_fino) u = d.ulteriore * (d.ulteriore_fino - r) / (d.ulteriore_fino - d.ulteriore_piena_fino);
+    return b + u;
+  }
+  function detrPens(r) {
+    var d = DATI.irpef.detrazioni_pensione;
+    if (r <= d.fino_a) return d.piena; if (r <= d.soglia_media) return d.base + d.maggiorazione * (d.soglia_media - r) / (d.soglia_media - d.fino_a);
+    if (r <= d.azzeramento) return d.base * (d.azzeramento - r) / (d.azzeramento - d.soglia_media); return 0;
+  }
   function nettoPensione(lordo) { var i = Math.max(0, irpef(lordo) - detrPens(lordo)); return lordo - i - P.addiz * lordo; }
 
   function ivo(q, anz, ore) {
-    var t = T[q], k = Math.min(anz, 27), h = Math.max(0, ore), o = 0, bande;
+    var t = T[q], k = Math.min(anz, MAXANZ), h = Math.max(0, ore), o = 0, bande;
     if (t.pilota) bande = [[30, 32, t.r0[k]], [32, 50, t.r[k]], [50, 70, 1.5 * t.r[k]], [70, 1e9, 2 * t.r[k]]];
     else bande = [[30, 40, t.r[k]], [40, 60, 2 * t.r[k]], [60, 70, 3 * t.r[k]], [70, 80, 4 * t.r[k]], [80, 1e9, 8 * t.r[k]]];
     bande.forEach(function (b) { o += Math.max(0, Math.min(h, b[1]) - b[0]) * b[2]; });
@@ -89,6 +87,42 @@
     return out;
   }
 
+  /* Stipendio effettivo in un anno della carriera: netto in busta meno 500 € di diarie spese per i pasti e meno l'accantonamento.
+     Divide il netto dell'anno fra i 12 mesi normali e le due mensilità aggiuntive (13ª e 14ª: stipendio base e IVMG, senza IVO né diarie).
+     Le mensilità aggiuntive pagano IRPEF all'aliquota marginale e niente addizionali, che si trattengono nei mesi normali. */
+  function effettivo(p, res, y) {
+    var x = res.percorso[y], a = anno(x.q, x.anz, p.ore, { eta: p.etaInizio + y, anzAzienda: y, fondaereo: p.fondaereo });
+    var t = T[x.q], k = Math.min(x.anz, MAXANZ), lordoX = t.base[k] + t.ivmg[k], prevX = t.base[k] + 0.5 * t.ivmg[k];
+    var inpsX = a.inps * prevX / a.impPrev, lavX = a.lav / 14, impX = prevX - inpsX - lavX;
+    var irpX = (irpef(a.impIrpef) - irpef(a.impIrpef - 2 * impX)) / 2, nettoX = lordoX - inpsX - lavX - irpX;
+    var bustaMese = (a.netto + 12 * P.speseFuoriBase - 2 * nettoX) / 12, q = p.pctAccantona;
+    return { q: x.q, anz: x.anz, bustaMese: bustaMese, nettoX: nettoX, pasti: P.speseFuoriBase, accMese: q * (bustaMese - P.speseFuoriBase), accX: q * nettoX,
+      normale: (1 - q) * (bustaMese - P.speseFuoriBase), conAggiuntiva: (1 - q) * (bustaMese - P.speseFuoriBase + nettoX), media: (1 - q) * a.netto / 12 };
+  }
+
+  /* Un anno di retribuzione. o: { eta, anzAzienda (anni), fondaereo (bool) } */
+  function anno(q, anz, ore, o) {
+    o = o || {};
+    var t = T[q], k = Math.min(anz, MAXANZ);
+    var fisso = 14 * (t.base[k] + t.ivmg[k]), ivoA = 12 * ivo(q, anz, ore);
+    var diarie = 12 * P.diariaGiorno * P.giorni, diarieImp = diarie * P.quotaDiarieImponibile;
+    var resp = 12 * P.giorni * (P.respGiorno[q] || 0); // indennità giornaliera da responsabile di cabina, imponibile al 50%
+    var lordo = fisso + ivoA + diarie + resp;
+    var impPrev = 14 * t.base[k] + 0.5 * (14 * t.ivmg[k] + ivoA + resp) + diarieImp;
+    var prevCap = Math.min(impPrev, P.massimale), inps = P.inps * prevCap;
+    var lav = 0, az = 0;
+    if (o.fondaereo) { lav = P.fLav * fisso; az = ((o.eta || 0) >= 50 && (o.anzAzienda == null ? anz : o.anzAzienda) >= P.fAnzMin ? P.fAz50 : P.fAz) * fisso; }
+    var eccedenza = Math.max(0, lav + az - P.limiteDed);
+    var impIrpef = impPrev - inps - lav + eccedenza;
+    var irpefN = Math.max(0, irpef(impIrpef) - detrLav(impIrpef)), addiz = P.addiz * impIrpef;
+    var netto = lordo - inps - lav - irpefN - addiz - 12 * P.speseFuoriBase;
+    var tfr = fisso / P.tfrDiv - P.tfrContr * prevCap;
+    return { q: q, anz: k, base: t.base[k], ivmgMese: t.ivmg[k], fisso: fisso, ivoA: ivoA, diarie: diarie, resp: resp, lordo: lordo, impPrev: impPrev, prevCap: prevCap,
+      inps: inps, lav: lav, az: az, eccedenza: eccedenza, impIrpef: impIrpef, irpefN: irpefN, addiz: addiz, netto: netto, tfr: tfr };
+  }
+  // imposte (IRPEF + addizionali) risparmiate deducendo v euro da un anno già calcolato
+  function risparmioDeduzione(a, v) { var i2 = a.impIrpef - v; return (a.irpefN + a.addiz) - (Math.max(0, irpef(i2) - detrLav(i2)) + P.addiz * i2); }
+
   /* p: { etaInizio, etaPensione, carriera, ore, pctAccantona (0..1), rendF (Fondaereo), rendA (investimenti alternativi), fondaereo (bool) } */
   function calcola(p) {
     var anni = Math.max(1, p.etaPensione - p.etaInizio), tratti = null;
@@ -98,20 +132,11 @@
       p.passaggi.eta.forEach(function (e, i) { if (e < p.etaPensione) tratti.push([qs[i + 1], Math.max(0, e - p.etaInizio)]); });
     }
     var pc = percorso(p.carriera, anni, tratti);
+    var PERC = pc;
     var montINPS = 0, F = 0, A = 0, CF = 0, CA = 0, VOL = 0, RISP = 0, ultimo = null, rF = p.rendF, rA = p.rendA;
     pc.forEach(function (x, y) {
-      var t = T[x.q], k = Math.min(x.anz, 27), eta = p.etaInizio + y;
-      var fisso = 14 * (t.base[k] + t.ivmg[k]), ivoA = 12 * ivo(x.q, x.anz, p.ore);
-      var diarie = 12 * P.diariaGiorno * P.giorni, diarieImp = diarie * P.quotaDiarieImponibile;
-      var resp = 12 * P.giorni * (P.respGiorno[x.q] || 0); // indennità giornaliera da responsabile di cabina, imponibile al 50%
-      var lordo = fisso + ivoA + diarie + resp;
-      var impPrev = 14 * t.base[k] + 0.5 * (14 * t.ivmg[k] + ivoA + resp) + diarieImp;
-      var prevCap = Math.min(impPrev, P.massimale), inps = P.inps * prevCap;
-      var retTFR = fisso, lav = 0, az = 0;
-      if (p.fondaereo) { lav = 0.02 * retTFR; az = (eta >= 50 && y >= 2 ? 0.04 : 0.03) * retTFR; }
-      var impIrpef = impPrev - inps - lav + Math.max(0, lav + az - P.limiteDed);
-      var irpefN = Math.max(0, irpef(impIrpef) - detrLav(impIrpef)), addiz = P.addiz * impIrpef;
-      var netto = lordo - inps - lav - irpefN - addiz - 12 * P.speseFuoriBase;
+      var eta = p.etaInizio + y, a = anno(x.q, x.anz, p.ore, { eta: eta, anzAzienda: y, fondaereo: p.fondaereo });
+      var lordo = a.lordo, prevCap = a.prevCap, lav = a.lav, az = a.az, impIrpef = a.impIrpef, irpefN = a.irpefN, addiz = a.addiz, netto = a.netto;
       var acc = p.pctAccantona * netto, vol = 0, risp = 0;
       if (p.volFondo) {
         // l'accantonamento va prima in Fondaereo, fino al limite di deducibilità. Il versamento si deduce:
@@ -130,11 +155,12 @@
       VOL += vol; RISP += risp;
       ultimo = { q: x.q, anz: x.anz, lordoMese: lordo / 12, nettoMese: (netto - acc) / 12, nettoPrimaMese: netto / 12, accMese: acc / 12 };
     });
-    var bonus = Math.min(5, Math.floor(anni / 5)), etaCoef = Math.min(71, p.etaPensione + bonus);
-    var pensLorda = montINPS * (P.coefINPS[etaCoef] || P.coefINPS[62]);
+    var bonus = Math.min(P.bonusMax, Math.floor(anni / P.bonusOgni)), etaCoef = Math.max(etaMinC, Math.min(etaMaxC, p.etaPensione + bonus));
+    var pensLorda = montINPS * P.coefINPS[etaCoef];
     var pensNetta = nettoPensione(pensLorda);
-    var tFondo = Math.max(0.09, 0.15 - 0.003 * Math.max(0, anni - 15));
+    var tFondo = Math.max(P.fImpMin, P.fImpMax - P.fRid * Math.max(0, anni - 15));
     return {
+      percorso: PERC,
       anni: anni, bonus: bonus, etaCoef: etaCoef, ultimo: ultimo,
       pensINPSLordaMese: pensLorda / 12, pensINPSMese: pensNetta / 12,
       F: F, A: A, CF: CF, CA: CA, M: F + A, tFondo: tFondo, rend: rA, etaPensione: p.etaPensione,
@@ -146,8 +172,8 @@
   /* uso del montante (paragrafo 9.5): quote di vitalizio, prelievo fino a 90 anni, cedole.
      La ripartizione è uguale sui due salvadanai (Fondaereo e accantonamento). rB: rendimento lordo delle obbligazioni. */
   function uso(res, q, rB, etaFine) {
-    rB = rB == null ? 0.03 : rB; etaFine = etaFine || P.eta90;
-    var eta = res.etaPensione, n = Math.max(1, etaFine - eta), cv = P.coefVit[Math.min(67, Math.max(62, eta))];
+    rB = rB == null ? pc(DATI.calcolatore.rendimento_obbligazioni) : rB; etaFine = etaFine || P.eta90;
+    var eta = res.etaPensione, n = Math.max(1, etaFine - eta), cv = P.coefVit[Math.min(etaMaxV, Math.max(etaMinV, eta))];
     var tot = q.vit + q.pre + q.ced || 1, a = { vit: q.vit / tot, pre: q.pre / tot, ced: q.ced / tot };
     // 1. vitalizio Fondaereo: la parte che viene dai contributi dedotti è tassata all'aliquota del fondo
     var vit = res.F * a.vit * cv * (1 - res.tFondo) + res.A * a.vit * cv;
@@ -179,7 +205,7 @@
     };
   }
 
-  var API = { T: T, CARRIERE: CARRIERE, PER_RUOLO: PER_RUOLO, P: P, calcola: calcola, uso: uso, opzioniPure: opzioniPure };
+  var API = { DATI: DATI, T: T, MAXANZ: MAXANZ, CARRIERE: CARRIERE, PER_RUOLO: PER_RUOLO, P: P, irpef: irpef, detrLav: detrLav, anno: anno, effettivo: effettivo, risparmioDeduzione: risparmioDeduzione, calcola: calcola, uso: uso, opzioniPure: opzioniPure };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   root.CrewCalc = API;
 
@@ -188,12 +214,29 @@
   function eur(x) { return Math.round(x).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' €'; }
   function pct(x) { return Math.round(x * 100) + '%'; }
   function $(id) { return document.getElementById(id); }
+  // ---------- stato condiviso: le scelte fatte in un calcolatore vengono riprese dagli altri ----------
+  var CHIAVE = 'crew-calc';
+  function leggiStato() { try { return JSON.parse(localStorage.getItem(CHIAVE)) || {}; } catch (e) { return {}; } }
+  function scriviStato(o) { try { var s = leggiStato(); Object.keys(o).forEach(function (k) { s[k] = o[k]; }); localStorage.setItem(CHIAVE, JSON.stringify(s)); } catch (e) { } }
+  function lineaDi(q) { return (q === 'FO' || q === 'CPT') ? 'condotta' : 'cabina'; }
+  function qualificaA(linea, eta, v) { // qualifica a una certa età, secondo i passaggi del capitolo 9
+    if (linea === 'condotta') return eta >= v[0] ? 'CPT' : 'FO';
+    return eta >= v[1] ? 'CCS' : eta >= v[0] ? 'CC' : 'AV';
+  }
+  function eur2(x) { var n = Math.abs(x).toFixed(2).split('.'); return (x < -0.004 ? '−' : '') + n[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + n[1] + ' €'; }
+
   function init() {
     var box = $('calc9'); if (!box) return;
     var ruolo = $('c-ruolo'), sl = $('c-slider'), h1 = $('c-p1'), h2 = $('c-p2'), toccato = false;
     var QUOTE = { condotta: [0.40], cabina: [0.25, 0.50] };
     var NOMI = { FO: 'Primo ufficiale', CPT: 'Comandante', AV: 'Assistente di volo', CC: 'Capo cabina', CCS: 'Capo cabina senior' };
     var st = { ei: 25, ep: 62, v: [40, 62] }; // età dei passaggi
+    var S0 = leggiStato();
+    if (S0.linea) ruolo.value = S0.linea;
+    if (S0.ei) $('c-inizio').value = S0.ei;
+    if (S0.ep) $('c-pensione').value = S0.ep;
+    if (S0.ore) $('c-ore').value = S0.ore;
+    if (S0.v && S0.v.length === 2) { st.v = S0.v.slice(); toccato = true; }
     function cab() { return ruolo.value === 'cabina'; }
     function limiti(ei, ep) {
       st.ei = ei; st.ep = ep;
@@ -250,10 +293,24 @@
       var ei = Math.round(num('c-inizio', 25)), ep = Math.round(num('c-pensione', 62));
       ei = Math.max(18, Math.min(50, ei)); ep = Math.max(Math.max(62, ei + 5), Math.min(67, ep));
       limiti(ei, ep); disegna();
+      var oreS = Math.max(30, Math.min(100, num('c-ore', 60))), salva = { linea: ruolo.value, ei: ei, ep: ep, v: st.v.slice(), ore: oreS }, eS = leggiStato().eta;
+      if (eS) { salva.q = qualificaA(ruolo.value, eS, st.v); salva.anz = Math.max(0, Math.min(MAXANZ, eS - ei)); }
+      scriviStato(salva);
       var pass = { linea: ruolo.value, eta: cab() ? [st.v[0], st.v[1]] : [st.v[0]] };
       var p = { etaInizio: ei, etaPensione: ep, carriera: ruolo.value === 'condotta' ? 'FO-CPT' : 'AV-CC-CCS', passaggi: pass, ore: Math.max(30, Math.min(100, num('c-ore', 60))),
         pctAccantona: Math.max(0, Math.min(50, num('c-acc', 10))) / 100, rendF: Math.max(0, Math.min(10, num('c-rendF', 3))) / 100, rendA: Math.max(0, Math.min(10, num('c-rendA', 4))) / 100, fondaereo: $('c-fondo').checked, volFondo: $('c-vol').checked };
       var res = calcola(p), zero = calcola(Object.assign({}, p, { pctAccantona: 0 }));
+      var ia = $('c-anzamm'); if (ia) {
+        if (!ia.dataset.ok) { var Sa = leggiStato(); if (Sa.eta && Sa.ei) ia.value = Sa.eta - Sa.ei; ia.dataset.ok = 1; }
+        var y = Math.max(0, Math.min(res.anni - 1, Math.round(+ia.value || 0))); ia.max = res.anni - 1;
+        var ef = effettivo(p, res, y), NOMIQ = { FO: 'primo ufficiale', CPT: 'comandante', AV: 'assistente di volo', CC: 'capo cabina', CCS: 'capo cabina senior' };
+        $('o-fase').textContent = 'Con ' + y + (y === 1 ? ' anno' : ' anni') + ' di anzianità: ' + NOMIQ[ef.q] + '.';
+        $('o-eff1').textContent = eur(ef.normale);
+        $('o-eff1d').textContent = 'netto in busta ' + eur(ef.bustaMese) + ', meno ' + eur(ef.pasti) + ' di diarie per i pasti, meno ' + eur(ef.accMese) + ' messi da parte';
+        $('o-eff2').textContent = eur(ef.conAggiuntiva);
+        $('o-eff2d').textContent = 'il mese normale più la mensilità aggiuntiva: ' + eur(ef.nettoX) + ' netti, meno ' + eur(ef.accX) + ' messi da parte. In media, sull\u2019anno: ' + eur(ef.media) + ' al mese';
+        if (document.activeElement === ia || leggiStato().eta) scriviStato({ eta: ei + y, q: ef.q, anz: Math.min(MAXANZ, ef.anz) });
+      }
       $('o-anni').textContent = res.anni + ' anni';
       $('o-ultimo').textContent = eur(res.ultimo.nettoPrimaMese);
       $('o-acc').textContent = eur(res.accMedioMese);
@@ -288,8 +345,77 @@
     ruolo.addEventListener('change', function () { toccato = false; upd(); });
     ['c-inizio', 'c-pensione'].forEach(function (id) { $(id).addEventListener('change', function () { toccato = false; }); });
     box.addEventListener('input', upd); box.addEventListener('change', upd);
-    ['calc95', 'calc95b'].forEach(function (id) { var b5 = $(id); if (b5) { b5.addEventListener('input', upd); b5.addEventListener('change', upd); } });
+    ['calc95', 'calc95b', 'calc94b'].forEach(function (id) { var b5 = $(id); if (b5) { b5.addEventListener('input', upd); b5.addEventListener('change', upd); } });
     upd();
   }
+  // ---------- paragrafi 6.2 (TFR) e 7.1 (Fondaereo): qualifica e anzianità, collegati al capitolo 9 ----------
+  function initPiccoli() {
+    var boxes = ['calc62', 'calc71'].map($).filter(Boolean); if (!boxes.length) return;
+    function campi(box) { return { q: box.querySelector('[data-k=q]'), anz: box.querySelector('[data-k=anz]'), eta: box.querySelector('[data-k=eta]') }; }
+    function carica(box) {
+      var S = leggiStato(), c = campi(box);
+      if (S.q && T[S.q]) c.q.value = S.q; else if (S.linea) c.q.value = S.linea === 'condotta' ? 'FO' : 'AV';
+      if (S.anz != null) c.anz.value = S.anz;
+      if (c.eta && S.eta) c.eta.value = S.eta;
+    }
+    function salva(box) {
+      var c = campi(box), q = c.q.value, anz = Math.max(0, Math.min(MAXANZ, Math.round(+c.anz.value || 0))), S = leggiStato();
+      var eta = c.eta ? Math.max(18, Math.min(67, Math.round(+c.eta.value || 0))) : S.eta;
+      var o = { q: q, anz: anz, linea: lineaDi(q) };
+      if (c.eta) o.eta = eta;
+      if (eta) { // riporta le scelte nel capitolo 9: inizio carriera e passaggi coerenti con qualifica ed età
+        var ep = S.ep || DATI.calcolatore.eta_pensione, ei = Math.max(18, Math.min(50, eta - anz)), v = (S.linea === o.linea && S.v) ? S.v.slice() : [Math.round(ei + 0.4 * (ep - ei)), ep];
+        if (o.linea === 'cabina' && !(S.linea === o.linea && S.v)) { v = [Math.round(ei + 0.25 * (ep - ei)), Math.round(ei + 0.5 * (ep - ei))]; }
+        var dopo = Math.min(ep, eta + 1);
+        if (q === 'FO' || q === 'AV') { if (v[0] <= eta) v[0] = dopo; if (v[1] < v[0]) v[1] = v[0]; }
+        if (q === 'CPT' || q === 'CC') { if (v[0] > eta) v[0] = eta; }
+        if (q === 'CC' && v[1] <= eta) v[1] = dopo;
+        if (q === 'CCS') { if (v[1] > eta) v[1] = eta; if (v[0] > v[1]) v[0] = v[1]; }
+        if (o.linea === 'condotta') v[1] = ep;
+        o.ei = ei; o.v = v;
+      }
+      scriviStato(o);
+      return { q: q, anz: anz, eta: eta, ore: S.ore || DATI.calcolatore.ore_volo };
+    }
+    function scrivi(box, righe) { box.querySelector('.calc-out').innerHTML = righe.map(function (r) { return '<div class="row' + (r[3] ? ' tot' : '') + '"><span>' + r[0] + (r[2] ? '<small>' + r[2] + '</small>' : '') + '</span><b>' + r[1] + '</b></div>'; }).join(''); }
+    function tfr(box) {
+      var x = salva(box), a = anno(x.q, x.anz, x.ore, {});
+      scrivi(box, [
+        ['Stipendio base mensile', eur2(a.base)],
+        ['IVMG mensile', eur2(a.ivmgMese), lineaDi(x.q) === 'condotta' ? 'medio raggio' : ''],
+        ['Retribuzione utile annua', eur2(a.fisso), '(stipendio base + IVMG) × 14'],
+        ['Quota lorda', eur2(a.fisso / P.tfrDiv), 'retribuzione utile ÷ ' + String(P.tfrDiv).replace('.', ',')],
+        ['Contributo 0,50% sull\u2019imponibile previdenziale', eur2(-P.tfrContr * a.prevCap), 'con ' + x.ore + ' ore di volo al mese e le diarie medie'],
+        ['TFR maturato nell\u2019anno', eur2(a.tfr), 'in media ' + eur2(a.tfr / 12) + ' al mese', true]
+      ]);
+    }
+    function fondo(box) {
+      var x = salva(box), s0 = anno(x.q, x.anz, x.ore, {}), a = anno(x.q, x.anz, x.ore, { fondaereo: true, eta: x.eta, anzAzienda: x.anz });
+      var rispIrpef = (s0.irpefN + s0.addiz) - (a.irpefN + a.addiz), costo = a.lav - rispIrpef, pAz = a.az / a.fisso * 100;
+      var spazio = Math.max(0, P.limiteDed - a.lav - a.az), lim = eur2(P.limiteDed).replace(',00', '');
+      var r = [
+        ['Base di calcolo', eur2(a.fisso), '(stipendio base + IVMG) × 14'],
+        ['Contributo del lavoratore (' + (P.fLav * 100) + '%)', eur2(a.lav)],
+        ['Contributo dell\u2019azienda (' + pAz.toFixed(0) + '%)', eur2(a.az), pAz > P.fAz * 100 + 0.5 ? 'aumentato dai 50 anni di età' : ''],
+        ['Totale nella posizione Fondaereo', eur2(a.lav + a.az), '', true]
+      ];
+      var rispDed = risparmioDeduzione(s0, a.lav), marg = a.impIrpef > 50000 ? 43 : a.impIrpef > 28000 ? 33 : 23;
+      var notaDed = rispDed > a.lav * (marg + 3.5) / 100 ? 'più dell\u2019aliquota marginale: con meno imponibile aumentano anche le detrazioni da lavoro' : 'aliquota marginale ' + marg + '% più addizionali';
+      r.push(['IRPEF e addizionali in meno', eur2(rispDed), notaDed]);
+      if (a.eccedenza > 0) r.push(['IRPEF e addizionali in più', eur2(rispDed - rispIrpef), eur2(a.eccedenza) + ' di contributo dell\u2019azienda superano il limite di ' + lim + ': non si deducono e sono tassati come stipendio']);
+      r.push(['Costo netto per il lavoratore', eur2(costo), a.eccedenza > 0 ? 'contributo del lavoratore, meno le imposte risparmiate, più quelle in più' : 'contributo del lavoratore meno le imposte risparmiate']);
+      r.push(['Euro nel fondo per ogni euro di costo netto', (costo > 0 ? ((a.lav + a.az) / costo).toFixed(2).replace('.', ',') : '—')]);
+      r.push(['Spazio di deduzione ancora libero', eur2(spazio), spazio > 0 ? 'versamenti volontari deducibili fino a ' + lim + ' in tutto' : 'il limite di ' + lim + ' è già raggiunto']);
+      scrivi(box, r);
+    }
+    boxes.forEach(function (box) {
+      carica(box);
+      var f = box.id === 'calc62' ? tfr : fondo;
+      box.addEventListener('input', function () { f(box); }); box.addEventListener('change', function () { f(box); });
+      f(box);
+    });
+  }
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initPiccoli); else initPiccoli();
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="Crew-Economy">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preload" href="ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=9f492f4b">
+<link rel="stylesheet" href="site.css?v=1a7e29b4">
 <script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 </head>
 <body>
@@ -56,9 +56,14 @@
 <p>Al contributo dell'azienda si aggiunge il vantaggio fiscale. I contributi versati al fondo pensione sono <b>deducibili</b>: vengono sottratti dall'imponibile prima del calcolo dell'IRPEF, fino a <b>5.300 €</b> l'anno. Il limite comprende il contributo del lavoratore e quello dell'azienda, ma <b>non il TFR</b> conferito al fondo. Poiché la deduzione toglie gli ultimi euro dell'imponibile, il risparmio avviene all'aliquota marginale (<a href="capitolo-4.html">capitolo 4</a>).</p>
 <p>Per chi si trova nello scaglione del 33%, versare 1.000 € significa ritrovarsi 1.000 € nella propria posizione Fondaereo e pagare circa 330 € di IRPEF in meno. Il risparmio è immediato se il versamento avviene con trattenuta in busta paga; arriva con il 730 dell'anno successivo se si versa con bonifico dal sito del fondo.</p>
 <div class="mtabs" style="--n:1"><div class="mtab-bar" role="tablist"><button aria-controls="p1es" aria-selected="false" class="mtab es" id="t1es" role="tab" type="button"><svg aria-hidden="true" class="ic" fill="none" focusable="false" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="20"><rect height="18" rx="2" width="14" x="5" y="3"></rect><rect height="3" width="8" x="8" y="6"></rect><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 17h.01M12 17h.01M15.5 17h.01"></path></svg><span class="lab">Esempio pratico</span></button></div><div aria-labelledby="t1es" class="mpanel es" hidden="" id="p1es" role="tabpanel">
-<p>Si consideri il contributo ordinario calcolato su una base annua di 55.000 € (stipendio base e <abbr class="sig" data-tip="Indennità di Volo Minima Garantita, spiegata nel capitolo 8" tabindex="0">IVMG</abbr> per 14 mensilità). Poiché le indennità sono tassate al 50%, l'imponibile IRPEF è inferiore a 40.000 €: ricade nello scaglione del 33% (da 28.000 a 50.000 €), che è quindi l'aliquota marginale usata.</p>
-<div class="tw"><table><thead><tr><th>Esempio ipotetico</th><th>Importo</th></tr></thead><tbody><tr><th>Contributo del lavoratore (2%)</th><td class="n">1.100,00 €</td></tr><tr><th>Contributo dell'azienda (3%)</th><td class="n">1.650,00 €</td></tr><tr><th>Totale nella posizione Fondaereo</th><td class="n">2.750,00 €</td></tr><tr><th>IRPEF in meno per il lavoratore (1.100 × 33%)</th><td class="n">363,00 €</td></tr></tbody></table></div>
-<p>Versando 1.100 €, che in busta paga sarebbero diventati circa 740 € netti (1.100 − 363 di IRPEF), il lavoratore si ritrova 2.750 € nella propria posizione: ogni euro che gli è davvero costato ne vale quasi quattro nel fondo, prima ancora di qualsiasi rendimento. <b>Questo vale solo per il primo 2%</b>: sui versamenti ulteriori l'azienda non aggiunge nulla e resta il solo vantaggio fiscale.</p>
+<p>Scegli qualifica, anzianità ed età per vedere i contributi ordinari, quanta IRPEF si risparmia e quanto costa davvero il contributo del lavoratore.</p>
+<div class="calc calc-p" id="calc71"><div class="calc-in">
+<label>Qualifica<select data-k="q"><option value="AV">Assistente di volo</option><option value="CC">Capo cabina</option><option value="CCS">Capo cabina senior</option><option selected="" value="FO">Primo ufficiale</option><option value="CPT">Comandante</option></select></label>
+<label>Anzianità (anni)<input data-k="anz" inputmode="numeric" max="27" min="0" type="number" value="3"/><small>quella che determina lo stipendio in tabella; da 27 anni in su non cambia più</small></label>
+<label>Età<input data-k="eta" inputmode="numeric" max="67" min="18" type="number" value="30"/><small>dai 50 anni il contributo dell'azienda passa al 4%</small></label>
+</div><div class="calc-out"></div></div>
+<p class="calc-nota">Le scelte fatte qui vengono riprese dagli altri calcolatori della guida (paragrafi 6.2 e 7.1 e capitolo 9), e viceversa.</p>
+<p>Il contributo del lavoratore, al netto delle imposte risparmiate, costa molto meno di quanto finisce nel fondo, prima ancora di qualsiasi rendimento. <b>Questo vale solo per il primo 2%</b>: sui versamenti ulteriori l'azienda non aggiunge nulla e resta il solo vantaggio fiscale. Per i comandanti più anziani i due contributi possono superare da soli il limite di 5.300 €: la parte in eccesso non si deduce.</p>
 </div></div>
 <p>Le somme dedotte non restano esentasse per sempre: saranno tassate al momento del ritiro, ma con aliquote molto più basse di quella risparmiata oggi. Ritirando le somme in pensione, si sostituisce l'aliquota di oggi, del 23% (AV e quasi tutti i CC), del 33% (CCS e piloti a inizio carriera) o del 43% (piloti più anziani), più le addizionali, con una tra il 15% e il 9% domani.</p>
 <div class="mtabs" style="--n:1"><div class="mtab-bar" role="tablist"><button aria-controls="p2ap" aria-selected="false" class="mtab ap" id="t2ap" role="tab" type="button"><svg aria-hidden="true" class="ic" fill="none" focusable="false" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="20"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6.5c3.5-2 6.5-2 9-1v13c-2.5-1-5.5-1-9 1-3.5-2-6.5-2-9-1z"></path><path d="M12 6.5v13"></path></svg><span class="lab">Approfondimento</span></button></div><div aria-labelledby="t2ap" class="mpanel ap" hidden="" id="p2ap" role="tabpanel">
@@ -116,7 +121,7 @@
 <div class="mtabs" style="--n:1"><div class="mtab-bar" role="tablist"><button aria-controls="p5ds" aria-selected="false" class="mtab ds" id="t5ds" role="tab" type="button"><svg aria-hidden="true" class="ic" fill="none" focusable="false" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="20"><path d="M12 3.5 22 20H2z"></path><path d="M12 10v4.5M12 17.2h.01"></path></svg><span class="lab">Da sapere</span></button></div><div aria-labelledby="t5ds" class="mpanel ds" hidden="" id="p5ds" role="tabpanel">
 <p>La convenzione attuale per le rendite vitalizie è con UnipolSAI e scade il 31 dicembre 2029. Le condizioni applicate, compresi i coefficienti che trasformano il montante in rendita, sono quelle in vigore al momento della richiesta. Le regole sono descritte nel «Documento sulle prestazioni pensionistiche e sulle rendite» di Fondaereo.</p>
 </div></div>
-<div class="next"><span class="next-l">Passaggio successivo</span><div class="cta cta-end"><a class="btn pri" href="capitolo-8.html">Capitolo 8 · Le voci della busta paga <span class="arr" aria-hidden="true">→</span></a></div></div>
+<div class="next"><span class="next-l">Passaggio successivo</span><div class="cta cta-end"><a class="btn back" href="home.html"><span class="arr" aria-hidden="true">←</span> La guida</a><a class="btn pri" href="capitolo-8.html">Capitolo 8 · Le voci della busta paga <span class="arr" aria-hidden="true">→</span></a></div></div>
 </main>
 </div>
 <footer class="end"><div class="end-in">
@@ -124,7 +129,9 @@
 <p>Guida indipendente a scopo informativo e divulgativo: non è consulenza fiscale, contabile o legale. <a href="avvertenze.html">Leggi le avvertenze complete</a>. Nessun cookie; solo statistiche anonime sul numero di visite (GoatCounter).</p>
 </div></footer>
 <script src="search-index.js"></script>
-<script src="app.js?v=0f26b10d"></script>
+<script src="dati.js?v=776c6c51"></script>
+<script src="calc.js?v=1bbd7626"></script>
+<script src="app.js?v=161501b3"></script>
 <script data-goatcounter="https://crew-economy.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

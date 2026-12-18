@@ -44,7 +44,7 @@
 <label>Rendimento di Fondaereo, lordo (% annuo)<input id="c-rendF" type="number" min="0" max="10" step="0.5" value="3" inputmode="decimal"></label>
 <label>Rendimento degli investimenti alternativi, lordo (% annuo)<input id="c-rendA" type="number" min="0" max="10" step="0.5" value="4" inputmode="decimal"></label>
 <label class="chk"><input id="c-fondo" type="checkbox" checked> Verso il 2% in Fondaereo</label>
-<label class="chk"><input id="c-vol" type="checkbox"> Verso in Fondaereo i primi 5.300 € l'anno di risparmio</label>
+<label class="chk"><input id="c-vol" type="checkbox"> Verso in Fondaereo i primi {{d:fondaereo.limite_deduzione}} € l'anno di risparmio</label>
 </div>
 <div class="calc-out">
 <div class="row"><span>Anni di carriera</span><b id="o-anni"></b></div>
@@ -60,8 +60,20 @@
 <div class="row tot"><span>Montante totale</span><b id="o-mt"></b></div>
 </div>
 </div>
+<div class="calc calc-p" id="calc94b">
+<div class="calc-in">
+<p class="calc-tit"><b>Lo stipendio effettivo in una fase della carriera</b></p>
+<label>Anzianità amministrativa (anni)<input id="c-anzamm" type="number" min="0" max="49" value="10" inputmode="numeric"><small>anni trascorsi dall'inizio della carriera; il resto viene dai dati del calcolatore sopra</small></label>
+<p class="calc-nota" id="o-fase"></p>
+</div>
+<div class="calc-out">
+<div class="row tot"><span>Stipendio effettivo in un mese normale<small id="o-eff1d"></small></span><b id="o-eff1"></b></div>
+<div class="row tot"><span>Stipendio effettivo nel mese della 13ª o della 14ª<small id="o-eff2d"></small></span><b id="o-eff2"></b></div>
+</div>
+</div>
+<p class="note"><i>Lo stipendio effettivo è il netto in busta paga meno {{d:diarie.spese_fuori_base_mese}} € al mese di diarie, che si spendono comunque per mangiare fuori base, e meno la quota messa da parte. La 13ª e la 14ª sono fatte di stipendio base e IVMG, senza IVO né diarie, e sono tassate all'aliquota più alta raggiunta.</i></p>
 <p class="note"><i>Importi in euro di oggi. Il 2% e il contributo dell'azienda vanno in Fondaereo. La quota da mettere da parte è una percentuale del <b>netto in busta paga</b>, già tassato: non è la stessa percentuale di un versamento volontario a Fondaereo, che si calcola sulla retribuzione lorda ed è deducibile.</i></p>
-<p class="note"><i>Con la seconda spunta, la quota messa da parte va prima in Fondaereo, fino a quando il totale dei versamenti dell'anno (2%, contributo dell'azienda e versamento volontario) arriva a 5.300 €; solo il resto va negli investimenti alternativi. Il versamento in Fondaereo si deduce dal reddito: con lo stesso sacrificio sul netto si può versare di più, perché una parte torna come minori imposte. Il calcolatore versa nel fondo anche questa parte. Se il profilo non arriva al limite, tutto va in Fondaereo e il montante dell'accantonamento resta a zero.</i></p>
+<p class="note"><i>Con la seconda spunta, la quota messa da parte va prima in Fondaereo, fino a quando il totale dei versamenti dell'anno (2%, contributo dell'azienda e versamento volontario) arriva a {{d:fondaereo.limite_deduzione}} €; solo il resto va negli investimenti alternativi. Il versamento in Fondaereo si deduce dal reddito: con lo stesso sacrificio sul netto si può versare di più, perché una parte torna come minori imposte. Il calcolatore versa nel fondo anche questa parte. Se il profilo non arriva al limite, tutto va in Fondaereo e il montante dell'accantonamento resta a zero.</i></p>
 <details class="more ap"><summary>{{AP}}</summary><div class="more-b">
 <p><b>Ipotesi di calcolo.</b></p>
 <ul>
@@ -108,4 +120,3 @@
 <details class="more ds"><summary>{{DS}}</summary><div class="more-b">
 <p>Nessuna opzione è migliore in assoluto: la rendita vitalizia protegge dal rischio di vivere a lungo; il prelievo lascia agli eredi la parte del montante non ancora prelevata, ma finisce all'età scelta; le cedole lasciano intatto tutto il capitale, ma il reddito dipende dai rendimenti delle obbligazioni. La scelta dipende da salute, famiglia, eredi e propensione al rischio di ciascuno.</p>
 </div></details>
-<script src="calc.js" defer></script>

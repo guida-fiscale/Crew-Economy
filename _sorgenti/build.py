@@ -3,6 +3,26 @@ import re, os, html, json
 from bs4 import BeautifulSoup
 D = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(D)
 exec(open(D + '/hero.py').read())          # definisce hero_svg()
+
+# ---- archivio dei dati: _sorgenti/dati.json -> dati.js (per i calcolatori) e segnaposti {{d:...}} nei testi ----
+import json as _json, re as _re
+DATI = _json.load(open(D + '/dati.json'))
+open(ROOT + '/dati.js', 'w').write('/* Generato da build.py a partire da _sorgenti/dati.json: non modificare qui. */\n(function (r) { var D = ' + _json.dumps(DATI, ensure_ascii=False) + ";\n  if (typeof module !== 'undefined' && module.exports) module.exports = D; r.DATI = D; })(typeof window !== 'undefined' ? window : globalThis);\n")
+def _dato(percorso):
+    v = DATI
+    for k in percorso.split('.'):
+        v = v[int(k)] if isinstance(v, list) else v[k]
+    return v
+def _fmt(v, dec=None):
+    if isinstance(v, str): return v
+    if dec is None: dec = 0 if float(v).is_integer() else len(repr(float(v)).split('.')[1])
+    s = '{:,.{}f}'.format(float(v), dec)
+    return s.replace(',', '§').replace('.', ',').replace('§', '.')
+def DATIFILL(t):
+    def r(m):
+        p, _, d = m.group(1).partition('|')
+        return _fmt(_dato(p), int(d) if d else None)
+    return _re.sub(r'\{\{d:([^}]+)\}\}', r, t)
 TPL = open(D + '/template.html').read()
 SITE = 'Guida alla busta paga del personale navigante'
 
@@ -109,7 +129,7 @@ INTRO = '''<section class="intro" id="intro"><h2 class="blk-h">Perché ho scritt
 </section>
 <div class="cta cta-end"><a class="btn pri" href="avvertenze.html">Inizia la guida</a></div>'''
 
-INTROPAGE = f'''<div class="hero">{hero_svg()}<div class="hero-in"><p class="kicker">GUIDA INDIPENDENTE · RIF. 2027</p><h1>Leggere la busta paga<br>del personale navigante</h1></div></div>
+INTROPAGE = f'''<div class="hero hero-pista">{open(D + '/copertina.html').read()}<div class="hero-in"><p class="kicker">GUIDA INDIPENDENTE · RIF. 2027</p><h1>Leggere la busta paga<br>del personale navigante</h1></div></div>
 {INTRO}'''
 
 AVV = '''<div class="strip"><span class="code">AVVERTENZE</span></div><h2 class="sec-h">Avvertenze</h2>
@@ -121,8 +141,11 @@ HOME = fill(open(D + '/home.html').read())
 DOMANDA = open(D + '/domanda.html').read()  # il rimando al capitolo 1 e' aggiunto dopo la definizione di nextlink
 
 
-def nextlink(href, label):
-    return '<div class="next"><span class="next-l">Passaggio successivo</span><div class="cta cta-end"><a class="btn pri" href="%s">%s <span class="arr" aria-hidden="true">→</span></a></div></div>' % (href, label)
+def nextlink(href, label, avanti=True):
+    guida = '<a class="btn back" href="home.html"><span class="arr" aria-hidden="true">←</span> La guida</a>'
+    if not avanti:
+        return '<div class="next"><span class="next-l">Fine della guida</span><div class="cta cta-end">%s</div></div>' % guida
+    return '<div class="next"><span class="next-l">Passaggio successivo</span><div class="cta cta-end">%s<a class="btn pri" href="%s">%s <span class="arr" aria-hidden="true">→</span></a></div></div>' % (guida, href, label)
 CHAP = {
  1: ("Dall'imponibile all'imposta", 'LE BASI: FISCO E PREVIDENZA', 'Tutti i dipendenti · esempi da navigante', "Come dal lordo si arriva all'imponibile e dall'imponibile all'imposta."),
  2: ('I contributi INPS: chi paga cosa', 'LE BASI: FISCO E PREVIDENZA', 'Fondo Volo · personale di volo', 'Quanto versano il lavoratore e l\'azienda e quale parte dei contributi alimenta la pensione.'),
@@ -146,7 +169,7 @@ for n, (ttl, grp, scope, desc) in CHAP.items():
     subs = re.findall(r'<h3 id="([^"]+)">(.*?)</h3>', c)
     toc = ('<nav class="inchap" aria-label="In questo capitolo"><div class="inchap-h">In questo capitolo</div>' + ''.join(f'<a href="#{i}">{t}</a>' for i, t in subs) + '</nav>') if subs else ''
     strip = '<div class="strip"><span class="code">CAP. %02d</span><span class="grp">%s</span><span class="chip scope">%s</span><span class="meta">RIF. 2027</span></div>' % (n, grp, scope)
-    CHPAGES['capitolo-%d.html' % n] = ('%d. %s' % (n, ttl), strip + '<h2 id="s%d">%d. %s</h2>' % (n, n, ttl) + toc + c + (nextlink('capitolo-%d.html' % (n + 1), 'Capitolo %d · %s' % (n + 1, CHAP[n + 1][0])) if n < 9 else nextlink('home.html', 'Torna alla Home')), desc)
+    CHPAGES['capitolo-%d.html' % n] = ('%d. %s' % (n, ttl), strip + '<h2 id="s%d">%d. %s</h2>' % (n, n, ttl) + toc + c + (nextlink('capitolo-%d.html' % (n + 1), 'Capitolo %d · %s' % (n + 1, CHAP[n + 1][0])) if n < 9 else nextlink('home.html', '', False)), desc)
 
 DOMANDA += nextlink('capitolo-1.html', "Capitolo 1 · " + CHAP[1][0])
 pages = {
@@ -158,7 +181,7 @@ pages = {
 pages.update(CHPAGES)
 import hashlib
 def _h(n): return hashlib.md5(open(ROOT + '/' + n, 'rb').read()).hexdigest()[:8]
-_V = {n: _h(n) for n in ('site.css', 'app.js', 'calc.js')}
+_V = {n: _h(n) for n in ('site.css', 'app.js', 'calc.js', 'dati.js')}
 def VERS(t):  # versione nei link, così il browser non usa copie vecchie
     for n, v in _V.items():
         t = t.replace('href="%s"' % n, 'href="%s?v=%s"' % (n, v)).replace('src="%s"' % n, 'src="%s?v=%s"' % (n, v))
@@ -182,6 +205,13 @@ for r in search:
 open(ROOT + '/search-index.js', 'w').write('window.SEARCH=' + json.dumps(S, ensure_ascii=False, separators=(',', ':')) + ';')
 print(len(pages), 'pagine;', len(S), 'voci di ricerca')
 
+
+# ---- segnaposti dei dati nelle pagine generate e nell'indice di ricerca ----
+for _n in os.listdir(ROOT):
+    if _n.endswith('.html') or _n == 'search-index.js':
+        _p = os.path.join(ROOT, _n); _t = open(_p).read(); _u = DATIFILL(_t)
+        if _u != _t: open(_p, 'w').write(_u)
+        if '{{d:' in _u: raise SystemExit('Segnaposto non risolto in ' + _n)
 
 # ---- app installabile e consultabile offline (PWA) ----
 import shutil

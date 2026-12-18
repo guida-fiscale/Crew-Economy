@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="Crew-Economy">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preload" href="ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=9f492f4b">
+<link rel="stylesheet" href="site.css?v=1a7e29b4">
 <script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 </head>
 <body>
@@ -69,7 +69,7 @@
 <ol class="steps">
 <li><b>Lordo</b>: la somma di tutte le voci del mese, così come compaiono sul cedolino: stipendio base, indennità, diarie e ogni altra voce.</li>
 <li><b>Imponibile previdenziale</b>: si sommano solo le parti imponibili delle voci del mese (paragrafo 1.1). Il risultato è la base su cui si calcolano i contributi. Quali voci del navigante sono imponibili, e in che misura, è spiegato nel capitolo 8.</li>
-<li><b>Trattenuta INPS</b>: i contributi a carico del lavoratore, cioè una percentuale fissa dell'imponibile previdenziale (per il personale di volo il 13,51%). A questi si aggiungono i contributi a carico dell'azienda, che però non compaiono in busta.</li>
+<li><b>Trattenuta INPS</b>: i contributi a carico del lavoratore, cioè una percentuale fissa dell'imponibile previdenziale. A questi si aggiungono i contributi a carico dell'azienda, che però non compaiono in busta.</li>
 <li><b>Imponibile IRPEF</b>: l'imponibile previdenziale meno la trattenuta INPS, perché sui contributi versati non si pagano imposte. Se si versa al fondo pensione con trattenuta in busta, anche quel versamento si sottrae qui. Riduce le imposte ma non l'imponibile previdenziale, quindi non tocca i contributi INPS né la pensione che ne deriva: la somma versata, anzi, va ad aggiungersi alla pensione. Le imposte risparmiate non sono però azzerate: una parte, più piccola, si paga al momento del ritiro.</li>
 <li><b>Imposta lorda</b>: l'IRPEF calcolata sull'imponibile IRPEF applicando le aliquote per scaglioni: ogni fascia di reddito ha la propria aliquota, più alta man mano che il reddito sale.</li>
 <li><b>Imposta netta</b>: l'imposta lorda meno le detrazioni, prima fra tutte quella per lavoro dipendente. È l'IRPEF effettivamente trattenuta in busta; a parte si aggiungono le addizionali regionale e comunale.</li>
@@ -99,7 +99,7 @@
 <p>Nei mesi di tredicesima e quattordicesima il cedolino è calcolato come se tutto l'anno guadagnassimo quella cifra: per questo la tassazione di quel mese è più alta di quella che dovrebbe essere. Tutto viene poi conguagliato a dicembre e con il 730.</p>
 <p>Il conguaglio, però, corregge solo il calcolo delle imposte. <b>Non vale per una voce pagata male</b> (ore di volo, diarie, <abbr class="sig" data-tip="Indennità di Volo Minima Garantita, spiegata nel capitolo 8" tabindex="0">IVMG</abbr>): quella va segnalata all'ufficio paghe.</p>
 </div></div>
-<div class="next"><span class="next-l">Passaggio successivo</span><div class="cta cta-end"><a class="btn pri" href="capitolo-2.html">Capitolo 2 · I contributi INPS: chi paga cosa <span class="arr" aria-hidden="true">→</span></a></div></div>
+<div class="next"><span class="next-l">Passaggio successivo</span><div class="cta cta-end"><a class="btn back" href="home.html"><span class="arr" aria-hidden="true">←</span> La guida</a><a class="btn pri" href="capitolo-2.html">Capitolo 2 · I contributi INPS: chi paga cosa <span class="arr" aria-hidden="true">→</span></a></div></div>
 </main>
 </div>
 <footer class="end"><div class="end-in">
@@ -107,7 +107,9 @@
 <p>Guida indipendente a scopo informativo e divulgativo: non è consulenza fiscale, contabile o legale. <a href="avvertenze.html">Leggi le avvertenze complete</a>. Nessun cookie; solo statistiche anonime sul numero di visite (GoatCounter).</p>
 </div></footer>
 <script src="search-index.js"></script>
-<script src="app.js?v=0f26b10d"></script>
+<script src="dati.js?v=776c6c51"></script>
+<script src="calc.js?v=1bbd7626"></script>
+<script src="app.js?v=161501b3"></script>
 <script data-goatcounter="https://crew-economy.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

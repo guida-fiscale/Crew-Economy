@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="Crew-Economy">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preload" href="ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=9f492f4b">
+<link rel="stylesheet" href="site.css?v=1a7e29b4">
 <script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 </head>
 <body>
@@ -62,7 +62,12 @@
 <div class="mtabs" style="--n:2"><div class="mtab-bar" role="tablist"><button aria-controls="p1ap" aria-selected="false" class="mtab ap" id="t1ap" role="tab" type="button"><svg aria-hidden="true" class="ic" fill="none" focusable="false" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="20"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6.5c3.5-2 6.5-2 9-1v13c-2.5-1-5.5-1-9 1-3.5-2-6.5-2-9-1z"></path><path d="M12 6.5v13"></path></svg><span class="lab">Approfondimento</span></button><button aria-controls="p1es" aria-selected="false" class="mtab es" id="t1es" role="tab" type="button"><svg aria-hidden="true" class="ic" fill="none" focusable="false" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="20"><rect height="18" rx="2" width="14" x="5" y="3"></rect><rect height="3" width="8" x="8" y="6"></rect><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 17h.01M12 17h.01M15.5 17h.01"></path></svg><span class="lab">Esempio pratico</span></button></div><div aria-labelledby="t1ap" class="mpanel ap" hidden="" id="p1ap" role="tabpanel">
 <p>Lo 0,50% è un contributo aggiuntivo dovuto all'INPS (L. 297/1982) che per legge viene recuperato direttamente dalla quota di TFR.</p>
 </div><div aria-labelledby="t1es" class="mpanel es" hidden="" id="p1es" role="tabpanel">
-<div class="tw"><table><thead><tr><th>Esempio: primo ufficiale con 3 anni di anzianità</th><th>Importo</th></tr></thead><tbody><tr><th>Stipendio base mensile</th><td class="n">930,24 €</td></tr><tr><th><abbr class="sig" data-tip="Indennità di Volo Minima Garantita, spiegata nel capitolo 8" tabindex="0">IVMG</abbr> mensile (medio raggio)</th><td class="n">2.874,62 €</td></tr><tr><th>Retribuzione utile annua: (930,24 + 2.874,62) × 14</th><td class="n">53.268,04 €</td></tr><tr><th>Quota lorda: 53.268,04 ÷ 13,5</th><td class="n">3.945,78 €</td></tr><tr><th>Contributo 0,50% sull'imponibile previdenziale annuo</th><td class="n">−221,35 €</td></tr><tr><th>TFR maturato nell'anno</th><td class="n">3.724,43 €</td></tr></tbody></table></div>
+<p>Scegli qualifica e anzianità per vedere quanto TFR matura in un anno.</p>
+<div class="calc calc-p" id="calc62"><div class="calc-in">
+<label>Qualifica<select data-k="q"><option value="AV">Assistente di volo</option><option value="CC">Capo cabina</option><option value="CCS">Capo cabina senior</option><option selected="" value="FO">Primo ufficiale</option><option value="CPT">Comandante</option></select></label>
+<label>Anzianità (anni)<input data-k="anz" inputmode="numeric" max="27" min="0" type="number" value="3"/><small>quella che determina lo stipendio in tabella; da 27 anni in su non cambia più</small></label>
+</div><div class="calc-out"></div></div>
+<p class="calc-nota">Le scelte fatte qui vengono riprese dagli altri calcolatori della guida (paragrafi 6.2 e 7.1 e capitolo 9), e viceversa.</p>
 </div></div>
 <h3 id="s6-3">6.3 Dove va il TFR e come viene tassato</h3>
 <p>Il TFR può restare in azienda (per le aziende con almeno 50 dipendenti è versato al Fondo di Tesoreria INPS, ma liquidato comunque dal datore di lavoro) oppure essere conferito al fondo pensione (<a href="capitolo-7.html">capitolo 7</a>). Chi è stato assunto dopo il 2007 e non ha espresso una scelta entro sei mesi ha visto il proprio TFR destinato automaticamente al fondo di categoria (silenzio-assenso).</p>
@@ -74,7 +79,7 @@
 </div></div>
 <h3 id="s6-4">6.4 Come verificare il proprio TFR</h3>
 <p>In busta paga la quota di TFR maturata nel mese è indicata alla voce <b>«MAT. MESE AL NETTO DELLO 0.5%»</b>. Chi ha conferito il TFR a Fondaereo può verificarne l'effettivo versamento sul sito o sull'app del fondo, nella sezione <b>«Operazioni»</b>: aprendo una qualunque delle voci «Contributo», l'importo è riportato alla riga <b>«Importo lordo TFR»</b>. Il significato delle altre voci è spiegato al <a href="capitolo-7.html#s7-2">paragrafo 7.2</a>.</p>
-<div class="next"><span class="next-l">Passaggio successivo</span><div class="cta cta-end"><a class="btn pri" href="capitolo-7.html">Capitolo 7 · Fondaereo: la previdenza complementare <span class="arr" aria-hidden="true">→</span></a></div></div>
+<div class="next"><span class="next-l">Passaggio successivo</span><div class="cta cta-end"><a class="btn back" href="home.html"><span class="arr" aria-hidden="true">←</span> La guida</a><a class="btn pri" href="capitolo-7.html">Capitolo 7 · Fondaereo: la previdenza complementare <span class="arr" aria-hidden="true">→</span></a></div></div>
 </main>
 </div>
 <footer class="end"><div class="end-in">
@@ -82,7 +87,9 @@
 <p>Guida indipendente a scopo informativo e divulgativo: non è consulenza fiscale, contabile o legale. <a href="avvertenze.html">Leggi le avvertenze complete</a>. Nessun cookie; solo statistiche anonime sul numero di visite (GoatCounter).</p>
 </div></footer>
 <script src="search-index.js"></script>
-<script src="app.js?v=0f26b10d"></script>
+<script src="dati.js?v=776c6c51"></script>
+<script src="calc.js?v=1bbd7626"></script>
+<script src="app.js?v=161501b3"></script>
 <script data-goatcounter="https://crew-economy.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

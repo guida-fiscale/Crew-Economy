@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="Crew-Economy">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preload" href="ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=9f492f4b">
+<link rel="stylesheet" href="site.css?v=1a7e29b4">
 <script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 </head>
 <body>
@@ -129,6 +129,18 @@
 <div class="row tot"><span>Montante totale</span><b id="o-mt"></b></div>
 </div>
 </div>
+<div class="calc calc-p" id="calc94b">
+<div class="calc-in">
+<p class="calc-tit"><b>Lo stipendio effettivo in una fase della carriera</b></p>
+<label>Anzianità amministrativa (anni)<input id="c-anzamm" inputmode="numeric" max="49" min="0" type="number" value="10"/><small>anni trascorsi dall'inizio della carriera; il resto viene dai dati del calcolatore sopra</small></label>
+<p class="calc-nota" id="o-fase"></p>
+</div>
+<div class="calc-out">
+<div class="row tot"><span>Stipendio effettivo in un mese normale<small id="o-eff1d"></small></span><b id="o-eff1"></b></div>
+<div class="row tot"><span>Stipendio effettivo nel mese della 13ª o della 14ª<small id="o-eff2d"></small></span><b id="o-eff2"></b></div>
+</div>
+</div>
+<p class="note"><i>Lo stipendio effettivo è il netto in busta paga meno 500 € al mese di diarie, che si spendono comunque per mangiare fuori base, e meno la quota messa da parte. La 13ª e la 14ª sono fatte di stipendio base e <abbr class="sig" data-tip="Indennità di Volo Minima Garantita, spiegata nel capitolo 8" tabindex="0">IVMG</abbr>, senza <abbr class="sig" data-tip="Indennità di Volo Oraria, spiegata nel capitolo 8" tabindex="0">IVO</abbr> né diarie, e sono tassate all'aliquota più alta raggiunta.</i></p>
 <p class="note"><i>Importi in euro di oggi. Il 2% e il contributo dell'azienda vanno in Fondaereo. La quota da mettere da parte è una percentuale del <b>netto in busta paga</b>, già tassato: non è la stessa percentuale di un versamento volontario a Fondaereo, che si calcola sulla retribuzione lorda ed è deducibile.</i></p>
 <p class="note"><i>Con la seconda spunta, la quota messa da parte va prima in Fondaereo, fino a quando il totale dei versamenti dell'anno (2%, contributo dell'azienda e versamento volontario) arriva a 5.300 €; solo il resto va negli investimenti alternativi. Il versamento in Fondaereo si deduce dal reddito: con lo stesso sacrificio sul netto si può versare di più, perché una parte torna come minori imposte. Il calcolatore versa nel fondo anche questa parte. Se il profilo non arriva al limite, tutto va in Fondaereo e il montante dell'accantonamento resta a zero.</i></p>
 <div class="mtabs" style="--n:2"><div class="mtab-bar" role="tablist"><button aria-controls="p3ap" aria-selected="false" class="mtab ap" id="t3ap" role="tab" type="button"><svg aria-hidden="true" class="ic" fill="none" focusable="false" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="20"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6.5c3.5-2 6.5-2 9-1v13c-2.5-1-5.5-1-9 1-3.5-2-6.5-2-9-1z"></path><path d="M12 6.5v13"></path></svg><span class="lab">Approfondimento</span></button><button aria-controls="p3ds" aria-selected="false" class="mtab ds" id="t3ds" role="tab" type="button"><svg aria-hidden="true" class="ic" fill="none" focusable="false" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="20"><path d="M12 3.5 22 20H2z"></path><path d="M12 10v4.5M12 17.2h.01"></path></svg><span class="lab">Da sapere</span></button></div><div aria-labelledby="t3ap" class="mpanel ap" hidden="" id="p3ap" role="tabpanel">
@@ -174,8 +186,7 @@
 </div><div aria-labelledby="t4ds" class="mpanel ds" hidden="" id="p4ds" role="tabpanel">
 <p>Nessuna opzione è migliore in assoluto: la rendita vitalizia protegge dal rischio di vivere a lungo; il prelievo lascia agli eredi la parte del montante non ancora prelevata, ma finisce all'età scelta; le cedole lasciano intatto tutto il capitale, ma il reddito dipende dai rendimenti delle obbligazioni. La scelta dipende da salute, famiglia, eredi e propensione al rischio di ciascuno.</p>
 </div></div>
-<script defer="" src="calc.js?v=dc47c2cd"></script>
-<div class="next"><span class="next-l">Passaggio successivo</span><div class="cta cta-end"><a class="btn pri" href="home.html">Torna alla Home <span class="arr" aria-hidden="true">→</span></a></div></div>
+<div class="next"><span class="next-l">Fine della guida</span><div class="cta cta-end"><a class="btn back" href="home.html"><span class="arr" aria-hidden="true">←</span> La guida</a></div></div>
 </main>
 </div>
 <footer class="end"><div class="end-in">
@@ -183,7 +194,9 @@
 <p>Guida indipendente a scopo informativo e divulgativo: non è consulenza fiscale, contabile o legale. <a href="avvertenze.html">Leggi le avvertenze complete</a>. Nessun cookie; solo statistiche anonime sul numero di visite (GoatCounter).</p>
 </div></footer>
 <script src="search-index.js"></script>
-<script src="app.js?v=0f26b10d"></script>
+<script src="dati.js?v=776c6c51"></script>
+<script src="calc.js?v=1bbd7626"></script>
+<script src="app.js?v=161501b3"></script>
 <script data-goatcounter="https://crew-economy.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
