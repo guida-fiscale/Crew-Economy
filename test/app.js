@@ -81,15 +81,19 @@
  var tip=null,cur=null;
  function show(el){
   if(!tip){tip=document.createElement('div');tip.className='sig-tip';tip.setAttribute('role','tooltip');tip.id='sig-tip';document.body.appendChild(tip)}
-  cur=el;tip.textContent=el.getAttribute('data-tip');el.setAttribute('aria-describedby','sig-tip');
+  if(cur&&cur!==el&&cur.classList.contains('qtip'))cur.setAttribute('aria-expanded','false');
+  cur=el;tip.textContent=el.getAttribute('data-tip');el.setAttribute('aria-describedby','sig-tip');if(el.classList.contains('qtip'))el.setAttribute('aria-expanded','true');
   var r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,x=r.left+r.width/2-w/2,y=r.top-h-8;
   x=Math.max(8,Math.min(x,window.innerWidth-w-8));if(y<8)y=r.bottom+8;
   tip.style.left=x+'px';tip.style.top=y+'px';tip.classList.add('on');
  }
- function hide(){if(tip)tip.classList.remove('on');if(cur)cur.removeAttribute('aria-describedby');cur=null}
- document.addEventListener('mouseover',function(e){var a=e.target.closest&&e.target.closest('abbr.sig');if(a)show(a)});
- document.addEventListener('mouseout',function(e){var a=e.target.closest&&e.target.closest('abbr.sig');if(a&&a===cur&&document.activeElement!==a)hide()});
- document.addEventListener('focusin',function(e){if(e.target.matches&&e.target.matches('abbr.sig'))show(e.target)});
+ function hide(){if(tip)tip.classList.remove('on');if(cur){cur.removeAttribute('aria-describedby');if(cur.classList.contains('qtip'))cur.setAttribute('aria-expanded','false')}cur=null}
+ var SEL='abbr.sig,.qtip';
+ // punto interrogativo: si apre anche con un tocco o un clic, e si richiude con un secondo tocco o toccando altrove
+ document.addEventListener('click',function(e){var q=e.target.closest&&e.target.closest('.qtip');if(q){e.preventDefault();if(q.dataset.pin){delete q.dataset.pin;hide()}else{document.querySelectorAll('.qtip[data-pin]').forEach(function(o){delete o.dataset.pin});q.dataset.pin=1;show(q)}return}if(cur&&cur.classList.contains('qtip')){delete cur.dataset.pin;hide()}});
+ document.addEventListener('mouseover',function(e){var a=e.target.closest&&e.target.closest(SEL);if(a)show(a)});
+ document.addEventListener('mouseout',function(e){var a=e.target.closest&&e.target.closest(SEL);if(a&&a===cur&&document.activeElement!==a&&!a.dataset.pin)hide()});
+ document.addEventListener('focusin',function(e){if(e.target.matches&&e.target.matches(SEL))show(e.target)});
  document.addEventListener('focusout',function(e){if(e.target===cur)hide()});
  document.addEventListener('keydown',function(e){if(e.key==='Escape')hide()});
  window.addEventListener('scroll',hide,{passive:true});
@@ -125,5 +129,18 @@
     var installata = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
     var visto = false; try { visto = localStorage.getItem('pwa-ios-visto') === '1'; } catch (e) {}
     if (ios && !installata && !visto) barra('pwa-ios', 'Per usare la guida anche offline: tocca Condividi e poi «Aggiungi alla schermata Home».');
+  });
+})();
+
+/* ---- passaggio nascosto fra sito ufficiale e versione di prova: 7 tocchi su «Menu», poi 1 su «Notte»/«Giorno» ---- */
+(function () {
+  var mb = document.getElementById('menuBtn'), tb = document.getElementById('themeBtn'); if (!mb || !tb) return;
+  var n = 0, t0 = 0;
+  mb.addEventListener('click', function () { var t = Date.now(); if (t - t0 > 8000) n = 0; t0 = t; n++; });
+  tb.addEventListener('click', function () {
+    var ok = n === 7 && Date.now() - t0 < 8000; n = 0; if (!ok) return;
+    var p = location.pathname, m = p.match(/^(.*\/)test\/(.*)$/);
+    var dest = m ? m[1] + m[2] : p.replace(/\/([^\/]*)$/, '/test/$1');
+    location.href = dest + location.hash;
   });
 })();

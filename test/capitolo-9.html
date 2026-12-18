@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="Crew-Economy">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preload" href="ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=37a0beb7">
+<link rel="stylesheet" href="site.css?v=b3f7abc8">
 <script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 </head>
 <body>
@@ -103,26 +103,26 @@
 <div class="calc" id="calc9">
 <div class="calc-in">
 <p class="calc-tit"><b>I tuoi dati</b></p>
-<label>Ruolo<select id="c-ruolo"><option value="AV">Assistente di volo</option><option value="CC">Capo cabina</option><option value="CCS">Capo cabina senior</option><option selected="" value="FO">Primo ufficiale</option><option value="CPT">Comandante</option></select><small id="l-ruolo">per la carriera conta solo condotta o cabina; la qualifica serve allo stipendio effettivo, più sotto</small></label>
-<label>Anzianità (anni)<input id="c-anz" inputmode="numeric" max="45" min="0" type="number" value="15"/><small>quella usata in busta paga; serve anche a calcolare lo stipendio effettivo</small></label>
+<label>Ruolo oggi<select id="c-ruolo"><option value="AV">Assistente di volo</option><option value="CC">Capo cabina</option><option value="CCS">Capo cabina senior</option><option selected="" value="FO">Primo ufficiale</option><option value="CPT">Comandante</option></select></label>
+<label>Anzianità amministrativa<input id="c-anz" inputmode="numeric" max="45" min="0" type="number" value="15"/></label>
 <label>Età di pensionamento<input id="c-pensione" inputmode="numeric" max="67" min="62" type="number" value="62"/></label>
-<label>Ore di volo medie al mese<input id="c-ore" inputmode="numeric" max="100" min="30" type="number" value="60"/></label>
-<label>Quota del netto da mettere da parte (%)<input id="c-acc" inputmode="decimal" max="50" min="0" step="1" type="number" value="10"/></label>
-<label>Rendimento di Fondaereo, lordo (% annuo)<input id="c-rendF" inputmode="decimal" max="10" min="0" step="0.5" type="number" value="3"/></label>
-<label>Rendimento degli investimenti alternativi, lordo (% annuo)<input id="c-rendA" inputmode="decimal" max="10" min="0" step="0.5" type="number" value="4"/></label>
+<label><span>Ore di volo al mese <button aria-label="Spiegazione: La media su tutta la carriera, non quella di un singolo mese." class="qtip" data-tip="La media su tutta la carriera, non quella di un singolo mese." type="button">?</button></span><input id="c-ore" inputmode="numeric" max="100" min="30" type="number" value="60"/></label>
+<label>Percentuale del netto che si vuole accantonare (%)<input id="c-acc" inputmode="decimal" max="50" min="0" step="1" type="number" value="10"/></label>
+<label><span>Rendimento di Fondaereo (% annuo) <button aria-label="Spiegazione: Quanto stimi che renda ogni anno il fondo, prima delle imposte e senza contare l'inflazione. Il 3% è un'ipotesi prudente." class="qtip" data-tip="Quanto stimi che renda ogni anno il fondo, prima delle imposte e senza contare l'inflazione. Il 3% è un'ipotesi prudente." type="button">?</button></span><input id="c-rendF" inputmode="decimal" max="10" min="0" step="0.5" type="number" value="3"/></label>
+<label><span>Rendimento degli investimenti alternativi (% annuo) <button aria-label="Spiegazione: Quanto stimi che rendano ogni anno gli investimenti fuori dal fondo, per esempio gli ETF, prima delle imposte e senza contare l'inflazione. Il 5% è un'ipotesi prudente." class="qtip" data-tip="Quanto stimi che rendano ogni anno gli investimenti fuori dal fondo, per esempio gli ETF, prima delle imposte e senza contare l'inflazione. Il 5% è un'ipotesi prudente." type="button">?</button></span><input id="c-rendA" inputmode="decimal" max="10" min="0" step="0.5" type="number" value="5"/></label>
 <label class="chk"><input checked="" id="c-fondo" type="checkbox"/> Verso il 2% in Fondaereo</label>
 <label class="chk"><input id="c-vol" type="checkbox"/> Verso in Fondaereo i primi 5.300 € l'anno di risparmio</label>
 <p class="calc-tit calc-sep"><b>Da dove parte la simulazione?</b></p>
 <div aria-label="Tipo di simulazione" class="calc-tabs" role="tablist"><button aria-selected="true" id="t-inizio" role="tab" type="button">Da inizio carriera</button><button aria-selected="false" id="t-oggi" role="tab" type="button">Dalla mia situazione di oggi</button></div>
 <label class="solo-oggi" hidden="">Età attuale<input id="c-eta" inputmode="numeric" max="66" min="18" type="number" value="45"/></label>
-<label id="l-inizio">Età di inizio carriera<input id="c-inizio" inputmode="numeric" max="50" min="18" type="number" value="25"/><small hidden="" id="l-inizio-s">l'età del primo contributo al Fondo Volo: serve a stimare il montante INPS già maturato</small></label>
-<label class="solo-oggi" hidden="">Posizione in Fondaereo oggi (€)<input id="c-fondo0" inputmode="numeric" min="0" step="1000" type="number" value="0"/><small>il saldo della posizione, TFR compreso</small></label>
-<label class="solo-oggi" hidden="">Risparmi e investimenti a oggi (€)<input id="c-acc0" inputmode="numeric" min="0" step="1000" type="number" value="0"/><small>conto, titoli, ETF: tutto tranne la posizione in Fondaereo</small></label>
-<label class="solo-oggi" hidden="" id="l-inps0">Montante contributivo INPS (€)<input id="c-inps0" inputmode="numeric" min="0" step="1000" type="number" value="0"/><small>si trova sul sito dell'INPS, nel servizio <a href="https://www.inps.it/content/inps-site/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.la-mia-pensione-futura-simulazione-della-propria-pensione-50033.la-mia-pensione-futura-simulazione-della-propria-pensione.html" rel="noopener" target="_blank">«La mia pensione futura»</a>, sezione «Situazione attuale» (accesso con SPID o CIE)</small></label>
+<label id="l-inizio"><span>Età di inizio carriera <button aria-label="Spiegazione: L'età del primo contributo al Fondo Volo, anche con un'altra compagnia." class="qtip" data-tip="L'età del primo contributo al Fondo Volo, anche con un'altra compagnia." type="button">?</button></span><input id="c-inizio" inputmode="numeric" max="50" min="18" type="number" value="25"/></label>
+<label class="solo-oggi" hidden=""><span>Posizione in Fondaereo oggi (€) <button aria-label="Spiegazione: Il saldo della posizione, TFR compreso." class="qtip" data-tip="Il saldo della posizione, TFR compreso." type="button">?</button></span><input id="c-fondo0" inputmode="numeric" min="0" step="1000" type="number" value="0"/></label>
+<label class="solo-oggi" hidden=""><span>Risparmi e investimenti a oggi (€) <button aria-label="Spiegazione: Conto, titoli, ETF: tutto tranne la posizione in Fondaereo." class="qtip" data-tip="Conto, titoli, ETF: tutto tranne la posizione in Fondaereo." type="button">?</button></span><input id="c-acc0" inputmode="numeric" min="0" step="1000" type="number" value="0"/></label>
+<label class="solo-oggi" hidden="" id="l-inps0"><span>Montante contributivo INPS (€) <button aria-label="Spiegazione: Si trova sul sito dell'INPS, nel servizio «La mia pensione futura», sezione «Situazione attuale», con accesso tramite SPID o CIE." class="qtip" data-tip="Si trova sul sito dell'INPS, nel servizio «La mia pensione futura», sezione «Situazione attuale», con accesso tramite SPID o CIE." type="button">?</button> <a class="qlink" href="https://www.inps.it/content/inps-site/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.la-mia-pensione-futura-simulazione-della-propria-pensione-50033.la-mia-pensione-futura-simulazione-della-propria-pensione.html" rel="noopener" target="_blank">sito INPS</a></span><input id="c-inps0" inputmode="numeric" min="0" step="1000" type="number" value="0"/></label>
 <label class="chk solo-oggi" hidden="" id="l-stima"><input id="c-inpsstima" type="checkbox"/> Non lo conosco: fai una stima</label>
 <p class="calc-nota solo-oggi" hidden="" id="o-inps0"></p>
-<div class="clab">Carriera prevista<small>sposta i segnalini per scegliere a che età avvengono i passaggi; portati in fondo, la carriera resta tutta nella prima qualifica</small>
-<div class="car-slider" id="c-slider"><div class="cs-seg" id="cs-s0"></div><div class="cs-seg" id="cs-s1"></div><div class="cs-seg" id="cs-s2"></div><div class="cs-h" id="c-p1" role="slider" tabindex="0"></div><div class="cs-h" id="c-p2" role="slider" tabindex="0"></div></div>
+<div class="clab"><span><span id="l-carriera">Carriera prevista</span> <button aria-label="Spiegazione: Sposta i segnalini per scegliere a che età avvengono i passaggi di qualifica; portati in fondo, il passaggio non avviene. Nella scheda «Dalla mia situazione di oggi» la parte chiara è la carriera già fatta." class="qtip" data-tip="Sposta i segnalini per scegliere a che età avvengono i passaggi di qualifica; portati in fondo, il passaggio non avviene. Nella scheda «Dalla mia situazione di oggi» la parte chiara è la carriera già fatta." type="button">?</button></span>
+<div class="car-slider" id="c-slider"><div class="cs-seg" id="cs-s0"></div><div class="cs-seg" id="cs-s1"></div><div class="cs-seg" id="cs-s2"></div><div class="cs-past" hidden="" id="cs-past"></div><div class="cs-oggi" hidden="" id="cs-oggi"><span>oggi</span></div><div class="cs-h" id="c-p1" role="slider" tabindex="0"></div><div class="cs-h" id="c-p2" role="slider" tabindex="0"></div></div>
 <div class="cs-t" id="c-slider-t"></div></div>
 </div>
 <div class="calc-out">
@@ -168,7 +168,7 @@
 <li>Il rendimento di Fondaereo si applica ai contributi del fondo, compreso l'eventuale versamento volontario; quello degli investimenti alternativi alla quota messa da parte fuori dal fondo.</li>
 </ul>
 </div><div aria-labelledby="t3ds" class="mpanel ds" hidden="" id="p3ds" role="tabpanel">
-<p><b>Il 3% e il 4% sono prudenti.</b> Nel lungo periodo i comparti di Fondaereo e gli investimenti in buona parte azionari hanno reso storicamente di più, ma è meglio non contarci: il rendimento non è garantito, e ci sono anni negativi.</p>
+<p><b>Il 3% e il 5% sono prudenti.</b> Nel lungo periodo i comparti di Fondaereo e gli investimenti in buona parte azionari hanno reso storicamente di più, ma è meglio non contarci: il rendimento non è garantito, e ci sono anni negativi.</p>
 <p><b>Inflazione.</b> Il calcolatore lavora come se i prezzi restassero fermi: stipendi, pensione e montante sono tutti in euro di oggi. Nella realtà l'inflazione riduce il potere d'acquisto dei soldi messi da parte, e quello che conta è il rendimento al netto dell'inflazione: con un rendimento del 4% e un'inflazione del 2%, il guadagno vero è circa il 2%.</p>
 <p><b>Aumenti di stipendio.</b> Ogni rinnovo contrattuale cambia tutti i numeri in gioco: stipendio, contributi, pensione e quota da mettere da parte. Se nel tempo gli stipendi crescono più dell'inflazione, gli importi in euro di oggi saranno più alti di quelli calcolati; se crescono meno, più bassi. Il tasso di sostituzione invece cambia poco, e può persino scendere: la pensione dipende da tutta la carriera, mentre l'ultimo stipendio risente subito degli aumenti più recenti.</p>
 <p><b>Un calcolatore resta uno strumento limitato.</b> Non può tenere conto di part-time, congedi, malattie lunghe, cambi di compagnia o di base, né delle scelte di ciascuno. Serve a capire l'ordine di grandezza, non a prevedere il proprio assegno. La percentuale da mettere da parte resta però un'indicazione utile anche se i numeri cambiano: se si guadagna di più o di meno, crescono o calano insieme stipendio, accantonamento e pensione, e il tasso di sostituzione varia di poco.</p>
@@ -203,9 +203,9 @@
 <p>Guida indipendente a scopo informativo e divulgativo: non è consulenza fiscale, contabile o legale. <a href="avvertenze.html">Leggi le avvertenze complete</a>. Nessun cookie; solo statistiche anonime sul numero di visite (GoatCounter).</p>
 </div></footer>
 <script src="search-index.js"></script>
-<script src="dati.js?v=776c6c51"></script>
-<script src="calc.js?v=f70de716"></script>
-<script src="app.js?v=161501b3"></script>
+<script src="dati.js?v=a6e7c30f"></script>
+<script src="calc.js?v=a279d2f8"></script>
+<script src="app.js?v=c0da0779"></script>
 
 <div style="position:fixed;left:0;right:0;bottom:0;z-index:99;background:#b00020;color:#fff;font:600 13px/1.4 sans-serif;text-align:center;padding:6px">VERSIONE DI PROVA – non è il sito ufficiale</div></body>
 </html>

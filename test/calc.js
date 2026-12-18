@@ -77,8 +77,8 @@
     return out;
   }
   // Montante INPS già maturato, stimato dall'anzianità: carriera tipica (comandante dal 15° anno, capo cabina dal 9°, senior dal 18°)
-  function montantePassato(q, anni, ore) {
-    var tr = { FO: [['FO', 0]], CPT: [['FO', 0], ['CPT', 15]], AV: [['AV', 0]], CC: [['AV', 0], ['CC', 9]], CCS: [['AV', 0], ['CC', 9], ['CCS', 18]] }[q];
+  function montantePassato(q, anni, ore, trScelti) {
+    var tr = trScelti || { FO: [['FO', 0]], CPT: [['FO', 0], ['CPT', 15]], AV: [['AV', 0]], CC: [['AV', 0], ['CC', 9]], CCS: [['AV', 0], ['CC', 9], ['CCS', 18]] }[q];
     tr = tr.map(function (x) { return [x[0], Math.min(x[1], Math.max(0, anni - 1))]; });
     var m = 0;
     if (anni < 1) return 0;
@@ -278,17 +278,25 @@
     if (S0.inps0 != null) $('c-inps0').value = S0.inps0;
     if (S0.inpsStima) $('c-inpsstima').checked = true;
     function cab() { return linea() === 'cabina'; }
-    function qs() { var f = cab() ? ['AV', 'CC', 'CCS'] : ['FO', 'CPT']; return oggi ? f.slice(Math.max(0, f.indexOf(ruolo.value))) : f; }
+    function qs() { return cab() ? ['AV', 'CC', 'CCS'] : ['FO', 'CPT']; }
+    function ci() { return oggi ? Math.max(0, qs().indexOf(ruolo.value)) : 0; } // passaggi già avvenuti (seconda scheda)
     function nH() { return qs().length - 1; }
     function limiti(ei, ep) {
-      st.ei = ei; st.ep = ep; var n = nH();
+      st.ei = ei; st.ep = ep; var n = nH(), c = ci(), eta = st.eta;
       if (!st.t) {
-        if (oggi) { st.v[0] = Math.round(ei + (n === 2 ? 0.25 : 0.35) * (ep - ei)); st.v[1] = n === 2 ? Math.round(ei + 0.6 * (ep - ei)) : ep; }
-        else { var q = QUOTE[linea()]; st.v[0] = Math.round(ei + q[0] * (ep - ei)); st.v[1] = q[1] ? Math.round(ei + q[1] * (ep - ei)) : ep; }
+        if (oggi) { // passati: carriera tipica (comandante dal 15° anno, capo cabina dal 9°, senior dal 18°); futuri: in proporzione agli anni che restano
+          var fut = function (f) { return Math.round(eta + f * (ep - eta)); };
+          if (cab()) {
+            st.v[0] = c >= 1 ? Math.min(eta, ei + 9) : fut(0.25);
+            st.v[1] = c >= 2 ? Math.min(eta, ei + 18) : fut(c === 1 ? 0.4 : 0.6);
+          } else { st.v[0] = c >= 1 ? Math.min(eta, ei + 15) : fut(0.35); st.v[1] = ep; }
+        } else { var q = QUOTE[linea()]; st.v[0] = Math.round(ei + q[0] * (ep - ei)); st.v[1] = q[1] ? Math.round(ei + q[1] * (ep - ei)) : ep; }
       }
-      st.v[0] = Math.max(ei + 1, Math.min(ep, st.v[0])); st.v[1] = Math.max(ei + 1, Math.min(ep, st.v[1]));
+      for (var k = 0; k < 2; k++) st.v[k] = Math.max(ei + 1, Math.min(ep, st.v[k]));
       if (n < 1) st.v[0] = ep;
       if (n < 2) st.v[1] = ep; else if (st.v[1] < st.v[0]) st.v[1] = st.v[0];
+      if (oggi) for (k = 0; k < n; k++) st.v[k] = k < c ? Math.min(st.v[k], eta) : Math.max(st.v[k], Math.min(eta + 1, ep));
+      if (n === 2 && st.v[1] < st.v[0]) { if (c === 1) st.v[1] = Math.max(st.v[1], st.v[0]); else st.v[0] = st.v[1]; }
     }
     function pos(e) { return (e - st.ei) / (st.ep - st.ei) * 100; }
     function disegna() {
@@ -303,6 +311,8 @@
         seg.style.borderRadius = (a === 0 ? '7px ' : '0 ') + (b >= 100 ? '7px 7px ' : '0 0 ') + (a === 0 ? '7px' : '0');
       }
       h1.style.left = pos(st.v[0]) + '%'; h2.style.left = pos(st.v[1]) + '%'; h1.hidden = n < 1; h2.hidden = n < 2;
+      var pp = $('cs-past'), po = $('cs-oggi'); pp.hidden = po.hidden = !oggi;
+      if (oggi) { pp.style.width = pos(st.eta) + '%'; po.style.left = pos(st.eta) + '%'; }
       [h1, h2].forEach(function (h, k) {
         if (k >= n) return;
         h.setAttribute('aria-valuemin', st.ei + 1); h.setAttribute('aria-valuemax', st.ep); h.setAttribute('aria-valuenow', st.v[k]);
@@ -311,11 +321,13 @@
       });
       var txt = [];
       for (var k = 0; k < Q.length; k++) { var e = et[k]; if (e < st.ep && (k === 0 || e < et[k + 1] || k === Q.length - 1)) txt.push(NOMI[Q[k]] + ' dai ' + e + ' anni'); }
-      var fine = oggi ? ' fino alla pensione' : ' per tutta la carriera';
+      var fine = ' per tutta la carriera';
       $('c-slider-t').textContent = txt.length === 1 ? NOMI[Q[0]] + fine : txt.join(' · ');
     }
     function imposta(k, e) {
-      e = Math.max(st.ei + 1, Math.min(st.ep, Math.round(e))); st.v[k] = e; st.t = true;
+      e = Math.max(st.ei + 1, Math.min(st.ep, Math.round(e)));
+      if (oggi) e = k < ci() ? Math.min(e, st.eta) : Math.max(e, Math.min(st.eta + 1, st.ep)); // i passaggi già avvenuti restano prima di oggi, gli altri dopo
+      st.v[k] = e; st.t = true;
       if (nH() === 2) { if (k === 0 && st.v[1] < e) st.v[1] = e; if (k === 1 && st.v[0] > e) st.v[0] = e; }
       upd();
     }
@@ -341,24 +353,21 @@
       oggi = o; st = o ? st2 : st1;
       $('t-inizio').setAttribute('aria-selected', !o); $('t-oggi').setAttribute('aria-selected', o);
       document.querySelectorAll('.solo-oggi').forEach(function (e) { e.hidden = !o || (e.id === 'l-inps0' && $('c-inpsstima').checked); });
-      // l'età di inizio carriera: in cima nella prima scheda, sotto la spunta della stima INPS nella seconda
-      var li = $('l-inizio');
-      if (o) $('l-stima').after(li); else $('c-eta').closest('label').after(li);
-      vediInizio();
+      $('l-carriera').textContent = o ? 'Carriera passata e prevista' : 'Carriera prevista';
       scriviStato({ tab: o ? 'oggi' : 'inizio' }); upd();
     }
     $('t-inizio').addEventListener('click', function () { scheda(false); });
     $('t-oggi').addEventListener('click', function () { scheda(true); });
-    function vediInizio() { $('l-inizio').hidden = oggi && !$('c-inpsstima').checked; $('l-inizio-s').hidden = !oggi; }
-    $('c-inpsstima').addEventListener('change', function () { $('l-inps0').hidden = this.checked; vediInizio(); });
+    $('c-inpsstima').addEventListener('change', function () { $('l-inps0').hidden = this.checked; });
     function num(id, def) { var x = parseFloat(String($(id).value).replace(',', '.')); return isFinite(x) ? x : def; }
     function upd() {
       var ei, ep = Math.round(num('c-pensione', 62)), oreS = Math.max(30, Math.min(100, num('c-ore', 60))), salva;
       if (oggi) {
-        ei = Math.max(18, Math.min(66, Math.round(num('c-eta', 45)))); ep = Math.max(Math.max(62, ei + 1), Math.min(67, ep));
-        limiti(ei, ep); disegna();
+        var etaA = Math.max(18, Math.min(66, Math.round(num('c-eta', 45)))); ep = Math.max(Math.max(62, etaA + 1), Math.min(67, ep));
+        var iniz = Math.max(18, Math.min(etaA - (ci() > 0 ? 1 : 0), Math.round(num('c-inizio', 25))));
+        st.eta = etaA; limiti(iniz, ep); disegna(); ei = etaA;
         var anzO = Math.max(0, Math.min(45, Math.round(num('c-anz', 15))));
-        salva = { linea: linea(), q: ruolo.value, eta: ei, ei: Math.round(num('c-inizio', 25)), anz: anzO, ep: ep, v2: st.v.slice(), v2Q: ruolo.value, ore: oreS, fondo0: num('c-fondo0', 0), acc0: num('c-acc0', 0), inps0: num('c-inps0', 0), inpsStima: $('c-inpsstima').checked };
+        salva = { linea: linea(), q: ruolo.value, eta: etaA, ei: iniz, anz: anzO, ep: ep, v2: st.v.slice(), v2Q: ruolo.value, ore: oreS, fondo0: num('c-fondo0', 0), acc0: num('c-acc0', 0), inps0: num('c-inps0', 0), inpsStima: $('c-inpsstima').checked };
       } else {
         ei = Math.max(18, Math.min(50, Math.round(num('c-inizio', 25)))); ep = Math.max(Math.max(62, ei + 5), Math.min(67, ep));
         limiti(ei, ep); disegna();
@@ -367,15 +376,16 @@
       scriviStato(salva);
       var pass = { linea: linea(), eta: cab() ? [st.v[0], st.v[1]] : [st.v[0]] };
       var p = { etaInizio: ei, etaPensione: ep, carriera: linea() === 'condotta' ? 'FO-CPT' : 'AV-CC-CCS', passaggi: pass, ore: Math.max(30, Math.min(100, num('c-ore', 60))),
-        pctAccantona: Math.max(0, Math.min(50, num('c-acc', 10))) / 100, rendF: Math.max(0, Math.min(10, num('c-rendF', 3))) / 100, rendA: Math.max(0, Math.min(10, num('c-rendA', 4))) / 100, fondaereo: $('c-fondo').checked, volFondo: $('c-vol').checked };
+        pctAccantona: Math.max(0, Math.min(50, num('c-acc', 10))) / 100, rendF: Math.max(0, Math.min(10, num('c-rendF', 3))) / 100, rendA: Math.max(0, Math.min(10, num('c-rendA', 5))) / 100, fondaereo: $('c-fondo').checked, volFondo: $('c-vol').checked };
       if (oggi) {
-        var iniz = Math.max(18, Math.min(ei, Math.round(num('c-inizio', 25)))), mI = !$('c-inpsstima').checked ? Math.max(0, num('c-inps0', 0)) : montantePassato(ruolo.value, ei - iniz, p.ore);
-        $('o-inps0').textContent = !$('c-inpsstima').checked ? '' : 'Montante INPS stimato da ' + (ei - iniz) + ' anni di contributi: ' + eur(mI) + '. È una stima approssimativa: ricostruisce gli anni passati con una carriera tipica e con gli stipendi del contratto di oggi, quindi può discostarsi molto dal valore reale, anche di decine di migliaia di euro. Per un risultato affidabile serve il dato dell\u2019INPS.';
-        p.oggi = { qs: qs(), anz: anzO, eta: st.v.slice(0, nH()), montINPS: mI, F: Math.max(0, num('c-fondo0', 0)), A: Math.max(0, num('c-acc0', 0)) };
+        var Q = qs(), c = ci(), trP = [[Q[0], 0]];
+        for (var k = 0; k < c; k++) trP.push([Q[k + 1], st.v[k] - iniz]);
+        var mI = !$('c-inpsstima').checked ? Math.max(0, num('c-inps0', 0)) : montantePassato(ruolo.value, ei - iniz, p.ore, trP);
+        $('o-inps0').textContent = !$('c-inpsstima').checked ? '' : 'Montante INPS stimato da ' + (ei - iniz) + ' anni di contributi: ' + eur(mI) + '. È una stima approssimativa: ricostruisce gli anni passati con la carriera indicata nel cursore e con gli stipendi del contratto di oggi, quindi può discostarsi molto dal valore reale, anche di decine di migliaia di euro. Per un risultato affidabile serve il dato dell\u2019INPS.';
+        p.oggi = { qs: Q.slice(c), anz: anzO, eta: st.v.slice(c, nH()), montINPS: mI, F: Math.max(0, num('c-fondo0', 0)), A: Math.max(0, num('c-acc0', 0)) };
       }
       $('l-anni').textContent = oggi ? 'Anni alla pensione' : 'Anni di carriera';
       $('l-media').textContent = oggi ? 'media fino alla pensione' : 'media della carriera';
-      $('l-ruolo').textContent = oggi ? 'la qualifica di oggi; da lì si sceglie con i segnalini quando avvengono i passaggi successivi' : 'per la carriera conta solo condotta o cabina; la qualifica serve allo stipendio effettivo, più sotto';
       var res = calcola(p), zero = calcola(Object.assign({}, p, { pctAccantona: 0 }));
       var ea = $('c-anz'); if (ea) {
         var qE = ruolo.value, aE = Math.max(0, Math.min(MAXANZ, Math.round(+ea.value || 0))), etaE = leggiStato().eta || (ei + aE);
@@ -412,7 +422,7 @@
       var semaf = $('o-semaforo'); semaf.textContent = res.tassoINPS >= 0.7 ? 'già sopra il 70% con la sola pensione INPS' : '';
     }
     ruolo.addEventListener('change', function () { if (linea() !== lineaPrima) st1.t = false; if (ruolo.value !== qPrima) st2.t = false; lineaPrima = linea(); qPrima = ruolo.value; upd(); });
-    ['c-inizio', 'c-pensione', 'c-eta'].forEach(function (id) { $(id).addEventListener('change', function () { if (!(oggi && id === 'c-inizio')) st.t = false; }); });
+    ['c-inizio', 'c-pensione', 'c-eta'].forEach(function (id) { $(id).addEventListener('change', function () { st.t = false; }); });
     box.addEventListener('input', upd); box.addEventListener('change', upd);
     ['calc95', 'calc95b', 'calc94b'].forEach(function (id) { var b5 = $(id); if (b5) { b5.addEventListener('input', upd); b5.addEventListener('change', upd); } });
     scheda(S0.tab === "oggi");
