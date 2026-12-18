@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="Crew-Economy">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preload" href="ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=0974fbcb">
+<link rel="stylesheet" href="site.css?v=37a0beb7">
 <script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 </head>
 <body>
@@ -101,13 +101,21 @@
 <h3 id="s9-4">9.4 Il calcolatore</h3>
 <p>Si può simulare la carriera dall'inizio oppure partire dalla propria situazione di oggi. Il calcolatore stima l'ultimo stipendio, la pensione INPS e il <b>montante</b>, cioè la somma accumulata: quella in Fondaereo e quella dell'accantonamento, ciascuna fatta crescere al proprio rendimento.</p>
 <div class="calc" id="calc9">
-<div aria-label="Tipo di simulazione" class="calc-tabs" role="tablist"><button aria-selected="true" id="t-inizio" role="tab" type="button">Da inizio carriera</button><button aria-selected="false" id="t-oggi" role="tab" type="button">Dalla mia situazione di oggi</button></div>
 <div class="calc-in">
+<p class="calc-tit"><b>I tuoi dati</b></p>
+<label>Ruolo<select id="c-ruolo"><option value="AV">Assistente di volo</option><option value="CC">Capo cabina</option><option value="CCS">Capo cabina senior</option><option selected="" value="FO">Primo ufficiale</option><option value="CPT">Comandante</option></select><small id="l-ruolo">per la carriera conta solo condotta o cabina; la qualifica serve allo stipendio effettivo, più sotto</small></label>
+<label>Anzianità (anni)<input id="c-anz" inputmode="numeric" max="45" min="0" type="number" value="15"/><small>quella usata in busta paga; serve anche a calcolare lo stipendio effettivo</small></label>
+<label>Età di pensionamento<input id="c-pensione" inputmode="numeric" max="67" min="62" type="number" value="62"/></label>
+<label>Ore di volo medie al mese<input id="c-ore" inputmode="numeric" max="100" min="30" type="number" value="60"/></label>
+<label>Quota del netto da mettere da parte (%)<input id="c-acc" inputmode="decimal" max="50" min="0" step="1" type="number" value="10"/></label>
+<label>Rendimento di Fondaereo, lordo (% annuo)<input id="c-rendF" inputmode="decimal" max="10" min="0" step="0.5" type="number" value="3"/></label>
+<label>Rendimento degli investimenti alternativi, lordo (% annuo)<input id="c-rendA" inputmode="decimal" max="10" min="0" step="0.5" type="number" value="4"/></label>
+<label class="chk"><input checked="" id="c-fondo" type="checkbox"/> Verso il 2% in Fondaereo</label>
+<label class="chk"><input id="c-vol" type="checkbox"/> Verso in Fondaereo i primi 5.300 € l'anno di risparmio</label>
+<p class="calc-tit calc-sep"><b>Da dove parte la simulazione?</b></p>
+<div aria-label="Tipo di simulazione" class="calc-tabs" role="tablist"><button aria-selected="true" id="t-inizio" role="tab" type="button">Da inizio carriera</button><button aria-selected="false" id="t-oggi" role="tab" type="button">Dalla mia situazione di oggi</button></div>
 <label class="solo-oggi" hidden="">Età attuale<input id="c-eta" inputmode="numeric" max="66" min="18" type="number" value="45"/></label>
 <label id="l-inizio">Età di inizio carriera<input id="c-inizio" inputmode="numeric" max="50" min="18" type="number" value="25"/><small hidden="" id="l-inizio-s">l'età del primo contributo al Fondo Volo: serve a stimare il montante INPS già maturato</small></label>
-<label>Età di pensionamento<input id="c-pensione" inputmode="numeric" max="67" min="62" type="number" value="62"/></label>
-<label>Ruolo<select id="c-ruolo"><option value="AV">Assistente di volo</option><option value="CC">Capo cabina</option><option value="CCS">Capo cabina senior</option><option selected="" value="FO">Primo ufficiale</option><option value="CPT">Comandante</option></select><small id="l-ruolo">per la carriera conta solo condotta o cabina; la qualifica serve allo stipendio effettivo, più sotto</small></label>
-<label class="solo-oggi" hidden="">Anzianità (anni)<input id="c-anz" inputmode="numeric" max="45" min="0" type="number" value="15"/><small>quella usata in busta paga</small></label>
 <label class="solo-oggi" hidden="">Posizione in Fondaereo oggi (€)<input id="c-fondo0" inputmode="numeric" min="0" step="1000" type="number" value="0"/><small>il saldo della posizione, TFR compreso</small></label>
 <label class="solo-oggi" hidden="">Risparmi e investimenti a oggi (€)<input id="c-acc0" inputmode="numeric" min="0" step="1000" type="number" value="0"/><small>conto, titoli, ETF: tutto tranne la posizione in Fondaereo</small></label>
 <label class="solo-oggi" hidden="" id="l-inps0">Montante contributivo INPS (€)<input id="c-inps0" inputmode="numeric" min="0" step="1000" type="number" value="0"/><small>si trova sul sito dell'INPS, nel servizio <a href="https://www.inps.it/content/inps-site/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.la-mia-pensione-futura-simulazione-della-propria-pensione-50033.la-mia-pensione-futura-simulazione-della-propria-pensione.html" rel="noopener" target="_blank">«La mia pensione futura»</a>, sezione «Situazione attuale» (accesso con SPID o CIE)</small></label>
@@ -116,12 +124,6 @@
 <div class="clab">Carriera prevista<small>sposta i segnalini per scegliere a che età avvengono i passaggi; portati in fondo, la carriera resta tutta nella prima qualifica</small>
 <div class="car-slider" id="c-slider"><div class="cs-seg" id="cs-s0"></div><div class="cs-seg" id="cs-s1"></div><div class="cs-seg" id="cs-s2"></div><div class="cs-h" id="c-p1" role="slider" tabindex="0"></div><div class="cs-h" id="c-p2" role="slider" tabindex="0"></div></div>
 <div class="cs-t" id="c-slider-t"></div></div>
-<label>Ore di volo medie al mese<input id="c-ore" inputmode="numeric" max="100" min="30" type="number" value="60"/></label>
-<label>Quota del netto da mettere da parte (%)<input id="c-acc" inputmode="decimal" max="50" min="0" step="1" type="number" value="10"/></label>
-<label>Rendimento di Fondaereo, lordo (% annuo)<input id="c-rendF" inputmode="decimal" max="10" min="0" step="0.5" type="number" value="3"/></label>
-<label>Rendimento degli investimenti alternativi, lordo (% annuo)<input id="c-rendA" inputmode="decimal" max="10" min="0" step="0.5" type="number" value="4"/></label>
-<label class="chk"><input checked="" id="c-fondo" type="checkbox"/> Verso il 2% in Fondaereo</label>
-<label class="chk"><input id="c-vol" type="checkbox"/> Verso in Fondaereo i primi 5.300 € l'anno di risparmio</label>
 </div>
 <div class="calc-out">
 <div class="row"><span id="l-anni">Anni di carriera</span><b id="o-anni"></b></div>
@@ -140,8 +142,7 @@
 <div class="calc calc-p" id="calc94b">
 <div class="calc-in">
 <p class="calc-tit"><b>Ma quindi, quanto sarebbe il mio stipendio effettivo?</b></p>
-<label>Anzianità (anni)<input id="c-effanz" inputmode="numeric" max="27" min="0" type="number" value="3"/><small>quella che determina lo stipendio in tabella; da 27 anni in su non cambia più</small></label>
-<p class="calc-nota">Ruolo, ore di volo, quota da mettere da parte e Fondaereo vengono dal calcolatore sopra.</p>
+<p class="calc-nota">È lo stipendio netto in busta paga, meno la quota messa da parte e meno 500 € al mese di diarie, che si spendono comunque per mangiare fuori base. Usa qualifica, anzianità e gli altri dati inseriti sopra.</p>
 </div>
 <div class="calc-out">
 <div class="row tot"><span>In un mese normale<small id="o-eff1d"></small></span><b id="o-eff1"></b></div>
@@ -149,7 +150,7 @@
 <div class="row"><span>In media sull'anno<small>13ª e 14ª divise sui 12 mesi</small></span><b id="o-eff3"></b></div>
 </div>
 </div>
-<p class="note"><i>Le diarie servono comunque per mangiare fuori base, per questo se ne tolgono 500 € al mese. La 13ª e la 14ª sono fatte di stipendio base e <abbr class="sig" data-tip="Indennità di Volo Minima Garantita, spiegata nel capitolo 8" tabindex="0">IVMG</abbr>, senza <abbr class="sig" data-tip="Indennità di Volo Oraria, spiegata nel capitolo 8" tabindex="0">IVO</abbr> né diarie, e sono tassate all'aliquota più alta raggiunta.</i></p>
+<p class="note"><i>La 13ª e la 14ª sono fatte di stipendio base e <abbr class="sig" data-tip="Indennità di Volo Minima Garantita, spiegata nel capitolo 8" tabindex="0">IVMG</abbr>, senza <abbr class="sig" data-tip="Indennità di Volo Oraria, spiegata nel capitolo 8" tabindex="0">IVO</abbr> né diarie, e sono tassate all'aliquota più alta raggiunta.</i></p>
 <p class="note solo-oggi" hidden=""><i>In questa simulazione il TFR è compreso: sia nella posizione di partenza in Fondaereo, sia nei versamenti futuri. Si considerano almeno 25 anni di contributi al Fondo Volo, quindi l'anticipo massimo di 5 anni sul coefficiente, e il massimo degli anni di iscrizione a Fondaereo, quindi l'imposta minima del 9% sulla prestazione. Per chi ha contributi versati prima del 1996 non è possibile calcolare la pensione INPS: la stima la tratta come se fosse tutta contributiva.</i></p>
 <p class="note"><i>I dati inseriti restano sul tuo dispositivo: non vengono inviati né salvati altrove. Il browser li ricorda solo per riproporli alla visita successiva.</i></p>
 <p class="note"><i>Importi in euro di oggi. La quota da mettere da parte è una percentuale del <b>netto in busta paga</b>, già tassato: non è la stessa percentuale di un versamento volontario a Fondaereo, che si calcola sulla retribuzione lorda ed è deducibile.</i></p>
@@ -173,7 +174,7 @@
 <p><b>Un calcolatore resta uno strumento limitato.</b> Non può tenere conto di part-time, congedi, malattie lunghe, cambi di compagnia o di base, né delle scelte di ciascuno. Serve a capire l'ordine di grandezza, non a prevedere il proprio assegno. La percentuale da mettere da parte resta però un'indicazione utile anche se i numeri cambiano: se si guadagna di più o di meno, crescono o calano insieme stipendio, accantonamento e pensione, e il tasso di sostituzione varia di poco.</p>
 </div></div>
 <h3 id="s9-5">9.5 Cosa fare del montante</h3>
-<p>Al pensionamento il montante si può usare in diversi modi, che si possono anche combinare destinando a ciascuno una parte della somma:</p>
+<p>Al pensionamento il montante si può usare in diversi modi:</p>
 <ul>
 <li><b>Rendita vitalizia di Fondaereo.</b> È l'opzione <b>più sicura</b>: il fondo trasforma il montante in una pensione integrativa che dura tutta la vita, anche se si vive più a lungo del previsto. In cambio, nella forma semplice, alla morte non resta nulla agli eredi.</li>
 <li><b>Prelievo programmato.</b> Al pensionamento si vendono gli investimenti, per esempio gli ETF, pagando le imposte sui guadagni, e il capitale ottenuto si divide in parti uguali, una per ogni anno fino all'età scelta. Se si muore prima, il residuo va agli eredi; chi supera quell'età non ha più nulla.</li>
@@ -181,14 +182,12 @@
 <li><b>Restare investiti in ETF.</b> Si lascia il montante investito e lo si vende un po' alla volta, quando serve. Il calcolatore non può stimarla, perché il risultato dipende interamente da come andranno i mercati. Avvicinandosi alla pensione è anche la strada più rischiosa: se i soldi servono in un momento in cui il mercato è in calo, si è costretti a vendere in perdita, e quella perdita non si recupera più. Può avere senso per una parte del montante, insieme ad altri strumenti o alle altre opzioni.</li>
 </ul>
 <p>Per i soldi in Fondaereo c'è un vincolo: al pensionamento se ne può ritirare in capitale al massimo la metà, il resto deve diventare una pensione integrativa (<a href="capitolo-7.html#s7-6">paragrafo 7.6</a>). Le altre strade valgono quindi per l'accantonamento e per la parte ritirata in capitale.</p>
-<p>Con i dati inseriti nel calcolatore, ecco quanto valgono le prime tre opzioni se si usa tutto il montante in un solo modo. L'integrazione si somma alla pensione INPS; il tasso di sostituzione è calcolato sul totale. Nelle righe del prelievo e delle obbligazioni si possono cambiare l'età finale e il rendimento.</p>
+<p>Con i dati inseriti nel calcolatore, ecco quanto valgono le prime tre opzioni se si usa tutto il montante in quel modo. L'integrazione si somma alla pensione INPS; il tasso di sostituzione è calcolato sul totale. Nelle righe del prelievo e delle obbligazioni si possono cambiare l'età finale e il rendimento.</p>
 <div class="tw" id="calc95"><table><thead><tr><th>Opzione</th><th>Integrazione mensile netta</th><th>Pensione INPS netta</th><th>Totale mensile netto</th><th>Tasso</th></tr></thead><tbody>
 <tr><th>Rendita vitalizia di Fondaereo</th><td id="p-vit-r"></td><td class="inps"></td><td id="p-vit-tot"></td><td id="p-vit-t"></td></tr>
 <tr><th>Prelievo fino a <input aria-label="Età fino a cui prelevare" class="inl" id="c-fine" inputmode="numeric" max="110" min="63" type="number" value="90"/> anni<br/><small>per <span id="p-anni90"></span> anni</small></th><td id="p-pre-r"></td><td class="inps"></td><td id="p-pre-tot"></td><td id="p-pre-t"></td></tr>
 <tr><th>Obbligazioni al <input aria-label="Rendimento lordo delle obbligazioni" class="inl" id="c-rendB" inputmode="decimal" max="10" min="0" step="0.25" type="number" value="3"/>% con cedole<br/><small>rendimento lordo; capitale che resta: <span id="p-ced-cap"></span></small></th><td id="p-ced-r"></td><td class="inps"></td><td id="p-ced-tot"></td><td id="p-ced-t"></td></tr>
-<tr class="comb"><th>Combinazione<div class="qrow"><label>Vitalizio %<input id="q-vit" max="100" min="0" type="number" value="50"/></label><label>Prelievo %<input id="q-pre" max="100" min="0" type="number" value="25"/></label><label>Cedole %<input id="q-ced" max="100" min="0" type="number" value="25"/></label></div><small id="q-somma"></small><small>capitale che resta: <span id="q-cap"></span></small></th><td id="q-r"></td><td class="inps"></td><td id="q-tot"></td><td id="q-t"></td></tr>
 </tbody></table></div>
-<p class="note" hidden="" id="q-avv"><i>Con meno del 50% in rendita, la parte che viene da Fondaereo supera il massimo ritirabile in capitale: per quella parte servirebbe comunque una delle forme di pensione integrativa del fondo.</i></p>
 <div class="mtabs" style="--n:2"><div class="mtab-bar" role="tablist"><button aria-controls="p4ap" aria-selected="false" class="mtab ap" id="t4ap" role="tab" type="button"><svg aria-hidden="true" class="ic" fill="none" focusable="false" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="20"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6.5c3.5-2 6.5-2 9-1v13c-2.5-1-5.5-1-9 1-3.5-2-6.5-2-9-1z"></path><path d="M12 6.5v13"></path></svg><span class="lab">Approfondimento</span></button><button aria-controls="p4ds" aria-selected="false" class="mtab ds" id="t4ds" role="tab" type="button"><svg aria-hidden="true" class="ic" fill="none" focusable="false" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="20"><path d="M12 3.5 22 20H2z"></path><path d="M12 10v4.5M12 17.2h.01"></path></svg><span class="lab">Da sapere</span></button></div><div aria-labelledby="t4ap" class="mpanel ap" hidden="" id="p4ap" role="tabpanel">
 <p><b>Ipotesi.</b> La rendita vitalizia usa un coefficiente stimato: circa il 3,75% del montante all'anno a 62 anni, che sale con l'età di pensionamento. I coefficienti effettivi sono quelli della convenzione tra Fondaereo e UnipolSAI in vigore al momento della richiesta. La rendita è rivalutabile, cioè può crescere negli anni con i rendimenti della gestione: qui è considerata solo la prima. Per il prelievo il capitale, una volta incassato, non viene più investito. Per le obbligazioni il rendimento preimpostato è il 3% lordo: alla fine del 2026 un BTP a 10 anni rende poco più del 4%, ma nel corso dell'anno è stato anche sotto il 3,5%, e chi andrà in pensione tra molti anni troverà rendimenti che oggi non si possono conoscere.</p>
 <p><b>Imposte.</b> La parte che viene dai contributi dedotti in Fondaereo è tassata tra il 15% e il 9%, a seconda degli anni di iscrizione. Gli ETF si vendono al pensionamento, pagando il 26% sui guadagni; sulle cedole dei titoli di Stato si paga il 12,5%. La quota messa da parte dal netto è già tassata.</p>
@@ -205,7 +204,7 @@
 </div></footer>
 <script src="search-index.js"></script>
 <script src="dati.js?v=776c6c51"></script>
-<script src="calc.js?v=1989bb0f"></script>
+<script src="calc.js?v=f70de716"></script>
 <script src="app.js?v=161501b3"></script>
 
 <div style="position:fixed;left:0;right:0;bottom:0;z-index:99;background:#b00020;color:#fff;font:600 13px/1.4 sans-serif;text-align:center;padding:6px">VERSIONE DI PROVA – non è il sito ufficiale</div></body>

@@ -323,9 +323,10 @@ input.inl{width:3.6em;padding:3px 5px;font:inherit;font-weight:600;text-align:ce
 .calc-nota{font-size:13px;color:var(--muted)}
 .calc-p .calc-in{align-content:start}
 .calc-tit{margin:0;font-size:14.5px}
-.calc-tabs{grid-column:1/-1;display:flex;gap:4px;padding:4px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+.calc-tabs{display:flex;gap:4px;padding:4px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
 .calc-tabs button{flex:1;font:inherit;font-size:14px;font-weight:600;padding:8px 10px;border:0;border-radius:7px;background:transparent;color:var(--muted);cursor:pointer}
 .calc-tabs button[aria-selected=true]{background:var(--navy);color:#fff}
 .solo-oggi[hidden],.solo-inizio[hidden]{display:none!important}
 .calc-nota:empty{display:none}
 .calc-in [hidden]{display:none!important}
+.calc-sep{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}

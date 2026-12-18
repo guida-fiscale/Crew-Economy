@@ -343,7 +343,7 @@
       document.querySelectorAll('.solo-oggi').forEach(function (e) { e.hidden = !o || (e.id === 'l-inps0' && $('c-inpsstima').checked); });
       // l'età di inizio carriera: in cima nella prima scheda, sotto la spunta della stima INPS nella seconda
       var li = $('l-inizio');
-      if (o) $('l-stima').after(li); else $('c-eta').closest('label').before(li);
+      if (o) $('l-stima').after(li); else $('c-eta').closest('label').after(li);
       vediInizio();
       scriviStato({ tab: o ? 'oggi' : 'inizio' }); upd();
     }
@@ -377,8 +377,7 @@
       $('l-media').textContent = oggi ? 'media fino alla pensione' : 'media della carriera';
       $('l-ruolo').textContent = oggi ? 'la qualifica di oggi; da lì si sceglie con i segnalini quando avvengono i passaggi successivi' : 'per la carriera conta solo condotta o cabina; la qualifica serve allo stipendio effettivo, più sotto';
       var res = calcola(p), zero = calcola(Object.assign({}, p, { pctAccantona: 0 }));
-      var ea = $('c-effanz'); if (ea) {
-        if (!ea.dataset.ok) { var Sa = leggiStato(); if (Sa.anz != null) ea.value = Sa.anz; ea.dataset.ok = 1; }
+      var ea = $('c-anz'); if (ea) {
         var qE = ruolo.value, aE = Math.max(0, Math.min(MAXANZ, Math.round(+ea.value || 0))), etaE = leggiStato().eta || (ei + aE);
         var ef = effettivo(qE, aE, etaE, p);
         $('o-eff1').textContent = eur(ef.normale);
@@ -386,7 +385,7 @@
         $('o-eff2').textContent = eur(ef.conAggiuntiva);
         $('o-eff2d').textContent = 'in più: ' + eur(ef.nettoX) + ' netti, meno ' + eur(ef.accX) + ' di accantonamento';
         $('o-eff3').textContent = eur(ef.media);
-        if (document.activeElement === ea) scriviStato({ anz: aE });
+        scriviStato({ anz: aE });
       }
       $('o-anni').textContent = res.anni + ' anni';
       $('o-ultimo').textContent = eur(res.ultimo.nettoPrimaMese);
@@ -409,19 +408,11 @@
       });
       $('p-ced-cap').textContent = eur(op.ced.capitaleIntegro);
       $('p-anni90').textContent = op.pre.n;
-      var q = { vit: Math.max(0, num('q-vit', 50)), pre: Math.max(0, num('q-pre', 25)), ced: Math.max(0, num('q-ced', 25)) };
-      var u = uso(res, q, rB, fine), s = q.vit + q.pre + q.ced;
-      $('q-somma').textContent = s === 100 ? '' : 'Le quote sommano a ' + s + '%: il calcolo le riporta a 100.';
-      $('q-r').textContent = eur(u.totMese); $('q-tot').textContent = eur(u.totMese + res.pensINPSMese);
       Array.prototype.forEach.call(document.querySelectorAll('#calc95 td.inps'), function (td) { td.textContent = eur(res.pensINPSMese); });
-      $('q-t').textContent = pct(u.tassoTot);
-      $('q-cap').textContent = eur(u.capitaleIntegro);
-      $('q-avv').hidden = !u.avvisoFondo;
       var semaf = $('o-semaforo'); semaf.textContent = res.tassoINPS >= 0.7 ? 'già sopra il 70% con la sola pensione INPS' : '';
     }
     ruolo.addEventListener('change', function () { if (linea() !== lineaPrima) st1.t = false; if (ruolo.value !== qPrima) st2.t = false; lineaPrima = linea(); qPrima = ruolo.value; upd(); });
     ['c-inizio', 'c-pensione', 'c-eta'].forEach(function (id) { $(id).addEventListener('change', function () { if (!(oggi && id === 'c-inizio')) st.t = false; }); });
-    $('c-anz').addEventListener('input', function () { var e = $('c-effanz'); if (e) e.value = this.value; });
     box.addEventListener('input', upd); box.addEventListener('change', upd);
     ['calc95', 'calc95b', 'calc94b'].forEach(function (id) { var b5 = $(id); if (b5) { b5.addEventListener('input', upd); b5.addEventListener('change', upd); } });
     scheda(S0.tab === "oggi");
