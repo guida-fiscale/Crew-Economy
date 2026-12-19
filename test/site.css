@@ -350,3 +350,6 @@ input.inl{width:3.6em;padding:3px 5px;font:inherit;font-weight:600;text-align:ce
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);z-index:1000;background:var(--navy);color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.25);opacity:0;transition:opacity .2s,transform .2s}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 :root[data-theme="dark"] .toast{background:#e6edf6;color:#0e1927}
+.calc-err{display:block;color:#c62828;font-size:13px;font-weight:600;margin-top:4px}
+:root[data-theme="dark"] .calc-err{color:#ff8a80}
+.calc-in input.err{border-color:#c62828;box-shadow:0 0 0 1px #c62828}

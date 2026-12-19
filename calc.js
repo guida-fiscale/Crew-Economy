@@ -179,7 +179,7 @@
       }
       montINPS = montINPS * (1 + P.rivalINPS) + P.computo * prevCap;
       var accF = vol - risp; // parte del sacrificio netto finita in Fondaereo
-      var tfrF = p.oggi ? a.tfr : 0; // nel simulatore «dalla situazione di oggi» il TFR va in Fondaereo
+      var tfrF = p.conTFR ? a.tfr : 0; // nel calcolatore del 9.4 il TFR va in Fondaereo (non nella tabella del 9.3)
       F = F * (1 + rF) + lav + az + vol + tfrF; CF += lav + az + vol + tfrF;
       A = A * (1 + rA) + acc - accF; CA += acc - accF;
       VOL += vol; RISP += risp;
@@ -277,6 +277,7 @@
     if (S0.acc0 != null) $('c-acc0').value = S0.acc0;
     if (S0.inps0 != null) $('c-inps0').value = S0.inps0;
     if (S0.inpsStima) $('c-inpsstima').checked = true;
+    if (S0.tfr === false) $('c-tfr').checked = false;
     function cab() { return linea() === 'cabina'; }
     function qs() { return cab() ? ['AV', 'CC', 'CCS'] : ['FO', 'CPT']; }
     function ci() { return oggi ? Math.max(0, qs().indexOf(ruolo.value)) : 0; } // passaggi già avvenuti (seconda scheda)
@@ -368,16 +369,17 @@
         var iniz = Math.max(18, Math.min(etaA - (ci() > 0 ? 1 : 0), Math.round(num('c-inizio', 25))));
         st.eta = etaA; limiti(iniz, ep); disegna(); ei = etaA;
         var anzO = Math.max(0, Math.min(45, Math.round(num('c-anz', 15))));
-        salva = { linea: linea(), q: ruolo.value, eta: etaA, ei: iniz, anz: anzO, ep: ep, v2: st.v.slice(), v2Q: ruolo.value, ore: oreS, fondo0: num('c-fondo0', 0), acc0: num('c-acc0', 0), inps0: num('c-inps0', 0), inpsStima: $('c-inpsstima').checked };
+        salva = { linea: linea(), q: ruolo.value, eta: etaA, ei: iniz, anz: anzO, ep: ep, v2: st.v.slice(), v2Q: ruolo.value, ore: oreS, fondo0: num('c-fondo0', 0), acc0: num('c-acc0', 0), inps0: num('c-inps0', 0), inpsStima: $('c-inpsstima').checked, tfr: $('c-tfr').checked };
       } else {
         ei = Math.max(18, Math.min(50, Math.round(num('c-inizio', 25)))); ep = Math.max(Math.max(62, ei + 5), Math.min(67, ep));
         limiti(ei, ep); disegna();
-        salva = { linea: linea(), q: ruolo.value, ei: ei, ep: ep, v: st.v.slice(), vLinea: linea(), ore: oreS };
+        salva = { linea: linea(), q: ruolo.value, ei: ei, ep: ep, v: st.v.slice(), vLinea: linea(), ore: oreS, tfr: $('c-tfr').checked };
       }
       scriviStato(salva);
       var pass = { linea: linea(), eta: cab() ? [st.v[0], st.v[1]] : [st.v[0]] };
       var p = { etaInizio: ei, etaPensione: ep, carriera: linea() === 'condotta' ? 'FO-CPT' : 'AV-CC-CCS', passaggi: pass, ore: Math.max(30, Math.min(100, num('c-ore', 60))),
         pctAccantona: Math.max(0, Math.min(50, num('c-acc', 10))) / 100, rendF: Math.max(0, Math.min(10, num('c-rendF', 3))) / 100, rendA: Math.max(0, Math.min(10, num('c-rendA', 5))) / 100, fondaereo: $('c-fondo').checked, volFondo: $('c-vol').checked };
+      p.conTFR = $('c-tfr').checked;
       if (oggi) {
         var Q = qs(), c = ci(), trP = [[Q[0], 0]];
         for (var k = 0; k < c; k++) trP.push([Q[k + 1], st.v[k] - iniz]);
@@ -409,6 +411,9 @@
       $('o-semaforo').textContent = zero.tassoINPS >= 0.7 ? 'già sopra il 70% con la sola pensione INPS' : '';
       $('o-vol').textContent = eur(res.volMedioMese); $('o-risp').textContent = eur(res.rispMedioMese);
       $('r-vol').hidden = $('r-risp').hidden = !p.volFondo;
+      // seconda scheda: senza montante INPS (né stima) i risultati legati alla pensione non hanno senso
+      var manca = oggi && !$('c-inpsstima').checked && !(num('c-inps0', 0) > 0);
+      $('e-inps0').hidden = !manca; $('c-inps0').classList.toggle('err', manca); $('calc9').classList.toggle('dati-mancanti', manca);
       var m95 = $('m95'); if (m95) m95.setAttribute('data-tip', 'Con i dati inseriti nel calcolatore del paragrafo 9.4 il montante totale è ' + eur(res.M) + ': ' + eur(res.F) + ' in Fondaereo e ' + eur(res.A) + ' di accantonamento.');
       $('o-mf').textContent = eur(res.F); $('o-ma').textContent = eur(res.A); $('o-mt').textContent = eur(res.M);
       $('o-coef').textContent = (res.bonus ? ' (età considerata ' + res.etaCoef + ' anni grazie alla regola del Fondo Volo)' : '');
@@ -423,6 +428,11 @@
       $('p-ced-cap').textContent = eur(op.ced.capitaleIntegro);
       $('p-anni90').textContent = op.pre.n;
       Array.prototype.forEach.call(document.querySelectorAll('#calc95 td.inps'), function (td) { td.textContent = eur(res.pensINPSMese); });
+      if (manca) {
+        ['o-tinps', 'o-tinps0', 'o-inps', 'p-vit-tot', 'p-vit-t', 'p-pre-tot', 'p-pre-t', 'p-ced-tot', 'p-ced-t'].forEach(function (id) { $(id).textContent = '—'; });
+        Array.prototype.forEach.call(document.querySelectorAll('#calc95 td.inps'), function (td) { td.textContent = '—'; });
+        $('o-semaforo').textContent = '';
+      }
     }
     ruolo.addEventListener('change', function () { if (linea() !== lineaPrima) st1.t = false; if (ruolo.value !== qPrima) st2.t = false; lineaPrima = linea(); qPrima = ruolo.value; upd(); });
     ['c-inizio', 'c-pensione', 'c-eta'].forEach(function (id) { $(id).addEventListener('change', function () { st.t = false; }); });
