@@ -340,3 +340,9 @@ input.inl{width:3.6em;padding:3px 5px;font:inherit;font-weight:600;text-align:ce
 .cs-oggi span{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font:600 10px/1 var(--sans);color:var(--ink);text-transform:uppercase;letter-spacing:.05em}
 .cs-past[hidden],.cs-oggi[hidden]{display:none}
 .firma{text-align:right;font-style:italic;margin:1.2em 0 1.6em}
+.calc-piu{display:block;width:100%;margin:10px 0 4px;padding:9px 10px;font:inherit;font-size:14px;font-weight:600;color:var(--link);background:transparent;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.calc-piu:hover{border-color:var(--amber)}
+#o-piu[hidden]{display:none}
+.mtabs.neutro .mtab[aria-selected=true]{color:var(--ink);background:var(--panel);border-color:var(--line);border-bottom-color:var(--panel)}
+.mtabs.neutro .mpanel{border-color:var(--line)}
+.mtabs.neutro .mtab .ic{color:var(--muted)}

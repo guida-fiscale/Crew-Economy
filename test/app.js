@@ -90,7 +90,7 @@
  function hide(){if(tip)tip.classList.remove('on');if(cur){cur.removeAttribute('aria-describedby');if(cur.classList.contains('qtip'))cur.setAttribute('aria-expanded','false')}cur=null}
  var SEL='abbr.sig,.qtip';
  // punto interrogativo: si apre anche con un tocco o un clic, e si richiude con un secondo tocco o toccando altrove
- document.addEventListener('click',function(e){var q=e.target.closest&&e.target.closest('.qtip');if(q){e.preventDefault();if(q.dataset.pin){delete q.dataset.pin;hide()}else{document.querySelectorAll('.qtip[data-pin]').forEach(function(o){delete o.dataset.pin});q.dataset.pin=1;show(q)}return}if(cur&&cur.classList.contains('qtip')){delete cur.dataset.pin;hide()}});
+ document.addEventListener('click',function(e){var q=e.target.closest&&e.target.closest('.qtip,abbr.sig');if(q){e.preventDefault();if(q.dataset.pin){delete q.dataset.pin;hide()}else{document.querySelectorAll('.qtip[data-pin]').forEach(function(o){delete o.dataset.pin});q.dataset.pin=1;show(q)}return}if(cur&&cur.classList.contains('qtip')){delete cur.dataset.pin;hide()}});
  document.addEventListener('mouseover',function(e){var a=e.target.closest&&e.target.closest(SEL);if(a)show(a)});
  document.addEventListener('mouseout',function(e){var a=e.target.closest&&e.target.closest(SEL);if(a&&a===cur&&document.activeElement!==a&&!a.dataset.pin)hide()});
  document.addEventListener('focusin',function(e){if(e.target.matches&&e.target.matches(SEL))show(e.target)});

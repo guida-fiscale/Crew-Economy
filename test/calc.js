@@ -358,6 +358,7 @@
     }
     $('t-inizio').addEventListener('click', function () { scheda(false); });
     $('t-oggi').addEventListener('click', function () { scheda(true); });
+    $('b-piu').addEventListener('click', function () { var o = $('o-piu'), ap = o.hidden; o.hidden = !ap; this.setAttribute('aria-expanded', ap); this.textContent = ap ? 'Nascondi gli altri risultati' : 'Mostra tutti i risultati'; });
     $('c-inpsstima').addEventListener('change', function () { $('l-inps0').hidden = this.checked; });
     function num(id, def) { var x = parseFloat(String($(id).value).replace(',', '.')); return isFinite(x) ? x : def; }
     function upd() {
@@ -385,22 +386,31 @@
         p.oggi = { qs: Q.slice(c), anz: anzO, eta: st.v.slice(c, nH()), montINPS: mI, F: Math.max(0, num('c-fondo0', 0)), A: Math.max(0, num('c-acc0', 0)) };
       }
       $('l-media').textContent = oggi ? 'media fino alla pensione' : 'media della carriera';
-      var res = calcola(p);
+      var res = calcola(p), zero = calcola(Object.assign({}, p, { pctAccantona: 0 }));
+      $('l-anni').textContent = oggi ? 'Anni alla pensione' : 'Anni di carriera';
       var ea = $('c-anz'); if (ea) {
         var qE = ruolo.value, aE = Math.max(0, Math.min(MAXANZ, Math.round(+ea.value || 0))), etaE = leggiStato().eta || (ei + aE);
         var ef = effettivo(qE, aE, etaE, p);
+        $('o-eff0').textContent = eur(ef.accMese);
+        $('o-eff0d').textContent = 'nel mese della 13ª o della 14ª, ' + eur(ef.accX) + ' in più';
         $('o-eff1').textContent = eur(ef.normale);
-        $('o-eff1d').textContent = 'netto in busta ' + eur(ef.bustaMese) + ', meno ' + eur(ef.pasti) + ' di diarie per i pasti e ' + eur(ef.accMese) + ' di accantonamento';
+        $('o-eff1d').textContent = 'netto in busta ' + eur(ef.bustaMese) + ', meno ' + eur(ef.pasti) + ' di diarie e meno l\u2019accantonamento';
         $('o-eff2').textContent = eur(ef.conAggiuntiva);
-        $('o-eff2d').textContent = 'in più: ' + eur(ef.nettoX) + ' netti, meno ' + eur(ef.accX) + ' di accantonamento';
+        $('o-eff2d').textContent = 'la mensilità aggiuntiva vale ' + eur(ef.nettoX) + ' netti, meno l\u2019accantonamento';
         $('o-eff3').textContent = eur(ef.media);
         scriviStato({ anz: aE });
       }
+      $('o-anni').textContent = res.anni + ' anni';
       $('o-ultimo').textContent = eur(res.ultimo.nettoPrimaMese);
       $('o-acc').textContent = eur(res.accMedioMese);
       $('o-vive').textContent = eur(res.ultimo.nettoMese);
       $('o-inps').textContent = eur(res.pensINPSMese);
       $('o-tinps').textContent = pct(res.tassoINPS);
+      $('o-tinps0').textContent = pct(zero.tassoINPS);
+      $('o-semaforo').textContent = zero.tassoINPS >= 0.7 ? 'già sopra il 70% con la sola pensione INPS' : '';
+      $('o-vol').textContent = eur(res.volMedioMese); $('o-risp').textContent = eur(res.rispMedioMese);
+      $('r-vol').hidden = $('r-risp').hidden = !p.volFondo;
+      var m95 = $('m95'); if (m95) m95.setAttribute('data-tip', 'Con i dati inseriti nel calcolatore del paragrafo 9.4 il montante totale è ' + eur(res.M) + ': ' + eur(res.F) + ' in Fondaereo e ' + eur(res.A) + ' di accantonamento.');
       $('o-mf').textContent = eur(res.F); $('o-ma').textContent = eur(res.A); $('o-mt').textContent = eur(res.M);
       $('o-coef').textContent = (res.bonus ? ' (età considerata ' + res.etaCoef + ' anni grazie alla regola del Fondo Volo)' : '');
       // paragrafo 9.5
