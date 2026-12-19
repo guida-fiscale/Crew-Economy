@@ -392,11 +392,10 @@
         var qE = ruolo.value, aE = Math.max(0, Math.min(MAXANZ, Math.round(+ea.value || 0))), etaE = leggiStato().eta || (ei + aE);
         var ef = effettivo(qE, aE, etaE, p);
         $('o-eff0').textContent = eur(ef.accMese);
-        $('o-eff0d').textContent = 'nel mese della 13ª o della 14ª, ' + eur(ef.accX) + ' in più';
         $('o-eff1').textContent = eur(ef.normale);
         $('o-eff1d').textContent = 'netto in busta ' + eur(ef.bustaMese) + ', meno ' + eur(ef.pasti) + ' di diarie e meno l\u2019accantonamento';
         $('o-eff2').textContent = eur(ef.conAggiuntiva);
-        $('o-eff2d').textContent = 'la mensilità aggiuntiva vale ' + eur(ef.nettoX) + ' netti, meno l\u2019accantonamento';
+        $('o-eff2d').textContent = 'la mensilità aggiuntiva vale ' + eur(ef.nettoX) + ' netti; in quel mese si accantonano ' + eur(ef.accX) + ' in più';
         $('o-eff3').textContent = eur(ef.media);
         scriviStato({ anz: aE });
       }

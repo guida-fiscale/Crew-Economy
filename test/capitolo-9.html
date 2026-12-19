@@ -124,10 +124,13 @@
 <div class="cs-t" id="c-slider-t"></div></div>
 </div>
 <div class="calc-out">
-<div class="row tot"><span>Messo da parte ogni mese<small id="l-media">media della carriera</small></span><b id="o-acc"></b></div>
 <div class="row tot"><span>Tasso di sostituzione con la sola pensione INPS<small>rispetto all'ultimo stipendio netto dopo l'accantonamento</small></span><b id="o-tinps"></b></div>
+<div class="row"><span>Montante in Fondaereo</span><b id="o-mf"></b></div>
+<div class="row"><span>Montante dell'accantonamento</span><b id="o-ma"></b></div>
+<div class="row tot"><span>Montante totale</span><b id="o-mt"></b></div>
 <button aria-controls="o-piu" aria-expanded="false" class="calc-piu" id="b-piu" type="button">Mostra tutti i risultati</button>
 <div hidden="" id="o-piu">
+<div class="row"><span>Messo da parte ogni mese<small id="l-media">media della carriera</small></span><b id="o-acc"></b></div>
 <div class="row"><span id="l-anni">Anni di carriera</span><b id="o-anni"></b></div>
 <div class="row"><span>Ultimo stipendio netto mensile</span><b id="o-ultimo"></b></div>
 <div class="row"><span>Ultimo stipendio netto dopo l'accantonamento</span><b id="o-vive"></b></div>
@@ -135,9 +138,6 @@
 <div class="row" hidden="" id="r-risp"><span>Di cui imposte risparmiate grazie alla deduzione</span><b id="o-risp"></b></div>
 <div class="row"><span>Pensione INPS netta mensile<small id="o-coef"></small></span><b id="o-inps"></b></div>
 <div class="row"><span>Tasso di sostituzione senza accantonamento<small id="o-semaforo"></small></span><b id="o-tinps0"></b></div>
-<div class="row"><span>Montante in Fondaereo</span><b id="o-mf"></b></div>
-<div class="row"><span>Montante dell'accantonamento</span><b id="o-ma"></b></div>
-<div class="row tot"><span>Montante totale</span><b id="o-mt"></b></div>
 </div>
 </div>
 </div>
@@ -147,7 +147,7 @@
 <p class="calc-nota">Due voci della busta paga non andrebbero considerate reddito da spendere: le diarie, che servono a mangiare fuori base, e la quota da accantonare. Questo specchietto le toglie, e mostra così uno stipendio più realistico. Per semplicità le diarie spese sono fissate a 500 € al mese, ma la cifra può cambiare molto da un navigante all'altro.</p>
 </div>
 <div class="calc-out">
-<div class="row tot"><span>Quanto accantonare ogni mese<small id="o-eff0d"></small></span><b id="o-eff0"></b></div>
+<div class="row tot"><span>Quanto accantonare ogni mese, oggi<small>con ruolo e anzianità di oggi</small></span><b id="o-eff0"></b></div>
 <div class="row tot"><span>Netto reale in un mese normale<small id="o-eff1d"></small></span><b id="o-eff1"></b></div>
 <div class="row"><span>Netto reale nel mese della 13ª o della 14ª<small id="o-eff2d"></small></span><b id="o-eff2"></b></div>
 <div class="row"><span>Netto reale in media sull'anno<small>13ª e 14ª divise sui 12 mesi</small></span><b id="o-eff3"></b></div>
@@ -205,7 +205,7 @@
 </div></footer>
 <script src="search-index.js"></script>
 <script src="dati.js?v=afd5cc54"></script>
-<script src="calc.js?v=2fc36553"></script>
+<script src="calc.js?v=a551c7db"></script>
 <script src="app.js?v=92cba504"></script>
 
 <div style="position:fixed;left:0;right:0;bottom:0;z-index:99;background:#b00020;color:#fff;font:600 13px/1.4 sans-serif;text-align:center;padding:6px">VERSIONE DI PROVA – non è il sito ufficiale</div></body>
