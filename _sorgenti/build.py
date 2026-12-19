@@ -119,13 +119,16 @@ INTRO = '''<section class="intro" id="intro"><h2 class="blk-h">Perché ho scritt
 <p>Per farlo, è necessario prima di tutto capire come è composto il nostro stipendio e quali meccanismi fiscali e previdenziali ne determinano il netto in busta paga.</p>
 <p>Vedremo come una parte del denaro che oggi percepiamo come stipendio non possa essere considerata, di fatto, reddito effettivamente disponibile. Si tratta di una quota che dovremmo accantonare autonomamente per compensare la minore contribuzione previdenziale e la conseguente riduzione della pensione futura.</p>
 <p>L'obiettivo finale è quindi cambiare il modo in cui leggiamo la nostra busta paga: comprendere che una parte del netto che percepiamo rappresenta, in realtà, una risorsa da destinare alla nostra futura pensione.</p>
+<p class="firma">Flavio Simeoni, primo ufficiale</p>
 <div class="callout"><p><b>Una nota per il lettore:</b> chi non fosse interessato ad approfondire gli aspetti teorici, fiscali e previdenziali potrà andare direttamente al capitolo 9, dove verranno riassunti i concetti fondamentali e presentate alcune considerazioni pratiche e possibili soluzioni.</p></div>
-<div class="callout"><p><b>Usare la guida offline:</b> la guida, calcolatore compreso, si può installare sul telefono come un'app e consultare anche senza connessione, per esempio in volo. Basta aprirla una volta con la rete attiva e poi:</p>
+<div class="mtabs neutro" style="--n:2"><div class="mtab-bar" role="tablist"><button type="button" role="tab" class="mtab" id="t0off" aria-controls="p0off" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3M10 18.5h4"/></svg><span class="lab">Usare la guida offline</span></button><button type="button" role="tab" class="mtab" id="t0tg" aria-controls="p0tg" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 3.5 2.8 10.8l6.4 2.3 2.3 6.4L21.5 3.5z"/><path d="M9.2 13.1 21.5 3.5"/></svg><span class="lab">Gruppo Telegram</span></button></div>
+<div class="mpanel" role="tabpanel" id="p0off" aria-labelledby="t0off" hidden><p>La guida, calcolatore compreso, si può installare sul telefono come un'app e consultare anche senza connessione, per esempio in volo. Basta aprirla una volta con la rete attiva e poi:</p>
 <ul>
 <li><b>Android</b>: aprire il menu del browser (di solito i tre puntini ⋮) e scegliere «Installa app» o «Aggiungi a schermata Home». Spesso è il browser stesso a proporlo.</li>
 <li><b>iPhone e iPad</b>: toccare il tasto Condividi del browser (il quadrato con la freccia verso l'alto) e scegliere «Aggiungi alla schermata Home».</li>
 </ul>
 <p>L'icona comparirà tra le app. Quando la guida viene aggiornata, alla prima apertura con la rete compare un avviso per scaricare la nuova versione.</p></div>
+<div class="mpanel" role="tabpanel" id="p0tg" aria-labelledby="t0tg" hidden><p>Vorrei che questa guida fosse il più possibile completa e chiara per chiunque la legga, qualunque sia la sua dimestichezza con fisco e previdenza. Per questo c'è un gruppo Telegram: lì potete proporre idee e correzioni, o segnalare un passaggio che non è chiaro.</p><p><a class="btn" href="{{TELEGRAM}}" target="_blank" rel="noopener">Entra nel gruppo Telegram</a></p></div></div>
 </section>
 <div class="cta cta-end"><a class="btn pri" href="avvertenze.html">Inizia la guida</a></div>'''
 
@@ -134,7 +137,9 @@ INTROPAGE = f'''<div class="hero hero-pista">{open(D + '/copertina.html').read()
 
 AVV = '''<div class="strip"><span class="code">AVVERTENZE</span></div><h2 class="sec-h">Avvertenze</h2>
 <div class="callout"><p>Le informazioni contenute in questa guida hanno scopo puramente informativo e divulgativo e non costituiscono in alcun modo consulenza fiscale, contabile o legale. Sebbene il materiale sia stato redatto con la massima cura, la normativa fiscale è soggetta a continue evoluzioni e potrebbero essere presenti errori o imprecisioni: si consiglia pertanto di rivolgersi sempre a un professionista abilitato (come un commercialista o un CAF) per valutare la propria situazione specifica.</p>
-<p>Se dovessi riscontrare inesattezze o refusi nel testo, ti invito a segnalarli scrivendo a <a href="mailto:creweconomy@gmail.com">creweconomy@gmail.com</a> affinché possano essere verificati e corretti tempestivamente.</p></div>
+<p>Se dovessi riscontrare inesattezze o refusi nel testo, ti invito a segnalarli nel <a href="{{TELEGRAM}}" target="_blank" rel="noopener">gruppo Telegram della guida</a>, affinché possano essere verificati e corretti tempestivamente.</p>
+<p>I calcolatori sono utili per capire gli ordini di grandezza, ma molti fattori, dalla propria carriera ai rendimenti effettivi fino ai cambi di normativa, possono rendere i risultati anche molto diversi dalla situazione reale.</p>
+<p>I calcolatori non registrano nulla: i dati inseriti restano sul tuo dispositivo e non vengono inviati né salvati altrove. Il browser li ricorda solo per riproporli alla visita successiva.</p></div>
 <div class="cta cta-end"><a class="btn pri" href="home.html">Ho capito, vai alla Home</a><a class="btn" href="capitolo-9.html">Ho capito, vai alle implicazioni pratiche</a></div>'''
 
 HOME = fill(open(D + '/home.html').read())
@@ -205,6 +210,14 @@ for r in search:
 open(ROOT + '/search-index.js', 'w').write('window.SEARCH=' + json.dumps(S, ensure_ascii=False, separators=(',', ':')) + ';')
 print(len(pages), 'pagine;', len(S), 'voci di ricerca')
 
+
+# ---- link del gruppo Telegram (dati.json, contatti.telegram) e niente link alle avvertenze nella pagina delle avvertenze ----
+_tg = DATI.get('contatti', {}).get('telegram') or '#telegram'
+for _n in os.listdir(ROOT):
+    if _n.endswith('.html'):
+        _p = os.path.join(ROOT, _n); _t = open(_p).read(); _u = _t.replace('{{TELEGRAM}}', _tg)
+        if _n == 'avvertenze.html': _u = _u.replace(' <a href="avvertenze.html">Leggi le avvertenze complete</a>.', '')
+        if _u != _t: open(_p, 'w').write(_u)
 
 # ---- segnaposti dei dati nelle pagine generate e nell'indice di ricerca ----
 for _n in os.listdir(ROOT):

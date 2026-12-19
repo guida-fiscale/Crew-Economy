@@ -20,14 +20,18 @@ self.addEventListener('message', function (e) { if (e.data === 'aggiorna') self.
 // altri file: prima la copia della stessa versione (?v=...), poi la rete, offline qualsiasi copia.
 self.addEventListener('fetch', function (e) {
   var r = e.request;
-  if (r.method !== 'GET' || new URL(r.url).origin !== self.location.origin) return;
+  var u = new URL(r.url);
+  if (r.method !== 'GET' || u.origin !== self.location.origin) return;
+  // la versione di prova (cartella test/) ha il suo service worker: questo non deve rispondere al suo posto
+  if (u.pathname.indexOf(new URL('test/', self.registration.scope).pathname) === 0) return;
   if (r.mode === 'navigate') {
-    e.respondWith(fetch(r).then(function (res) {
+    // no-cache: chiede sempre al server se la pagina è cambiata, senza fidarsi della copia tenuta dal browser per 10 minuti
+    e.respondWith(fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }).then(function (res) {
       if (res.ok) { var copia = res.clone(); caches.open(CACHE).then(function (c) { c.put(r, copia); }); }
       return res;
     }).catch(function () {
       return caches.open(CACHE).then(function (c) {
-        return c.match(r, { ignoreSearch: true }).then(function (hit) { return hit || c.match('home.html'); });
+        return c.match(r, { ignoreSearch: true }).then(function (hit) { return hit || c.match(u.pathname, { ignoreSearch: true }); }).then(function (hit) { return hit || c.match('home.html'); });
       });
     }));
     return;

@@ -323,3 +323,26 @@ input.inl{width:3.6em;padding:3px 5px;font:inherit;font-weight:600;text-align:ce
 .calc-nota{font-size:13px;color:var(--muted)}
 .calc-p .calc-in{align-content:start}
 .calc-tit{margin:0;font-size:14.5px}
+.calc-tabs{display:flex;gap:4px;padding:4px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+.calc-tabs button{flex:1;font:inherit;font-size:14px;font-weight:600;padding:8px 10px;border:0;border-radius:7px;background:transparent;color:var(--muted);cursor:pointer}
+.calc-tabs button[aria-selected=true]{background:var(--navy);color:#fff}
+.solo-oggi[hidden],.solo-inizio[hidden]{display:none!important}
+.calc-nota:empty{display:none}
+.calc-in [hidden]{display:none!important}
+.calc-sep{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.qtip{display:inline-flex;align-items:center;justify-content:center;width:1.25em;height:1.25em;margin-left:.2em;padding:0;border:1px solid var(--muted);border-radius:50%;background:transparent;color:var(--muted);font:600 .75em/1 var(--sans);cursor:help;vertical-align:.1em}
+.qtip:hover,.qtip:focus-visible,.qtip[aria-expanded=true]{border-color:var(--navy);color:var(--navy)}
+:root[data-theme="dark"] .qtip:hover,:root[data-theme="dark"] .qtip[aria-expanded=true]{border-color:#e6edf6;color:#e6edf6}
+.qlink{font-size:12px;font-weight:400;margin-left:.3em}
+.cs-past{position:absolute;left:0;top:0;bottom:0;background:rgba(255,255,255,.5);border-radius:7px 0 0 7px;pointer-events:none;z-index:1}
+:root[data-theme="dark"] .cs-past{background:rgba(10,15,25,.5)}
+.cs-oggi{position:absolute;top:-6px;bottom:-6px;width:2px;margin-left:-1px;background:var(--ink);pointer-events:none;z-index:1}
+.cs-oggi span{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font:600 10px/1 var(--sans);color:var(--ink);text-transform:uppercase;letter-spacing:.05em}
+.cs-past[hidden],.cs-oggi[hidden]{display:none}
+.firma{text-align:right;font-style:italic;margin:1.2em 0 1.6em}
+.calc-piu{display:block;width:100%;margin:10px 0 4px;padding:9px 10px;font:inherit;font-size:14px;font-weight:600;color:var(--link);background:transparent;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.calc-piu:hover{border-color:var(--amber)}
+#o-piu[hidden]{display:none}
+.mtabs.neutro .mtab[aria-selected=true]{color:var(--ink);background:var(--panel);border-color:var(--line);border-bottom-color:var(--panel)}
+.mtabs.neutro .mpanel{border-color:var(--line)}
+.mtabs.neutro .mtab .ic{color:var(--muted)}

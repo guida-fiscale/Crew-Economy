@@ -25,7 +25,8 @@ self.addEventListener('fetch', function (e) {
   // la versione di prova (cartella test/) ha il suo service worker: questo non deve rispondere al suo posto
   if (u.pathname.indexOf(new URL('test/', self.registration.scope).pathname) === 0) return;
   if (r.mode === 'navigate') {
-    e.respondWith(fetch(r).then(function (res) {
+    // no-cache: chiede sempre al server se la pagina è cambiata, senza fidarsi della copia tenuta dal browser per 10 minuti
+    e.respondWith(fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }).then(function (res) {
       if (res.ok) { var copia = res.clone(); caches.open(CACHE).then(function (c) { c.put(r, copia); }); }
       return res;
     }).catch(function () {
