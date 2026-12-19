@@ -144,3 +144,22 @@
     location.href = dest + location.hash;
   });
 })();
+
+/* ---- pulsante «Condividi»: condivide il link della guida (sempre quella ufficiale, anche dalla versione di prova) ---- */
+(function () {
+  var b = document.getElementById('shareBtn'); if (!b) return;
+  function avviso(t) {
+    var d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t;
+    document.body.appendChild(d); setTimeout(function () { d.classList.add('on'); }, 10);
+    setTimeout(function () { d.classList.remove('on'); setTimeout(function () { d.remove(); }, 300); }, 2500);
+  }
+  b.addEventListener('click', function () {
+    var base = location.pathname.replace(/test\/[^\/]*$/, '').replace(/[^\/]*$/, '');
+    var url = location.origin + base;
+    var dati = { title: 'Leggere la busta paga del personale navigante', text: 'Una guida indipendente su busta paga, fisco e pensione del personale di volo:', url: url };
+    if (navigator.share) { navigator.share(dati).catch(function () {}); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { avviso('Link della guida copiato'); }, function () { window.prompt('Copia il link della guida:', url); });
+    } else window.prompt('Copia il link della guida:', url);
+  });
+})();
