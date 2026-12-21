@@ -121,8 +121,23 @@
     var inpsX = a.inps * prevX / a.impPrev, lavX = a.lav / 14, impX = prevX - inpsX - lavX;
     var irpX = (irpef(a.impIrpef) - irpef(a.impIrpef - 2 * impX)) / 2, nettoX = lordoX - inpsX - lavX - irpX;
     var bustaMese = (a.netto + 12 * P.speseFuoriBase - 2 * nettoX) / 12, q = p.pctAccantona;
-    return { q: x.q, anz: x.anz, bustaMese: bustaMese, nettoX: nettoX, pasti: P.speseFuoriBase, accMese: q * (bustaMese - P.speseFuoriBase), accX: q * nettoX,
+    var vv = p.volFondo ? volontario(a, q * a.netto) : { vol: 0, risp: 0 };
+    // aliquota da indicare a Fondaereo sulla retribuzione utile al TFR (2% obbligatorio + volontario) e resto da accantonare fuori dal fondo
+    var aliquota = (a.lav + vv.vol) / a.fisso, aParte = (q * a.netto - (vv.vol - vv.risp)) / 12;
+    return { aliquota: aliquota, volMese: vv.vol / 12, aParteMese: Math.max(0, aParte), q: x.q, anz: x.anz, bustaMese: bustaMese, nettoX: nettoX, pasti: P.speseFuoriBase, accMese: q * (bustaMese - P.speseFuoriBase), accX: q * nettoX,
       normale: (1 - q) * (bustaMese - P.speseFuoriBase), conAggiuntiva: (1 - q) * (bustaMese - P.speseFuoriBase + nettoX), media: (1 - q) * a.netto / 12 };
+  }
+
+  /* Versamento volontario in Fondaereo con un sacrificio netto annuo acc: va nel fondo fino al limite di deducibilità
+     (contando 2% e contributo dell'azienda); il versamento si deduce, quindi a parità di sacrificio si versa anche l'imposta risparmiata. */
+  function volontario(a, acc) {
+    var vol = 0, risp = 0, spazio = Math.max(0, P.limiteDed - a.lav - a.az);
+    var sv = function (v) { var i2 = a.impIrpef - v; return (a.irpefN + a.addiz) - (Math.max(0, irpef(i2) - detrLav(i2)) + P.addiz * i2); };
+    if (spazio > 0 && acc > 0) {
+      if (spazio - sv(spazio) <= acc) { vol = spazio; risp = sv(spazio); }
+      else { vol = acc; for (var it = 0; it < 30; it++) vol = Math.min(spazio, acc + sv(vol)); risp = vol - acc; }
+    }
+    return { vol: vol, risp: risp };
   }
 
   /* Un anno di retribuzione. o: { eta, anzAzienda (anni), fondaereo (bool) } */
@@ -170,12 +185,7 @@
       if (p.volFondo) {
         // l'accantonamento va prima in Fondaereo, fino al limite di deducibilità. Il versamento si deduce:
         // a parità di sacrificio (acc), si versa anche l'imposta risparmiata, quindi vol = quota netta + risparmio.
-        var spazio = Math.max(0, P.limiteDed - lav - az);
-        var sv = function (v) { var i2 = impIrpef - v; return (irpefN + addiz) - (Math.max(0, irpef(i2) - detrLav(i2)) + P.addiz * i2); };
-        if (spazio > 0) {
-          if (spazio - sv(spazio) <= acc) { vol = spazio; risp = sv(spazio); }
-          else { vol = acc; for (var it = 0; it < 30; it++) vol = Math.min(spazio, acc + sv(vol)); risp = vol - acc; }
-        }
+        var vv = volontario(a, acc); vol = vv.vol; risp = vv.risp;
       }
       montINPS = montINPS * (1 + P.rivalINPS) + P.computo * prevCap;
       var accF = vol - risp; // parte del sacrificio netto finita in Fondaereo
@@ -394,6 +404,12 @@
         var qE = ruolo.value, aE = Math.max(0, Math.min(MAXANZ, Math.round(+ea.value || 0))), etaE = leggiStato().eta || (ei + aE);
         var ef = effettivo(qE, aE, etaE, p);
         $('o-eff0').textContent = eur(ef.accMese);
+        $('r-effv').hidden = $('r-effa').hidden = !p.volFondo;
+        if (p.volFondo) {
+          $('o-effv').textContent = (Math.round(ef.aliquota * 1000) / 10).toLocaleString('it-IT') + '%';
+          $('o-effvd').textContent = ef.volMese > 0 ? 'cioè il 2% più un volontario di ' + eur(ef.volMese) + ' al mese in media, fino a ' + Math.round(P.limiteDed).toLocaleString('it-IT') + ' € l\u2019anno con azienda' : 'si arriva già al limite con 2% e azienda: resta il 2%';
+          $('o-effa').textContent = eur(ef.aParteMese);
+        }
         $('o-eff1').textContent = eur(ef.normale);
         $('o-eff1d').textContent = 'netto in busta ' + eur(ef.bustaMese) + ', meno ' + eur(ef.pasti) + ' di diarie e meno l\u2019accantonamento';
         $('o-eff2').textContent = eur(ef.conAggiuntiva);

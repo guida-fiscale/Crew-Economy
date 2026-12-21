@@ -3,10 +3,10 @@
 <p><b>Le convinzioni più comuni da correggere:</b></p>
 <ul>
 <li><b>La pensione dipende dallo stipendio base.</b> Come scritto nel <a href="capitolo-5.html">capitolo&nbsp;5</a>, molte voci concorrono alla pensione, con pesi diversi.</li>
-<li><b>Totale trattenute ed imposte non sono la stessa cosa.</b> Come scrive il <a href="capitolo-1.html#s1-4">paragrafo&nbsp;1.4</a>.</li>
-<li><b>Fisso ed imponibile al 100% non sono la stessa cosa.</b> L'IVMG è fisso, ma è imponibile al 50% (<a href="capitolo-8.html#s8-1">paragrafo&nbsp;8.1</a>).</li>
+<li><b>Totale trattenute e imposte non sono la stessa cosa.</b> Nel totale ci sono anche i contributi INPS, il versamento a Fondaereo e altre voci: le imposte sono solo IRPEF e addizionali (<a href="capitolo-1.html#s1-4">paragrafo&nbsp;1.4</a>).</li>
+<li><b>Fisso e imponibile al 100% non sono la stessa cosa.</b> L'IVMG è fisso, ma è imponibile al 50% (<a href="capitolo-8.html#s8-1">paragrafo&nbsp;8.1</a>).</li>
 <li><b>A dicembre c'è un aumento enorme di tasse.</b> Non è vero: a dicembre c'è la tredicesima, e il cedolino calcola quel mese come se tutto l'anno si guadagnasse quella cifra. Le tasse del mese risultano quindi solo «gonfiate», e vengono poi conguagliate (<a href="capitolo-1.html#s1-5">paragrafo&nbsp;1.5</a>).</li>
-<li><b>La tassazione agevolata ha solo vantaggi.</b> Dipende. Per il dipendente il saldo può essere positivo o negativo; il grosso del risparmio lo ottiene l'azienda (<a href="capitolo-5.html">capitolo&nbsp;5</a>). Però gestire la propria pensione diventa un onere del navigante: se fatto bene può risultare più vantaggioso della pensione INPS, se ignorato può portare difficoltà economiche una volta in pensione.</li>
+<li><b>La tassazione agevolata ha solo vantaggi.</b> Dipende. Per il dipendente il saldo è solitamente positivo, ma in alcuni casi anche negativo; il grosso del risparmio lo ottiene l'azienda (<a href="capitolo-5.html">capitolo&nbsp;5</a>). Però gestire la propria pensione diventa un onere del navigante: se fatto bene può risultare più vantaggioso della pensione INPS, se ignorato può portare difficoltà economiche una volta in pensione.</li>
 </ul>
 
 <h3 id="s9-1">9.1 L'essenziale in 5 punti</h3>
@@ -33,7 +33,7 @@
 <p>Si può simulare la carriera dall'inizio oppure partire dalla propria situazione di oggi. Il calcolatore stima l'ultimo stipendio, la pensione INPS e il <b>montante</b>, cioè la somma accumulata: quella in Fondaereo e quella dell'accantonamento, ciascuna fatta crescere al proprio rendimento.</p>
 <div class="calc" id="calc9">
 <div class="calc-in">
-<p class="calc-tit"><b>I tuoi dati</b></p>
+<p class="calc-tit"><b>I dati</b></p>
 <label>Ruolo oggi<select id="c-ruolo"><option value="AV">Assistente di volo</option><option value="CC">Capo cabina</option><option value="CCS">Capo cabina senior</option><option value="FO" selected>Primo ufficiale</option><option value="CPT">Comandante</option></select></label>
 <label>Anzianità amministrativa<input id="c-anz" type="number" min="0" max="45" value="15" inputmode="numeric"></label>
 <label>Età di pensionamento desiderata<input id="c-pensione" type="number" min="62" max="67" value="62" inputmode="numeric"></label>
@@ -82,6 +82,8 @@
 </div>
 <div class="calc-out">
 <div class="row tot"><span>Quanto accantonare ogni mese, oggi<small>con ruolo e anzianità di oggi</small></span><b id="o-eff0"></b></div>
+<div class="row" id="r-effv" hidden><span>Aliquota da versare in Fondaereo<small id="o-effvd"></small></span><b id="o-effv"></b></div>
+<div class="row" id="r-effa" hidden><span>Da mettere da parte fuori dal fondo, ogni mese<small>il resto dell'accantonamento, al netto dell'imposta risparmiata</small></span><b id="o-effa"></b></div>
 <div class="row tot"><span>Netto reale in un mese normale<small id="o-eff1d"></small></span><b id="o-eff1"></b></div>
 <div class="row"><span>Netto reale nel mese della 13ª o della 14ª<small id="o-eff2d"></small></span><b id="o-eff2"></b></div>
 <div class="row"><span>Netto reale in media sull'anno<small>13ª e 14ª divise sui 12 mesi</small></span><b id="o-eff3"></b></div>
@@ -104,6 +106,7 @@
 <p><b>Nello stipendio effettivo.</b> La 13ª e la 14ª sono fatte di stipendio base e IVMG, senza IVO né diarie, e sono tassate all'aliquota più alta raggiunta.</p>
 </div></details>
 <details class="more ds"><summary>{{DS}}</summary><div class="more-b">
+<p><b>I {{d:fondaereo.limite_deduzione}} € in Fondaereo convengono soprattutto dal 33%.</b> La deduzione fa risparmiare almeno l'aliquota IRPEF più alta raggiunta: per chi arriva al 33% il risparmio è del 33%, che con l'aumento delle detrazioni da lavoro arriva anche a circa il 54% (con imponibili tra circa 32.000 e 40.000 €), più le addizionali. Con redditi più bassi il risparmio d'imposta è minore e, in alcuni casi, possono convenire altre forme di investimento, più libere e senza imposta all'uscita dal fondo.</p>
 <p><b>Inflazione.</b> Il calcolatore lavora come se i prezzi restassero fermi: stipendi, pensione e montante sono tutti in euro di oggi. Nella realtà l'inflazione riduce il potere d'acquisto dei soldi messi da parte, e quello che conta è il rendimento al netto dell'inflazione: con un rendimento del 4% e un'inflazione del 2%, il guadagno vero è circa il 2%.</p>
 <p><b>Aumenti di stipendio.</b> Ogni rinnovo contrattuale cambia tutti i numeri in gioco: stipendio, contributi, pensione e quota da mettere da parte. Se nel tempo gli stipendi crescono più dell'inflazione, gli importi in euro di oggi saranno più alti di quelli calcolati; se crescono meno, più bassi. Il tasso di sostituzione invece cambia poco, e può persino scendere: la pensione dipende da tutta la carriera, mentre l'ultimo stipendio risente subito degli aumenti più recenti.</p>
 <p><b>Un calcolatore resta uno strumento limitato.</b> Non può tenere conto di part-time, congedi, malattie lunghe, cambi di compagnia o di base, né delle scelte di ciascuno. Serve a capire l'ordine di grandezza, non a prevedere il proprio assegno. La percentuale da mettere da parte resta però un'indicazione utile anche se i numeri cambiano: se si guadagna di più o di meno, crescono o calano insieme stipendio, accantonamento e pensione, e il tasso di sostituzione varia di poco.</p>
@@ -127,7 +130,7 @@
 <p class="note"><i>La tabella è puramente teorica: nella realtà parte del montante resta di solito in Fondaereo, dove al massimo la metà si ritira in capitale, o è già investita separatamente. Come il calcolatore, serve a dare un ordine di grandezza.</i></p>
 <details class="more ap"><summary>{{AP}}</summary><div class="more-b">
 <p><b>Capitale.</b> Per il prelievo e per le obbligazioni si parte dal montante al netto delle imposte all'uscita: sulla parte in Fondaereo l'imposta del fondo, dal 15% al 9% in base agli anni di iscrizione, applicata per semplicità a tutta la parte; sull'accantonamento investito in ETF il 26% sui soli guadagni. Per questo il capitale che resta con le obbligazioni è più basso del montante totale.</p>
-<p><b>Ipotesi.</b> La rendita vitalizia usa un coefficiente stimato: circa il 3,75% del montante all'anno a 62 anni, che sale con l'età di pensionamento. I coefficienti effettivi sono quelli della convenzione tra Fondaereo e UnipolSAI in vigore al momento della richiesta. La rendita è rivalutabile, cioè può crescere negli anni con i rendimenti della gestione: qui è considerata solo la prima. Per il prelievo il capitale, una volta incassato, non viene più investito. Per le obbligazioni il rendimento preimpostato è il 3% lordo: alla fine del 2026 un BTP a 10 anni rende poco più del 4%, ma nel corso dell'anno è stato anche sotto il 3,5%, e chi andrà in pensione tra molti anni troverà rendimenti che oggi non si possono conoscere.</p>
+<p><b>Ipotesi.</b> La rendita vitalizia usa un coefficiente generico: circa il 3,75% del montante all'anno a 62 anni, che sale con l'età di pensionamento. Usiamo numeri generici perché i coefficienti applicati da Fondaereo non sono pubblici: sono quelli della convenzione tra Fondaereo e UnipolSAI in vigore al momento della richiesta, e cambiano con l'età e il sesso. La rendita è rivalutabile, cioè può crescere negli anni con i rendimenti della gestione: qui è considerata solo la prima. Per il prelievo il capitale, una volta incassato, non viene più investito. Per le obbligazioni il rendimento preimpostato è il 3% lordo: alla fine del 2026 un BTP a 10 anni rende poco più del 4%, ma nel corso dell'anno è stato anche sotto il 3,5%, e chi andrà in pensione tra molti anni troverà rendimenti che oggi non si possono conoscere.</p>
 <p><b>Imposte.</b> La parte che viene dai contributi dedotti in Fondaereo è tassata tra il 15% e il 9%, a seconda degli anni di iscrizione. Gli ETF si vendono al pensionamento, pagando il 26% sui guadagni; sulle cedole dei titoli di Stato si paga il 12,5%. La quota messa da parte dal netto è già tassata.</p>
 <p><b>Altre strade.</b> Queste opzioni non sono le uniche: esistono altri modi di usare il montante, anche più efficienti di quelli proposti, che però richiedono competenze in materia che questa guida non può fornire. Per valutarli conviene rivolgersi a un consulente finanziario indipendente.</p>
 </div></details>

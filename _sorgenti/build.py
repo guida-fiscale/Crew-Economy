@@ -139,7 +139,7 @@ AVV = '''<div class="strip"><span class="code">AVVERTENZE</span></div><h2 class=
 <div class="callout"><p>Le informazioni contenute in questa guida hanno scopo puramente informativo e divulgativo e non costituiscono in alcun modo consulenza fiscale, contabile o legale. Sebbene il materiale sia stato redatto con la massima cura, la normativa fiscale è soggetta a continue evoluzioni e potrebbero essere presenti errori o imprecisioni: si consiglia pertanto di rivolgersi sempre a un professionista abilitato (come un commercialista o un CAF) per valutare la propria situazione specifica.</p>
 <p>Se dovessi riscontrare inesattezze o refusi nel testo, ti invito a segnalarli nel <a href="{{TELEGRAM}}" target="_blank" rel="noopener">gruppo Telegram della guida</a>, affinché possano essere verificati e corretti tempestivamente.</p>
 <p>I calcolatori sono utili per capire gli ordini di grandezza, ma molti fattori, dalla propria carriera ai rendimenti effettivi fino ai cambi di normativa, possono rendere i risultati anche molto diversi dalla situazione reale.</p>
-<p>I calcolatori non registrano nulla: i dati inseriti restano sul tuo dispositivo e non vengono inviati né salvati altrove. Il browser li ricorda solo per riproporli alla visita successiva.</p></div>
+<p>I calcolatori non registrano nulla: i dati inseriti restano sul dispositivo e non vengono inviati né salvati altrove. Il browser li ricorda solo per riproporli alla visita successiva.</p></div>
 <div class="cta cta-end"><a class="btn pri" href="home.html">Ho capito, vai alla Home</a><a class="btn" href="capitolo-9.html">Ho capito, vai alle implicazioni pratiche</a></div>'''
 
 HOME = fill(open(D + '/home.html').read())
