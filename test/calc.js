@@ -193,7 +193,7 @@
       F = F * (1 + rF) + lav + az + vol + tfrF; CF += lav + az + vol + tfrF;
       A = A * (1 + rA) + fuori; CA += fuori; CL += lav;
       VOL += vol; RISP += risp;
-      ultimo = { q: x.q, anz: x.anz, lordoMese: lordo / 12, nettoMese: (netto - fuori - vol + risp) / 12, nettoPrimaMese: netto / 12, accMese: (lav + vol + fuori) / 12 };
+      ultimo = { q: x.q, anz: x.anz, lordoMese: lordo / 12, nettoMese: (netto - fuori - vol + risp) / 12, nettoPrimaMese: netto0 / 12, accMese: (lav + vol + fuori) / 12 };
     });
     var bonus = p.oggi ? P.bonusMax : Math.min(P.bonusMax, Math.floor(anni / P.bonusOgni)), etaCoef = Math.max(etaMinC, Math.min(etaMaxC, p.etaPensione + bonus));
     var pensLorda = montINPS * P.coefINPS[etaCoef];
@@ -205,7 +205,7 @@
       pensINPSLordaMese: pensLorda / 12, pensINPSMese: pensNetta / 12,
       F: F, A: A, CF: CF, CA: CA, M: F + A, tFondo: tFondo, rend: rA, etaPensione: p.etaPensione,
       accMedioMese: (CA + CL + VOL) / (anni * 12), volMedioMese: VOL / (anni * 12), rispMedioMese: RISP / (anni * 12),
-      tassoINPS: (pensNetta / 12) / ultimo.nettoMese
+      tassoINPS: (pensNetta / 12) / ultimo.nettoMese, tassoINPS0: (pensNetta / 12) / ultimo.nettoPrimaMese
     };
   }
 
@@ -421,14 +421,13 @@
       $('o-ultimo').textContent = eur(res.ultimo.nettoPrimaMese);
       $('o-acc').textContent = eur(res.accMedioMese);
       $('o-inps').textContent = eur(res.pensINPSMese);
-      $('o-tinps0').textContent = pct(zero.tassoINPS);
-      $('o-semaforo').textContent = zero.tassoINPS >= 0.7 ? 'già sopra il 70% con la sola pensione INPS' : '';
+      $('o-tinps0').textContent = pct(res.tassoINPS0);
+      $('o-semaforo').textContent = res.tassoINPS0 >= 0.7 ? 'già sopra il 70% con la sola pensione INPS' : '';
       // seconda scheda: senza montante INPS (né stima) i risultati legati alla pensione non hanno senso
       var manca = oggi && !$('c-inpsstima').checked && !(num('c-inps0', 0) > 0);
       $('e-inps0').hidden = !manca; $('c-inps0').classList.toggle('err', manca); $('calc9').classList.toggle('dati-mancanti', manca);
       var m95 = $('m95'); if (m95) m95.setAttribute('data-tip', 'Con i dati inseriti nel calcolatore del paragrafo 9.4 il montante totale è ' + eur(res.M) + ': ' + eur(res.F) + ' in Fondaereo e ' + eur(res.A) + ' di accantonamento.');
       $('o-mf').textContent = eur(res.F); $('o-ma').textContent = eur(res.A); $('o-mt').textContent = eur(res.M);
-      $('o-coef').textContent = (res.bonus ? ' (età considerata ' + res.etaCoef + ' anni grazie alla regola del Fondo Volo)' : '');
       // paragrafo 9.5
       var rB = Math.max(0, Math.min(10, num('c-rendB', 3))) / 100, fine = Math.max(res.etaPensione + 1, Math.min(110, Math.round(num('c-fine', 90)))), op = opzioniPure(res, rB, fine);
       [['vit', 'Vit'], ['pre', 'Pre'], ['ced', 'Ced']].forEach(function (k) {
