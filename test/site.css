@@ -355,3 +355,10 @@ input.inl{width:3.6em;padding:3px 5px;font:inherit;font-weight:600;text-align:ce
 .calc-err{display:block;color:#c62828;font-size:13px;font-weight:600;margin-top:4px}
 :root[data-theme="dark"] .calc-err{color:#ff8a80}
 .calc-in input.err{border-color:#c62828;box-shadow:0 0 0 1px #c62828}
+.busta{min-width:0;font-size:13.5px;margin:4px 0 10px}
+.busta th,.busta td{padding:6px 4px}
+.busta th.n,.busta td.n{text-align:right;white-space:nowrap;font-family:var(--mono)}
+.busta .q{color:var(--muted);font-size:12.5px;width:22%}
+.busta tr.sez td{font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding-top:12px}
+.busta tr.tot td{border-top:1px solid var(--ink)}
+.busta tr.netto td{font-size:15.5px;font-weight:600;border-top:2px solid var(--ink)}
