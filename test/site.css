@@ -364,8 +364,19 @@ input.inl{width:3.6em;padding:3px 5px;font:inherit;font-weight:600;text-align:ce
 .busta tr.netto td{font-size:15.5px;font-weight:600;border-top:2px solid var(--ink)}
 
 .calc .k-nasc{display:none!important}
-.riep{margin:0 0 4px;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
+.riep-old{margin:0 0 4px;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
 .riep-b{font:inherit;font-size:12.5px;font-weight:600;color:var(--link);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
 .calc-in{align-content:start}
 .calc.vuoto .calc-out::before{content:"Inserisci i dati per vedere i risultati.";display:block;font-size:13px;color:var(--muted);padding:6px 0 4px}
 #calc94b.vuoto .calc-out::before{content:"Inserisci l'anzianità nel calcolatore qui sopra per vedere i risultati."}
+
+.ck-row{display:flex;gap:6px;align-items:stretch}
+.ck-row>input,.ck-row>select{flex:1;min-width:0}
+.ck{flex:none;width:36px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--muted);cursor:pointer;display:grid;place-items:center;padding:0}
+.ck:hover{color:var(--ok,#1f9d61);border-color:var(--ok,#1f9d61)}
+.ck.ok{background:var(--ok,#1f9d61);border-color:var(--ok,#1f9d61);color:#fff}
+.ck-menu{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:6px 10px;font-size:13px}
+.ck-menu summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.ck-menu ul{list-style:none;margin:6px 0 2px;padding:0;display:grid;gap:4px}
+.ck-menu li{display:flex;justify-content:space-between;gap:8px;align-items:baseline;color:var(--muted)}
+.ck-mod{font:inherit;font-size:12.5px;font-weight:600;color:var(--link);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;flex:none}

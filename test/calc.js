@@ -627,58 +627,78 @@
     box.addEventListener('input', upd); box.addEventListener('change', upd); upd();
   }
 
-  // ---------- dati in comune fra i calcolatori (attributo data-k): sincronizzati e, se già inseriti, riassunti in una riga ----------
+  // ---------- dati dei calcolatori: sincronizzati fra calcolatori (data-k) e confermabili con la spunta ----------
+  // la spunta a destra di un dato lo conferma e lo nasconde nel menu «Dati confermati»; da lì si riapre con «Modifica».
+  // Un dato in comune (data-k) confermato si nasconde in tutti i calcolatori.
   function initComuni() {
-    var campi = Array.prototype.slice.call(document.querySelectorAll('.calc [data-k]')); if (!campi.length) return;
-    function tocc() { var t = leggiStato().tocc; return Array.isArray(t) ? t : []; }
-    var gia = tocc(), sync = false;
-    function testo(el) {
-      var k = el.getAttribute('data-k'), v = el.value;
-      if (el.tagName === 'SELECT') return el.options[el.selectedIndex] ? el.options[el.selectedIndex].text : v;
-      var n = parseFloat(String(v).replace(',', '.')) || 0;
-      if (k === 'anz') return n + ' anni di anzianità';
-      if (k === 'eta') return n + ' anni di età';
-      if (k === 'ore') return n.toLocaleString('it-IT') + ' ore al mese';
-      if (k === 'fondo0') return 'Fondaereo ' + eur(n);
-      if (k === 'acc0') return 'risparmi ' + eur(n);
-      return v;
-    }
-    // un calcolatore: nasconde i campi già inseriti e mostra al loro posto una riga di riepilogo con «Modifica»
-    Array.prototype.slice.call(document.querySelectorAll('.calc')).forEach(function (box) {
-      var suoi = Array.prototype.slice.call(box.querySelectorAll('[data-k]')).filter(function (el) { return gia.indexOf(el.getAttribute('data-k')) >= 0 && String(el.value).trim() !== ''; });
-      if (!suoi.length) return;
-      var lab = function (el) { return el.closest('label') || el.parentNode; };
-      var riep = document.createElement('p'); riep.className = 'riep';
-      var cin = box.querySelector('.calc-in') || box, tit = cin.querySelector(':scope > .calc-tit');
-      if (tit) tit.insertAdjacentElement('afterend', riep); else cin.insertBefore(riep, cin.firstChild);
-      suoi.forEach(function (el) { lab(el).classList.add('k-nasc'); });
-      function disegna() {
-        if (!riep.isConnected) return;
-        var voci = suoi.filter(function (el) { var l = lab(el); return !l.hidden; }).map(testo);
-        riep.innerHTML = '<span>' + voci.join(' · ') + '</span> <button type="button" class="riep-b">Modifica</button>';
-        riep.hidden = !voci.length;
-        riep.querySelector('button').addEventListener('click', function () { suoi.forEach(function (el) { lab(el).classList.remove('k-nasc'); }); riep.remove(); suoi[0].focus(); });
-      }
-      disegna(); box.addEventListener('change', disegna); box.addEventListener('click', function (e) { if (e.target.closest('[role=tab],.tab,button') && !e.target.closest('.riep')) setTimeout(disegna, 0); });
-      box._riep = disegna;
-    });
-    // modifica di un campo: il dato diventa «inserito» e si copia negli altri calcolatori della pagina
+    var campi = Array.prototype.slice.call(document.querySelectorAll('.calc [data-k]')), sync = false;
     campi.forEach(function (el) {
       ['input', 'change'].forEach(function (tipo) {
         el.addEventListener(tipo, function () {
-          if (sync) return;
-          var k = el.getAttribute('data-k'), t = tocc(); if (t.indexOf(k) < 0) { t.push(k); scriviStato({ tocc: t }); }
-          sync = true;
+          if (sync) return; sync = true;
+          var k = el.getAttribute('data-k');
           campi.forEach(function (o) {
             if (o === el || o.getAttribute('data-k') !== k || o.value === el.value) return;
             if (o.tagName === 'SELECT' && !Array.prototype.some.call(o.options, function (op) { return op.value === el.value; })) return;
             o.value = el.value; o.dispatchEvent(new Event(tipo, { bubbles: true }));
-            var b = o.closest('.calc'); if (b && b._riep) b._riep();
           });
-          sync = false;
+          sync = false; aggiornaMenu();
         });
       });
     });
+    function conf() { var t = leggiStato().conf; return Array.isArray(t) ? t : []; }
+    function chiave(el) { return el.getAttribute('data-k') || el.id; }
+    function nome(lab) {
+      var s = lab.querySelector('span'), t = (s || lab).cloneNode(true);
+      Array.prototype.forEach.call(t.querySelectorAll('button,small,select,input,.ck'), function (x) { x.remove(); });
+      return t.textContent.replace(/\s+/g, ' ').trim();
+    }
+    function valore(el) { return el.tagName === 'SELECT' ? (el.options[el.selectedIndex] || {}).text || '' : String(el.value); }
+    var voci = [];
+    Array.prototype.forEach.call(document.querySelectorAll('.calc .calc-in'), function (cin) {
+      var labs = Array.prototype.filter.call(cin.querySelectorAll('label'), function (l) { var f = l.querySelector('input,select'); return f && f.type !== 'checkbox' && f.type !== 'range'; });
+      if (!labs.length) return;
+      var menu = document.createElement('details'); menu.className = 'ck-menu'; menu.hidden = true;
+      menu.innerHTML = '<summary></summary><ul></ul>';
+      var tit = cin.querySelector(':scope > .calc-tit'); if (tit) tit.insertAdjacentElement('afterend', menu); else cin.insertBefore(menu, cin.firstChild);
+      labs.forEach(function (l) {
+        var f = l.querySelector('input,select'), riga = document.createElement('span'); riga.className = 'ck-row';
+        f.parentNode.insertBefore(riga, f); riga.appendChild(f);
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'ck'; b.setAttribute('aria-label', 'Conferma: ' + nome(l)); b.title = 'Conferma e nascondi';
+        b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+        riga.appendChild(b);
+        b.addEventListener('click', function (e) {
+          e.preventDefault(); b.classList.add('ok'); var k = chiave(f), t = conf(); if (t.indexOf(k) < 0) t.push(k); scriviStato({ conf: t });
+          setTimeout(applica, 350);
+        });
+        voci.push({ lab: l, campo: f, menu: menu, chiave: chiave(f) });
+      });
+    });
+    function applica() {
+      var t = conf();
+      voci.forEach(function (v) { var c = t.indexOf(v.chiave) >= 0; v.lab.classList.toggle('k-nasc', c); if (!c) v.lab.querySelector('.ck').classList.remove('ok'); });
+      aggiornaMenu();
+    }
+    function aggiornaMenu() {
+      var t = conf();
+      Array.prototype.forEach.call(document.querySelectorAll('.ck-menu'), function (m) {
+        var mie = voci.filter(function (v) { return v.menu === m && t.indexOf(v.chiave) >= 0 && !v.lab.hidden; });
+        m.hidden = !mie.length; if (!mie.length) return;
+        m.querySelector('summary').textContent = 'Dati confermati (' + mie.length + ')';
+        var ul = m.querySelector('ul'); ul.innerHTML = '';
+        mie.forEach(function (v) {
+          var li = document.createElement('li');
+          li.innerHTML = '<span class="ck-v"></span> <button type="button" class="ck-mod">Modifica</button>';
+          li.querySelector('.ck-v').textContent = nome(v.lab) + ': ' + valore(v.campo);
+          li.querySelector('button').addEventListener('click', function () {
+            scriviStato({ conf: conf().filter(function (k) { return k !== v.chiave; }) }); applica(); v.campo.focus();
+          });
+          ul.appendChild(li);
+        });
+      });
+    }
+    applica();
+    document.addEventListener('click', function (e) { if (e.target.closest('[role=tab]')) setTimeout(aggiornaMenu, 0); });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
