@@ -116,17 +116,21 @@
      Divide il netto dell'anno fra i 12 mesi normali e le due mensilità aggiuntive (13ª e 14ª: stipendio base e IVMG, senza IVO né diarie).
      Le mensilità aggiuntive pagano IRPEF all'aliquota marginale e niente addizionali, che si trattengono nei mesi normali. */
   function effettivo(q0, anz0, eta, p) {
-    var x = { q: q0, anz: anz0 }, a = anno(x.q, x.anz, p.ore, { eta: eta, anzAzienda: x.anz, fondaereo: p.fondaereo });
-    var t = T[x.q], k = Math.min(x.anz, MAXANZ), lordoX = t.base[k] + t.ivmg[k], prevX = t.base[k] + 0.5 * t.ivmg[k];
-    var inpsX = a.inps * prevX / a.impPrev, lavX = a.lav / 14, impX = prevX - inpsX - lavX;
-    var irpX = (irpef(a.impIrpef) - irpef(a.impIrpef - 2 * impX)) / 2, nettoX = lordoX - inpsX - lavX - irpX;
-    var bustaMese = (a.netto + 12 * P.speseFuoriBase - 2 * nettoX) / 12, q = p.pctAccantona;
-    // accantonamento annuo sul netto in busta (2% compreso), ripartito sulle 14 buste come la trattenuta Fondaereo
-    var vv = volontario(a, q * (a.netto + 12 * P.speseFuoriBase), p.volFondo);
-    var lavM = a.lav / 14, volM = vv.vol / 14, rispM = vv.risp / 14, accM = q * bustaMese, accX = q * nettoX;
+    var x = { q: q0, anz: anz0 }, t = T[x.q], k = Math.min(x.anz, MAXANZ), lordoX = t.base[k] + t.ivmg[k], prevX = t.base[k] + 0.5 * t.ivmg[k];
+    // busta del mese ordinario e netto della 13ª/14ª, per un anno di retribuzione a
+    function busta(a) {
+      var inpsX = a.inps * prevX / a.impPrev, lavX = a.lav / 14, impX = prevX - inpsX - lavX;
+      var irpX = (irpef(a.impIrpef) - irpef(a.impIrpef - 2 * impX)) / 2, nettoX = lordoX - inpsX - lavX - irpX;
+      return { mese: (a.netto + 12 * P.speseFuoriBase - 2 * nettoX) / 12, x: nettoX };
+    }
+    var o = { eta: eta, anzAzienda: x.anz }, a = anno(x.q, x.anz, p.ore, Object.assign({ fondaereo: p.fondaereo }, o)), a0 = anno(x.q, x.anz, p.ore, Object.assign({ fondaereo: false }, o));
+    var b = busta(a), b0 = busta(a0), q = p.pctAccantona;
+    // l'accantonamento è una quota del netto senza alcun versamento a Fondaereo (2% compreso), ripartito sulle 14 buste come la trattenuta
+    var vv = volontario(a, q * (a0.netto + 12 * P.speseFuoriBase), p.volFondo);
+    var lavM = a.lav / 14, volM = vv.vol / 14, rispM = vv.risp / 14, accM = q * b0.mese, accX = q * b0.x;
     var fuoriM = Math.max(0, accM - lavM - volM), fuoriX = Math.max(0, accX - lavM - volM);
-    var normale = bustaMese - P.speseFuoriBase - fuoriM - volM + rispM, extra = nettoX - fuoriX - volM + rispM;
-    return { q: x.q, anz: x.anz, bustaMese: bustaMese, nettoX: nettoX, pasti: P.speseFuoriBase, accMese: accM, accX: accX,
+    var normale = b.mese - P.speseFuoriBase - fuoriM - volM + rispM, extra = b.x - fuoriX - volM + rispM;
+    return { q: x.q, anz: x.anz, bustaMese: b0.mese, nettoX: b0.x, pasti: P.speseFuoriBase, accMese: accM, accX: accX,
       fondoMese: lavM + volM, lavMese: lavM, volMese: volM, rispMese: rispM, fuoriMese: fuoriM,
       aliquota: (a.lav + vv.vol) / a.fisso, normale: normale, conAggiuntiva: normale + extra, media: normale + 2 * extra / 12 };
   }
@@ -181,7 +185,8 @@
     pc.forEach(function (x, y) {
       var eta = p.etaInizio + y, a = anno(x.q, x.anz, p.ore, { eta: eta, anzAzienda: p.oggi ? 99 : y, fondaereo: p.fondaereo });
       var lordo = a.lordo, prevCap = a.prevCap, lav = a.lav, az = a.az, impIrpef = a.impIrpef, irpefN = a.irpefN, addiz = a.addiz, netto = a.netto;
-      var acc = p.pctAccantona * (netto + 12 * P.speseFuoriBase); // quota del netto in busta, 2% compreso
+      var netto0 = p.fondaereo ? anno(x.q, x.anz, p.ore, { eta: eta, anzAzienda: p.oggi ? 99 : y, fondaereo: false }).netto : netto;
+      var acc = p.pctAccantona * (netto0 + 12 * P.speseFuoriBase); // quota del netto senza alcun versamento a Fondaereo, 2% compreso
       var vv = volontario(a, acc, p.volFondo), vol = vv.vol, risp = vv.risp, fuori = vv.fuori;
       montINPS = montINPS * (1 + P.rivalINPS) + P.computo * prevCap;
       var tfrF = p.conTFR ? a.tfr : 0; // nel calcolatore del 9.4 il TFR va in Fondaereo (non nella tabella del 9.3)
@@ -404,15 +409,11 @@
         $('r-efff').hidden = $('r-effa').hidden = !conF; $('r-effv').hidden = !p.volFondo;
         if (conF) {
           $('o-efff').textContent = eur(ef.fondoMese);
-          $('o-efffd').textContent = (p.fondaereo ? 'il 2% (' + eur(ef.lavMese) + ')' : '') + (ef.volMese > 0 ? (p.fondaereo ? ' più ' : '') + 'un versamento volontario di ' + eur(ef.volMese) + ', che fa risparmiare ' + eur(ef.rispMese) + ' di imposte' : '') + ', trattenuti in busta';
           $('o-effv').textContent = (Math.floor(ef.aliquota * 1000) / 10).toLocaleString('it-IT') + '%';
-          $('o-effvd').textContent = 'della retribuzione utile al TFR, 2% compreso. Va arrotondata per difetto: per eccesso si rischia di superare i ' + eur(P.limiteDed) + ' e versare contributi non dedotti. Meglio correggere a fine anno con un versamento occasionale';
           $('o-effa').textContent = eur(ef.fuoriMese);
         }
         $('o-eff1').textContent = eur(ef.normale);
-        $('o-eff1d').textContent = 'netto in busta meno ' + eur(ef.pasti) + ' di diarie e meno l\u2019accantonamento' + (ef.rispMese > 0 ? ', più ' + eur(ef.rispMese) + ' di imposte risparmiate' : '');
         $('o-eff2').textContent = eur(ef.conAggiuntiva);
-        $('o-eff2d').textContent = 'la mensilità aggiuntiva vale ' + eur(ef.nettoX) + ' netti; in quel mese si accantonano ' + eur(ef.accX) + ' in più';
         $('o-eff3').textContent = eur(ef.media);
         scriviStato({ anz: aE });
       }
