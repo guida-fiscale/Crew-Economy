@@ -407,7 +407,7 @@
         $('r-effv').hidden = $('r-effa').hidden = !p.volFondo;
         if (p.volFondo) {
           $('o-effv').textContent = (Math.round(ef.aliquota * 1000) / 10).toLocaleString('it-IT') + '%';
-          $('o-effvd').textContent = ef.volMese > 0 ? 'cioè il 2% più un volontario di ' + eur(ef.volMese) + ' al mese in media, fino a ' + Math.round(P.limiteDed).toLocaleString('it-IT') + ' € l\u2019anno con azienda' : 'si arriva già al limite con 2% e azienda: resta il 2%';
+          $('o-effvd').textContent = ef.volMese > 0 ? 'della retribuzione utile al TFR, con ruolo e anzianità di oggi: il 2% più un volontario di ' + eur(ef.volMese) + ' al mese' : 'con ruolo e anzianità di oggi il 2% e la quota dell\u2019azienda arrivano già al limite';
           $('o-effa').textContent = eur(ef.aParteMese);
         }
         $('o-eff1').textContent = eur(ef.normale);
