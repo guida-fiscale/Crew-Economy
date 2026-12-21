@@ -608,7 +608,62 @@
     box.addEventListener('input', upd); box.addEventListener('change', upd); upd();
   }
 
+  // ---------- dati in comune fra i calcolatori (attributo data-k): sincronizzati e, se già inseriti, riassunti in una riga ----------
+  function initComuni() {
+    var campi = Array.prototype.slice.call(document.querySelectorAll('.calc [data-k]')); if (!campi.length) return;
+    function tocc() { var t = leggiStato().tocc; return Array.isArray(t) ? t : []; }
+    var gia = tocc(), sync = false;
+    function testo(el) {
+      var k = el.getAttribute('data-k'), v = el.value;
+      if (el.tagName === 'SELECT') return el.options[el.selectedIndex] ? el.options[el.selectedIndex].text : v;
+      var n = parseFloat(String(v).replace(',', '.')) || 0;
+      if (k === 'anz') return n + ' anni di anzianità';
+      if (k === 'eta') return n + ' anni di età';
+      if (k === 'ore') return n.toLocaleString('it-IT') + ' ore al mese';
+      if (k === 'fondo0') return 'Fondaereo ' + eur(n);
+      if (k === 'acc0') return 'risparmi ' + eur(n);
+      return v;
+    }
+    // un calcolatore: nasconde i campi già inseriti e mostra al loro posto una riga di riepilogo con «Modifica»
+    Array.prototype.slice.call(document.querySelectorAll('.calc')).forEach(function (box) {
+      var suoi = Array.prototype.slice.call(box.querySelectorAll('[data-k]')).filter(function (el) { return gia.indexOf(el.getAttribute('data-k')) >= 0; });
+      if (!suoi.length) return;
+      var lab = function (el) { return el.closest('label') || el.parentNode; };
+      var riep = document.createElement('p'); riep.className = 'riep';
+      var cin = box.querySelector('.calc-in') || box, tit = cin.querySelector(':scope > .calc-tit');
+      if (tit) tit.insertAdjacentElement('afterend', riep); else cin.insertBefore(riep, cin.firstChild);
+      suoi.forEach(function (el) { lab(el).classList.add('k-nasc'); });
+      function disegna() {
+        if (!riep.isConnected) return;
+        var voci = suoi.filter(function (el) { var l = lab(el); return !l.hidden; }).map(testo);
+        riep.innerHTML = '<span>' + voci.join(' · ') + '</span> <button type="button" class="riep-b">Modifica</button>';
+        riep.hidden = !voci.length;
+        riep.querySelector('button').addEventListener('click', function () { suoi.forEach(function (el) { lab(el).classList.remove('k-nasc'); }); riep.remove(); suoi[0].focus(); });
+      }
+      disegna(); box.addEventListener('change', disegna); box.addEventListener('click', function (e) { if (e.target.closest('[role=tab],.tab,button') && !e.target.closest('.riep')) setTimeout(disegna, 0); });
+      box._riep = disegna;
+    });
+    // modifica di un campo: il dato diventa «inserito» e si copia negli altri calcolatori della pagina
+    campi.forEach(function (el) {
+      ['input', 'change'].forEach(function (tipo) {
+        el.addEventListener(tipo, function () {
+          if (sync) return;
+          var k = el.getAttribute('data-k'), t = tocc(); if (t.indexOf(k) < 0) { t.push(k); scriviStato({ tocc: t }); }
+          sync = true;
+          campi.forEach(function (o) {
+            if (o === el || o.getAttribute('data-k') !== k || o.value === el.value) return;
+            if (o.tagName === 'SELECT' && !Array.prototype.some.call(o.options, function (op) { return op.value === el.value; })) return;
+            o.value = el.value; o.dispatchEvent(new Event(tipo, { bubbles: true }));
+            var b = o.closest('.calc'); if (b && b._riep) b._riep();
+          });
+          sync = false;
+        });
+      });
+    });
+  }
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initPiccoli); else initPiccoli();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initStip); else initStip();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initComuni); else initComuni();
 })(typeof window !== 'undefined' ? window : globalThis);
