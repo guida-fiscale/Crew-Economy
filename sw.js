@@ -1,6 +1,6 @@
 /* Service worker di Crew-Economy: rende la guida consultabile offline.
    Generato da build.py: VERSIONE e FILE cambiano a ogni ricostruzione. */
-var VERSIONE = '116251fcd1';
+var VERSIONE = '76028acf15';
 var FILE = ["./", "404.html", "LICENSE-IBM-Plex.txt", "app.js", "apple-touch-icon.png", "avvertenze.html", "calc.js", "capitolo-1.html", "capitolo-2.html", "capitolo-3.html", "capitolo-4.html", "capitolo-5.html", "capitolo-6.html", "capitolo-7.html", "capitolo-8.html", "capitolo-9.html", "dati.js", "domanda.html", "favicon.svg", "fig3.jpg", "home.html", "ibm-plex-mono-latin-400-normal.woff2", "ibm-plex-mono-latin-500-normal.woff2", "ibm-plex-sans-latin-400-italic.woff2", "ibm-plex-sans-latin-400-normal.woff2", "ibm-plex-sans-latin-600-normal.woff2", "icona-192.png", "icona-512.png", "icona-maskable-512.png", "index.html", "manifest.webmanifest", "search-index.js", "site.css"];
 var CACHE = 'crew-economy-' + VERSIONE;
 

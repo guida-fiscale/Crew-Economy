@@ -123,8 +123,8 @@
     var bustaMese = (a.netto + 12 * P.speseFuoriBase - 2 * nettoX) / 12, q = p.pctAccantona;
     var vv = p.volFondo ? volontario(a, q * a.netto) : { vol: 0, risp: 0 };
     // aliquota da indicare a Fondaereo sulla retribuzione utile al TFR (2% obbligatorio + volontario) e resto da accantonare fuori dal fondo
-    var aliquota = (a.lav + vv.vol) / a.fisso, aParte = (q * a.netto - (vv.vol - vv.risp)) / 12;
-    return { aliquota: aliquota, volMese: vv.vol / 12, aParteMese: Math.max(0, aParte), q: x.q, anz: x.anz, bustaMese: bustaMese, nettoX: nettoX, pasti: P.speseFuoriBase, accMese: q * (bustaMese - P.speseFuoriBase), accX: q * nettoX,
+    var aliquota = (a.lav + vv.vol) / a.fisso, fondoMese = (vv.vol - vv.risp) / 12, accM = q * (bustaMese - P.speseFuoriBase);
+    return { aliquota: aliquota, volMese: vv.vol / 12, fondoMese: Math.min(fondoMese, accM), aParteMese: Math.max(0, accM - fondoMese), q: x.q, anz: x.anz, bustaMese: bustaMese, nettoX: nettoX, pasti: P.speseFuoriBase, accMese: q * (bustaMese - P.speseFuoriBase), accX: q * nettoX,
       normale: (1 - q) * (bustaMese - P.speseFuoriBase), conAggiuntiva: (1 - q) * (bustaMese - P.speseFuoriBase + nettoX), media: (1 - q) * a.netto / 12 };
   }
 
@@ -369,7 +369,7 @@
     }
     $('t-inizio').addEventListener('click', function () { scheda(false); });
     $('t-oggi').addEventListener('click', function () { scheda(true); });
-    $('b-piu').addEventListener('click', function () { var o = $('o-piu'), ap = o.hidden; o.hidden = !ap; this.setAttribute('aria-expanded', ap); this.textContent = ap ? 'Nascondi gli altri risultati' : 'Mostra tutti i risultati'; });
+    $('b-piu').addEventListener('click', function () { var o = $('o-piu'), ap = o.hidden; o.hidden = !ap; this.setAttribute('aria-expanded', ap); this.textContent = ap ? 'Nascondi gli altri risultati' : 'Mostra altri risultati'; });
     $('c-inpsstima').addEventListener('change', function () { $('l-inps0').hidden = this.checked; });
     function num(id, def) { var x = parseFloat(String($(id).value).replace(',', '.')); return isFinite(x) ? x : def; }
     function upd() {
@@ -404,14 +404,17 @@
         var qE = ruolo.value, aE = Math.max(0, Math.min(MAXANZ, Math.round(+ea.value || 0))), etaE = leggiStato().eta || (ei + aE);
         var ef = effettivo(qE, aE, etaE, p);
         $('o-eff0').textContent = eur(ef.accMese);
-        $('r-effv').hidden = $('r-effa').hidden = !p.volFondo;
+        $('o-effb').textContent = eur(ef.bustaMese);
+        $('r-efff').hidden = $('r-effv').hidden = $('r-effa').hidden = !p.volFondo;
         if (p.volFondo) {
-          $('o-effv').textContent = (Math.round(ef.aliquota * 1000) / 10).toLocaleString('it-IT') + '%';
-          $('o-effvd').textContent = ef.volMese > 0 ? 'della retribuzione utile al TFR, con ruolo e anzianità di oggi: il 2% più un volontario di ' + eur(ef.volMese) + ' al mese' : 'con ruolo e anzianità di oggi il 2% e la quota dell\u2019azienda arrivano già al limite';
+          $('o-efff').textContent = eur(ef.fondoMese);
+          $('o-efffd').textContent = ef.volMese > 0 ? 'costo netto: si versano ' + eur(ef.volMese) + ' al mese in più del 2%, grazie all\u2019imposta risparmiata' : 'il 2% e la quota dell\u2019azienda arrivano già al limite';
+          $('o-effv').textContent = (Math.floor(ef.aliquota * 1000) / 10).toLocaleString('it-IT') + '%';
+          $('o-effvd').textContent = 'della retribuzione utile al TFR, 2% compreso. Va arrotondata per difetto: per eccesso si rischia di superare i ' + eur(P.limiteDed) + ' e versare contributi non dedotti. Meglio correggere a fine anno con un versamento occasionale';
           $('o-effa').textContent = eur(ef.aParteMese);
         }
         $('o-eff1').textContent = eur(ef.normale);
-        $('o-eff1d').textContent = 'netto in busta ' + eur(ef.bustaMese) + ', meno ' + eur(ef.pasti) + ' di diarie e meno l\u2019accantonamento';
+        $('o-eff1d').textContent = 'netto in busta meno ' + eur(ef.pasti) + ' di diarie e meno l\u2019accantonamento';
         $('o-eff2').textContent = eur(ef.conAggiuntiva);
         $('o-eff2d').textContent = 'la mensilità aggiuntiva vale ' + eur(ef.nettoX) + ' netti; in quel mese si accantonano ' + eur(ef.accX) + ' in più';
         $('o-eff3').textContent = eur(ef.media);
@@ -420,13 +423,9 @@
       $('o-anni').textContent = res.anni + ' anni';
       $('o-ultimo').textContent = eur(res.ultimo.nettoPrimaMese);
       $('o-acc').textContent = eur(res.accMedioMese);
-      $('o-vive').textContent = eur(res.ultimo.nettoMese);
       $('o-inps').textContent = eur(res.pensINPSMese);
-      $('o-tinps').textContent = pct(res.tassoINPS);
       $('o-tinps0').textContent = pct(zero.tassoINPS);
       $('o-semaforo').textContent = zero.tassoINPS >= 0.7 ? 'già sopra il 70% con la sola pensione INPS' : '';
-      $('o-vol').textContent = eur(res.volMedioMese); $('o-risp').textContent = eur(res.rispMedioMese);
-      $('r-vol').hidden = $('r-risp').hidden = !p.volFondo;
       // seconda scheda: senza montante INPS (né stima) i risultati legati alla pensione non hanno senso
       var manca = oggi && !$('c-inpsstima').checked && !(num('c-inps0', 0) > 0);
       $('e-inps0').hidden = !manca; $('c-inps0').classList.toggle('err', manca); $('calc9').classList.toggle('dati-mancanti', manca);
@@ -445,7 +444,7 @@
       $('p-anni90').textContent = op.pre.n;
       Array.prototype.forEach.call(document.querySelectorAll('#calc95 td.inps'), function (td) { td.textContent = eur(res.pensINPSMese); });
       if (manca) {
-        ['o-tinps', 'o-tinps0', 'o-inps', 'p-vit-tot', 'p-vit-t', 'p-pre-tot', 'p-pre-t', 'p-ced-tot', 'p-ced-t'].forEach(function (id) { $(id).textContent = '—'; });
+        ['o-tinps0', 'o-inps', 'p-vit-tot', 'p-vit-t', 'p-pre-tot', 'p-pre-t', 'p-ced-tot', 'p-ced-t'].forEach(function (id) { $(id).textContent = '—'; });
         Array.prototype.forEach.call(document.querySelectorAll('#calc95 td.inps'), function (td) { td.textContent = '—'; });
         $('o-semaforo').textContent = '';
       }
