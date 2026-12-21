@@ -658,7 +658,7 @@
   "eta_pensione": 62,
   "ore_volo": 60,
   "quota_netto": 10,
-  "rendimento_fondaereo": 3,
+  "rendimento_fondaereo": 3.5,
   "rendimento_alternativi": 5,
   "rendimento_obbligazioni": 3,
   "eta_fine_prelievo": 90,

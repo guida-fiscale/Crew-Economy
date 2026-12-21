@@ -191,9 +191,11 @@
       montINPS = montINPS * (1 + P.rivalINPS) + P.computo * prevCap;
       var tfrF = p.conTFR ? a.tfr : 0; // nel calcolatore del 9.4 il TFR va in Fondaereo (non nella tabella del 9.3)
       F = F * (1 + rF) + lav + az + vol + tfrF; CF += lav + az + vol + tfrF;
-      A = A * (1 + rA) + fuori; CA += fuori; CL += lav;
+      // l'imposta risparmiata con il versamento volontario si considera reinvestita negli investimenti alternativi,
+      // così il confronto dei montanti con e senza spunta è a parità di netto speso (lo specchietto invece la lascia nello stipendio)
+      A = A * (1 + rA) + fuori + risp; CA += fuori + risp; CL += lav;
       VOL += vol; RISP += risp; RISPT += risp + (lav > 0 ? -risparmioDeduzione(a, -lav) : 0);
-      ultimo = { q: x.q, anz: x.anz, lordoMese: lordo / 12, nettoMese: (netto - fuori - vol + risp) / 12, nettoPrimaMese: netto0 / 12, accMese: (lav + vol + fuori) / 12 };
+      ultimo = { q: x.q, anz: x.anz, lordoMese: lordo / 12, nettoMese: (netto - fuori - vol) / 12, nettoPrimaMese: netto0 / 12, accMese: (lav + vol + fuori) / 12 };
     });
     var bonus = p.oggi ? P.bonusMax : Math.min(P.bonusMax, Math.floor(anni / P.bonusOgni)), etaCoef = Math.max(etaMinC, Math.min(etaMaxC, p.etaPensione + bonus));
     var pensLorda = montINPS * P.coefINPS[etaCoef];
@@ -388,7 +390,7 @@
       scriviStato(salva);
       var pass = { linea: linea(), eta: cab() ? [st.v[0], st.v[1]] : [st.v[0]] };
       var p = { etaInizio: ei, etaPensione: ep, carriera: linea() === 'condotta' ? 'FO-CPT' : 'AV-CC-CCS', passaggi: pass, ore: Math.max(30, Math.min(100, num('c-ore', 60))),
-        pctAccantona: Math.max(0, Math.min(50, num('c-acc', 10))) / 100, rendF: Math.max(0, Math.min(10, num('c-rendF', 3))) / 100, rendA: Math.max(0, Math.min(10, num('c-rendA', 5))) / 100, fondaereo: $('c-fondo').checked, volFondo: $('c-vol').checked };
+        pctAccantona: Math.max(0, Math.min(50, num('c-acc', 10))) / 100, rendF: Math.max(0, Math.min(10, num('c-rendF', 3.5))) / 100, rendA: Math.max(0, Math.min(10, num('c-rendA', 5))) / 100, fondaereo: $('c-fondo').checked, volFondo: $('c-vol').checked };
       p.conTFR = $('c-tfr').checked;
       if (oggi) {
         var Q = qs(), c = ci(), trP = [[Q[0], 0]];
