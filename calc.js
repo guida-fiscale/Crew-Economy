@@ -181,7 +181,7 @@
       pc = percorsoOggi(O.qs, O.anz, O.qs.slice(1).map(function (q, i) { return Math.max(0, O.eta[i] - p.etaInizio); }), anni);
     } else pc = percorso(p.carriera, anni, tratti);
     var PERC = pc;
-    var montINPS = p.oggi ? p.oggi.montINPS : 0, F = p.oggi ? p.oggi.F : 0, A = p.oggi ? (p.oggi.A || 0) : 0, CF = 0, CA = 0, CL = 0, VOL = 0, RISP = 0, ultimo = null, rF = p.rendF, rA = p.rendA;
+    var montINPS = p.oggi ? p.oggi.montINPS : 0, F = p.oggi ? p.oggi.F : 0, A = p.oggi ? (p.oggi.A || 0) : 0, CF = 0, CA = 0, CL = 0, VOL = 0, RISPT = 0, RISP = 0, ultimo = null, rF = p.rendF, rA = p.rendA;
     pc.forEach(function (x, y) {
       var eta = p.etaInizio + y, a = anno(x.q, x.anz, p.ore, { eta: eta, anzAzienda: p.oggi ? 99 : y, fondaereo: p.fondaereo });
       var lordo = a.lordo, prevCap = a.prevCap, lav = a.lav, az = a.az, impIrpef = a.impIrpef, irpefN = a.irpefN, addiz = a.addiz, netto = a.netto;
@@ -192,7 +192,7 @@
       var tfrF = p.conTFR ? a.tfr : 0; // nel calcolatore del 9.4 il TFR va in Fondaereo (non nella tabella del 9.3)
       F = F * (1 + rF) + lav + az + vol + tfrF; CF += lav + az + vol + tfrF;
       A = A * (1 + rA) + fuori; CA += fuori; CL += lav;
-      VOL += vol; RISP += risp;
+      VOL += vol; RISP += risp; RISPT += risp + (lav > 0 ? -risparmioDeduzione(a, -lav) : 0);
       ultimo = { q: x.q, anz: x.anz, lordoMese: lordo / 12, nettoMese: (netto - fuori - vol + risp) / 12, nettoPrimaMese: netto0 / 12, accMese: (lav + vol + fuori) / 12 };
     });
     var bonus = p.oggi ? P.bonusMax : Math.min(P.bonusMax, Math.floor(anni / P.bonusOgni)), etaCoef = Math.max(etaMinC, Math.min(etaMaxC, p.etaPensione + bonus));
@@ -203,7 +203,7 @@
       percorso: PERC,
       anni: anni, bonus: bonus, etaCoef: etaCoef, ultimo: ultimo,
       pensINPSLordaMese: pensLorda / 12, pensINPSMese: pensNetta / 12,
-      F: F, A: A, CF: CF, CA: CA, M: F + A, tFondo: tFondo, rend: rA, etaPensione: p.etaPensione,
+      F: F, A: A, CF: CF, CA: CA, M: F + A, rispTot: RISPT, Mnetto: F * (1 - tFondo) + A - 0.26 * Math.max(0, A - CA - (p.oggi ? (p.oggi.A || 0) : 0)), tFondo: tFondo, rend: rA, etaPensione: p.etaPensione,
       accMedioMese: (CA + CL + VOL) / (anni * 12), volMedioMese: VOL / (anni * 12), rispMedioMese: RISP / (anni * 12),
       tassoINPS: (pensNetta / 12) / ultimo.nettoMese, tassoINPS0: (pensNetta / 12) / ultimo.nettoPrimaMese
     };
@@ -427,7 +427,9 @@
       var manca = oggi && !$('c-inpsstima').checked && !(num('c-inps0', 0) > 0);
       $('e-inps0').hidden = !manca; $('c-inps0').classList.toggle('err', manca); $('calc9').classList.toggle('dati-mancanti', manca);
       var m95 = $('m95'); if (m95) m95.setAttribute('data-tip', 'Con i dati inseriti nel calcolatore del paragrafo 9.4 il montante totale è ' + eur(res.M) + ': ' + eur(res.F) + ' in Fondaereo e ' + eur(res.A) + ' di accantonamento.');
-      $('o-mf').textContent = eur(res.F); $('o-ma').textContent = eur(res.A); $('o-mt').textContent = eur(res.M);
+      $('o-mf').textContent = eur(res.F); $('o-ma').textContent = eur(res.A); $('o-mt').textContent = eur(res.M); $('o-risp').textContent = eur(res.rispTot);
+      var qm = 'Prima delle imposte all\u2019uscita. Al netto, con Fondaereo tassato al ' + pct(res.tFondo) + ' e l\u2019accantonamento investito in strumenti finanziari tassati al 26% sui guadagni, il montante totale è di circa ' + eur(res.Mnetto) + '.';
+      $('q-mt').setAttribute('data-tip', qm); $('q-mt').setAttribute('aria-label', 'Spiegazione: ' + qm);
       // paragrafo 9.5
       var rB = Math.max(0, Math.min(10, num('c-rendB', 3))) / 100, fine = Math.max(res.etaPensione + 1, Math.min(110, Math.round(num('c-fine', 90)))), op = opzioniPure(res, rB, fine);
       [['vit', 'Vit'], ['pre', 'Pre'], ['ced', 'Ced']].forEach(function (k) {
