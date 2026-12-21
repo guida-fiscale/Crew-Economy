@@ -647,6 +647,8 @@
       });
     });
     function conf() { var t = leggiStato().conf; return Array.isArray(t) ? t : []; }
+    function vals() { var v = leggiStato().vals; return v && typeof v === 'object' ? v : {}; }
+    function salvaVal(k, x) { var v = vals(); v[k] = x; scriviStato({ vals: v }); }
     function chiave(el) { return el.getAttribute('data-k') || el.id; }
     function nome(lab) {
       var s = lab.querySelector('span'), t = (s || lab).cloneNode(true);
@@ -661,17 +663,19 @@
       var menu = document.createElement('details'); menu.className = 'ck-menu'; menu.hidden = true;
       menu.innerHTML = '<summary></summary><ul></ul>';
       var tit = cin.querySelector(':scope > .calc-tit'); if (tit) tit.insertAdjacentElement('afterend', menu); else cin.insertBefore(menu, cin.firstChild);
+      var head = document.createElement('div'); head.className = 'ck-head'; head.textContent = 'Salva'; menu.insertAdjacentElement('afterend', head);
       labs.forEach(function (l) {
         var f = l.querySelector('input,select'), riga = document.createElement('span'); riga.className = 'ck-row';
         f.parentNode.insertBefore(riga, f); riga.appendChild(f);
-        var b = document.createElement('button'); b.type = 'button'; b.className = 'ck'; b.setAttribute('aria-label', 'Conferma: ' + nome(l)); b.title = 'Conferma e nascondi';
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'ck'; b.setAttribute('aria-label', 'Salva: ' + nome(l)); b.title = 'Salva questo dato e nascondilo';
         b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
         riga.appendChild(b);
         b.addEventListener('click', function (e) {
-          e.preventDefault(); b.classList.add('ok'); var k = chiave(f), t = conf(); if (t.indexOf(k) < 0) t.push(k); scriviStato({ conf: t });
+          e.preventDefault(); b.classList.add('ok'); var k = chiave(f), t = conf(); if (t.indexOf(k) < 0) t.push(k); scriviStato({ conf: t }); salvaVal(k, f.value);
           setTimeout(applica, 350);
         });
         voci.push({ lab: l, campo: f, menu: menu, chiave: chiave(f) });
+        f.addEventListener('change', function () { if (conf().indexOf(chiave(f)) >= 0) salvaVal(chiave(f), f.value); });
       });
     });
     function applica() {
@@ -684,7 +688,7 @@
       Array.prototype.forEach.call(document.querySelectorAll('.ck-menu'), function (m) {
         var mie = voci.filter(function (v) { return v.menu === m && t.indexOf(v.chiave) >= 0 && !v.lab.hidden; });
         m.hidden = !mie.length; if (!mie.length) return;
-        m.querySelector('summary').textContent = 'Dati confermati (' + mie.length + ')';
+        m.querySelector('summary').innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg> Dati salvati (' + mie.length + ') <span class="ck-apri">' + (m.open ? 'nascondi' : 'mostra e modifica') + '</span>';
         var ul = m.querySelector('ul'); ul.innerHTML = '';
         mie.forEach(function (v) {
           var li = document.createElement('li');
@@ -697,8 +701,15 @@
         });
       });
     }
+    var V = vals(), tC = conf();
+    voci.forEach(function (v) {
+      if (tC.indexOf(v.chiave) < 0 || V[v.chiave] == null || String(v.campo.value) === String(V[v.chiave])) return;
+      if (v.campo.tagName === 'SELECT' && !Array.prototype.some.call(v.campo.options, function (op) { return op.value === String(V[v.chiave]); })) return;
+      v.campo.value = V[v.chiave]; v.campo.dispatchEvent(new Event('change', { bubbles: true }));
+    });
     applica();
     document.addEventListener('click', function (e) { if (e.target.closest('[role=tab]')) setTimeout(aggiornaMenu, 0); });
+    Array.prototype.forEach.call(document.querySelectorAll('.ck-menu'), function (m) { m.addEventListener('toggle', aggiornaMenu); });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
