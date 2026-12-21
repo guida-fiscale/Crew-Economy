@@ -132,13 +132,19 @@
   });
 })();
 
-/* ---- passaggio nascosto fra sito ufficiale e versione di prova: 7 tocchi su «Menu», poi 1 su «Notte»/«Giorno» ---- */
+/* ---- passaggio nascosto fra sito ufficiale e versione di prova: 7 clic sul titolo in alto a sinistra, poi 1 su «Condividi» ----
+   Un clic singolo sul titolo porta alla home come sempre (con un breve ritardo); più clic di fila non portano da nessuna parte. */
 (function () {
-  var mb = document.getElementById('menuBtn'), tb = document.getElementById('themeBtn'); if (!mb || !tb) return;
-  var n = 0, t0 = 0;
-  mb.addEventListener('click', function () { var t = Date.now(); if (t - t0 > 8000) n = 0; t0 = t; n++; });
-  tb.addEventListener('click', function () {
+  var br = document.querySelector('a.brand'), sb = document.getElementById('shareBtn'); if (!br || !sb) return;
+  var n = 0, t0 = 0, tm = null;
+  br.addEventListener('click', function (e) {
+    e.preventDefault(); var t = Date.now(); if (t - t0 > 8000) n = 0; t0 = t; n++;
+    clearTimeout(tm); var href = br.href;
+    tm = setTimeout(function () { if (n === 1) { n = 0; location.href = href; } }, 400);
+  });
+  sb.addEventListener('click', function (e) {
     var ok = n === 7 && Date.now() - t0 < 8000; n = 0; if (!ok) return;
+    e.stopImmediatePropagation();
     var p = location.pathname, m = p.match(/^(.*\/)test\/(.*)$/);
     var dest = m ? m[1] + m[2] : p.replace(/\/([^\/]*)$/, '/test/$1');
     location.href = dest + location.hash;

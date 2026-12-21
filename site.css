@@ -330,7 +330,7 @@ input.inl{width:3.6em;padding:3px 5px;font:inherit;font-weight:600;text-align:ce
 .calc-tabs button[aria-selected=true]{background:var(--navy);color:#fff}
 .solo-oggi[hidden],.solo-inizio[hidden]{display:none!important}
 .calc-nota:empty{display:none}
-.calc-in [hidden]{display:none!important}
+.calc-in [hidden],.calc-out [hidden]{display:none!important}
 .calc-sep{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .qtip{display:inline-flex;align-items:center;justify-content:center;width:1.25em;height:1.25em;margin-left:.2em;padding:0;border:1px solid var(--muted);border-radius:50%;background:transparent;color:var(--muted);font:600 .75em/1 var(--sans);cursor:help;vertical-align:.1em}
 .qtip:hover,.qtip:focus-visible,.qtip[aria-expanded=true]{border-color:var(--navy);color:var(--navy)}

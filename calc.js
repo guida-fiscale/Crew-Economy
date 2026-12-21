@@ -121,23 +121,23 @@
     var inpsX = a.inps * prevX / a.impPrev, lavX = a.lav / 14, impX = prevX - inpsX - lavX;
     var irpX = (irpef(a.impIrpef) - irpef(a.impIrpef - 2 * impX)) / 2, nettoX = lordoX - inpsX - lavX - irpX;
     var bustaMese = (a.netto + 12 * P.speseFuoriBase - 2 * nettoX) / 12, q = p.pctAccantona;
-    var vv = p.volFondo ? volontario(a, q * a.netto) : { vol: 0, risp: 0 };
-    // aliquota da indicare a Fondaereo sulla retribuzione utile al TFR (2% obbligatorio + volontario) e resto da accantonare fuori dal fondo
-    var aliquota = (a.lav + vv.vol) / a.fisso, fondoMese = (vv.vol - vv.risp) / 12, accM = q * (bustaMese - P.speseFuoriBase);
-    return { aliquota: aliquota, volMese: vv.vol / 12, fondoMese: Math.min(fondoMese, accM), aParteMese: Math.max(0, accM - fondoMese), q: x.q, anz: x.anz, bustaMese: bustaMese, nettoX: nettoX, pasti: P.speseFuoriBase, accMese: q * (bustaMese - P.speseFuoriBase), accX: q * nettoX,
-      normale: (1 - q) * (bustaMese - P.speseFuoriBase), conAggiuntiva: (1 - q) * (bustaMese - P.speseFuoriBase + nettoX), media: (1 - q) * a.netto / 12 };
+    // accantonamento annuo sul netto in busta (2% compreso), ripartito sulle 14 buste come la trattenuta Fondaereo
+    var vv = volontario(a, q * (a.netto + 12 * P.speseFuoriBase), p.volFondo);
+    var lavM = a.lav / 14, volM = vv.vol / 14, rispM = vv.risp / 14, accM = q * bustaMese, accX = q * nettoX;
+    var fuoriM = Math.max(0, accM - lavM - volM), fuoriX = Math.max(0, accX - lavM - volM);
+    var normale = bustaMese - P.speseFuoriBase - fuoriM - volM + rispM, extra = nettoX - fuoriX - volM + rispM;
+    return { q: x.q, anz: x.anz, bustaMese: bustaMese, nettoX: nettoX, pasti: P.speseFuoriBase, accMese: accM, accX: accX,
+      fondoMese: lavM + volM, lavMese: lavM, volMese: volM, rispMese: rispM, fuoriMese: fuoriM,
+      aliquota: (a.lav + vv.vol) / a.fisso, normale: normale, conAggiuntiva: normale + extra, media: normale + 2 * extra / 12 };
   }
 
-  /* Versamento volontario in Fondaereo con un sacrificio netto annuo acc: va nel fondo fino al limite di deducibilità
-     (contando 2% e contributo dell'azienda); il versamento si deduce, quindi a parità di sacrificio si versa anche l'imposta risparmiata. */
-  function volontario(a, acc) {
-    var vol = 0, risp = 0, spazio = Math.max(0, P.limiteDed - a.lav - a.az);
-    var sv = function (v) { var i2 = a.impIrpef - v; return (a.irpefN + a.addiz) - (Math.max(0, irpef(i2) - detrLav(i2)) + P.addiz * i2); };
-    if (spazio > 0 && acc > 0) {
-      if (spazio - sv(spazio) <= acc) { vol = spazio; risp = sv(spazio); }
-      else { vol = acc; for (var it = 0; it < 30; it++) vol = Math.min(spazio, acc + sv(vol)); risp = vol - acc; }
-    }
-    return { vol: vol, risp: risp };
+  /* Accantonamento annuo acc (quota del netto in busta, 2% compreso): va prima in Fondaereo, 2% compreso, fino al limite di
+     deducibilità (2% + azienda + volontario); il resto fuori dal fondo. L'imposta risparmiata sul volontario resta nel netto. */
+  function volontario(a, acc, conVol) {
+    var spazio = Math.max(0, P.limiteDed - a.lav - a.az);
+    var vol = conVol ? Math.min(spazio, Math.max(0, acc - a.lav)) : 0;
+    var risp = vol > 0 ? risparmioDeduzione(a, vol) : 0;
+    return { vol: vol, risp: risp, fuori: Math.max(0, acc - a.lav - vol) };
   }
 
   /* Un anno di retribuzione. o: { eta, anzAzienda (anni), fondaereo (bool) } */
@@ -177,23 +177,18 @@
       pc = percorsoOggi(O.qs, O.anz, O.qs.slice(1).map(function (q, i) { return Math.max(0, O.eta[i] - p.etaInizio); }), anni);
     } else pc = percorso(p.carriera, anni, tratti);
     var PERC = pc;
-    var montINPS = p.oggi ? p.oggi.montINPS : 0, F = p.oggi ? p.oggi.F : 0, A = p.oggi ? (p.oggi.A || 0) : 0, CF = 0, CA = 0, VOL = 0, RISP = 0, ultimo = null, rF = p.rendF, rA = p.rendA;
+    var montINPS = p.oggi ? p.oggi.montINPS : 0, F = p.oggi ? p.oggi.F : 0, A = p.oggi ? (p.oggi.A || 0) : 0, CF = 0, CA = 0, CL = 0, VOL = 0, RISP = 0, ultimo = null, rF = p.rendF, rA = p.rendA;
     pc.forEach(function (x, y) {
       var eta = p.etaInizio + y, a = anno(x.q, x.anz, p.ore, { eta: eta, anzAzienda: p.oggi ? 99 : y, fondaereo: p.fondaereo });
       var lordo = a.lordo, prevCap = a.prevCap, lav = a.lav, az = a.az, impIrpef = a.impIrpef, irpefN = a.irpefN, addiz = a.addiz, netto = a.netto;
-      var acc = p.pctAccantona * netto, vol = 0, risp = 0;
-      if (p.volFondo) {
-        // l'accantonamento va prima in Fondaereo, fino al limite di deducibilità. Il versamento si deduce:
-        // a parità di sacrificio (acc), si versa anche l'imposta risparmiata, quindi vol = quota netta + risparmio.
-        var vv = volontario(a, acc); vol = vv.vol; risp = vv.risp;
-      }
+      var acc = p.pctAccantona * (netto + 12 * P.speseFuoriBase); // quota del netto in busta, 2% compreso
+      var vv = volontario(a, acc, p.volFondo), vol = vv.vol, risp = vv.risp, fuori = vv.fuori;
       montINPS = montINPS * (1 + P.rivalINPS) + P.computo * prevCap;
-      var accF = vol - risp; // parte del sacrificio netto finita in Fondaereo
       var tfrF = p.conTFR ? a.tfr : 0; // nel calcolatore del 9.4 il TFR va in Fondaereo (non nella tabella del 9.3)
       F = F * (1 + rF) + lav + az + vol + tfrF; CF += lav + az + vol + tfrF;
-      A = A * (1 + rA) + acc - accF; CA += acc - accF;
+      A = A * (1 + rA) + fuori; CA += fuori; CL += lav;
       VOL += vol; RISP += risp;
-      ultimo = { q: x.q, anz: x.anz, lordoMese: lordo / 12, nettoMese: (netto - acc) / 12, nettoPrimaMese: netto / 12, accMese: acc / 12 };
+      ultimo = { q: x.q, anz: x.anz, lordoMese: lordo / 12, nettoMese: (netto - fuori - vol + risp) / 12, nettoPrimaMese: netto / 12, accMese: (lav + vol + fuori) / 12 };
     });
     var bonus = p.oggi ? P.bonusMax : Math.min(P.bonusMax, Math.floor(anni / P.bonusOgni)), etaCoef = Math.max(etaMinC, Math.min(etaMaxC, p.etaPensione + bonus));
     var pensLorda = montINPS * P.coefINPS[etaCoef];
@@ -204,7 +199,7 @@
       anni: anni, bonus: bonus, etaCoef: etaCoef, ultimo: ultimo,
       pensINPSLordaMese: pensLorda / 12, pensINPSMese: pensNetta / 12,
       F: F, A: A, CF: CF, CA: CA, M: F + A, tFondo: tFondo, rend: rA, etaPensione: p.etaPensione,
-      accMedioMese: (CA + VOL - RISP) / (anni * 12), volMedioMese: VOL / (anni * 12), rispMedioMese: RISP / (anni * 12),
+      accMedioMese: (CA + CL + VOL) / (anni * 12), volMedioMese: VOL / (anni * 12), rispMedioMese: RISP / (anni * 12),
       tassoINPS: (pensNetta / 12) / ultimo.nettoMese
     };
   }
@@ -403,18 +398,19 @@
       var ea = $('c-anz'); if (ea) {
         var qE = ruolo.value, aE = Math.max(0, Math.min(MAXANZ, Math.round(+ea.value || 0))), etaE = leggiStato().eta || (ei + aE);
         var ef = effettivo(qE, aE, etaE, p);
-        $('o-eff0').textContent = eur(ef.accMese);
         $('o-effb').textContent = eur(ef.bustaMese);
-        $('r-efff').hidden = $('r-effv').hidden = $('r-effa').hidden = !p.volFondo;
-        if (p.volFondo) {
+        $('o-eff0').textContent = eur(ef.accMese);
+        var conF = p.fondaereo || p.volFondo;
+        $('r-efff').hidden = $('r-effa').hidden = !conF; $('r-effv').hidden = !p.volFondo;
+        if (conF) {
           $('o-efff').textContent = eur(ef.fondoMese);
-          $('o-efffd').textContent = ef.volMese > 0 ? 'costo netto: si versano ' + eur(ef.volMese) + ' al mese in più del 2%, grazie all\u2019imposta risparmiata' : 'il 2% e la quota dell\u2019azienda arrivano già al limite';
+          $('o-efffd').textContent = (p.fondaereo ? 'il 2% (' + eur(ef.lavMese) + ')' : '') + (ef.volMese > 0 ? (p.fondaereo ? ' più ' : '') + 'un versamento volontario di ' + eur(ef.volMese) + ', che fa risparmiare ' + eur(ef.rispMese) + ' di imposte' : '') + ', trattenuti in busta';
           $('o-effv').textContent = (Math.floor(ef.aliquota * 1000) / 10).toLocaleString('it-IT') + '%';
           $('o-effvd').textContent = 'della retribuzione utile al TFR, 2% compreso. Va arrotondata per difetto: per eccesso si rischia di superare i ' + eur(P.limiteDed) + ' e versare contributi non dedotti. Meglio correggere a fine anno con un versamento occasionale';
-          $('o-effa').textContent = eur(ef.aParteMese);
+          $('o-effa').textContent = eur(ef.fuoriMese);
         }
         $('o-eff1').textContent = eur(ef.normale);
-        $('o-eff1d').textContent = 'netto in busta meno ' + eur(ef.pasti) + ' di diarie e meno l\u2019accantonamento';
+        $('o-eff1d').textContent = 'netto in busta meno ' + eur(ef.pasti) + ' di diarie e meno l\u2019accantonamento' + (ef.rispMese > 0 ? ', più ' + eur(ef.rispMese) + ' di imposte risparmiate' : '');
         $('o-eff2').textContent = eur(ef.conAggiuntiva);
         $('o-eff2d').textContent = 'la mensilità aggiuntiva vale ' + eur(ef.nettoX) + ' netti; in quel mese si accantonano ' + eur(ef.accX) + ' in più';
         $('o-eff3').textContent = eur(ef.media);
