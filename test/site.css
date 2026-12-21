@@ -367,3 +367,5 @@ input.inl{width:3.6em;padding:3px 5px;font:inherit;font-weight:600;text-align:ce
 .riep{margin:0 0 4px;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
 .riep-b{font:inherit;font-size:12.5px;font-weight:600;color:var(--link);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
 .calc-in{align-content:start}
+.calc.vuoto .calc-out::before{content:"Inserisci i dati per vedere i risultati.";display:block;font-size:13px;color:var(--muted);padding:6px 0 4px}
+#calc94b.vuoto .calc-out::before{content:"Inserisci l'anzianità nel calcolatore qui sopra per vedere i risultati."}

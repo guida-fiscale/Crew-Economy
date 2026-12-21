@@ -288,6 +288,13 @@
   }
   function eur2(x) { var n = Math.abs(x).toFixed(2).split('.'); return (x < -0.004 ? '−' : '') + n[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + n[1] + ' €'; }
 
+  // campi lasciati vuoti: niente risultati, solo trattini
+  function vuotoId(id) { var e = $(id); return !e || String(e.value).trim() === ''; }
+  function trattini(id, si) {
+    var b = $(id); if (!b) return; b.classList.toggle('vuoto', !!si); if (!si) return;
+    Array.prototype.forEach.call(b.querySelectorAll('.calc-out b, td[id], td.inps'), function (e) { e.textContent = '—'; });
+  }
+
   function init() {
     var box = $('calc9'); if (!box) return;
     var ruolo = $('c-ruolo'), sl = $('c-slider'), h1 = $('c-p1'), h2 = $('c-p2'), toccato = false;
@@ -409,7 +416,13 @@
         limiti(ei, ep); disegna();
         salva = { linea: linea(), q: ruolo.value, ei: ei, ep: ep, v: st.v.slice(), vLinea: linea(), ore: oreS, tfr: $('c-tfr').checked };
       }
+      var VUOTI = { ei: 'c-inizio', ep: 'c-pensione', ore: 'c-ore', eta: 'c-eta', anz: 'c-anz', fondo0: 'c-fondo0', acc0: 'c-acc0', inps0: 'c-inps0' };
+      Object.keys(VUOTI).forEach(function (k) { if (vuotoId(VUOTI[k])) delete salva[k]; });
+      if (!ruolo.value) { delete salva.q; delete salva.v2Q; delete salva.linea; delete salva.vLinea; }
       scriviStato(salva);
+      var manca9 = !ruolo.value || vuotoId('c-inizio') || vuotoId('c-pensione') || vuotoId('c-ore') || (oggi && (vuotoId('c-eta') || vuotoId('c-anz')));
+      ['calc9', 'calc94b', 'calc95', 'calcLinea'].forEach(function (id) { trattini(id, manca9); });
+      if (manca9) return;
       var pass = { linea: linea(), eta: cab() ? [st.v[0], st.v[1]] : [st.v[0]] };
       var p = { etaInizio: ei, etaPensione: ep, carriera: linea() === 'condotta' ? 'FO-CPT' : 'AV-CC-CCS', passaggi: pass, ore: Math.max(30, Math.min(100, num('c-ore', 60))),
         pctAccantona: Math.max(0, Math.min(50, num('c-acc', 10))) / 100, rendF: Math.max(0, Math.min(10, num('c-rendF', 3.5))) / 100, rendA: Math.max(0, Math.min(10, num('c-rendA', 5))) / 100, fondaereo: $('c-fondo').checked, volFondo: $('c-vol').checked };
@@ -424,7 +437,8 @@
       $('l-media').textContent = oggi ? 'media fino alla pensione' : 'media della carriera';
       var res = calcola(p), zero = calcola(Object.assign({}, p, { pctAccantona: 0 }));
       $('l-anni').textContent = oggi ? 'Anni alla pensione' : 'Anni di carriera';
-      var ea = $('c-anz'); if (ea) {
+      trattini('calc94b', vuotoId('c-anz'));
+      var ea = $('c-anz'); if (ea && !vuotoId('c-anz')) {
         var qE = ruolo.value, aE = Math.max(0, Math.min(MAXANZ, Math.round(+ea.value || 0))), etaE = leggiStato().eta || (ei + aE);
         var ef = effettivo(qE, aE, etaE, p);
         $('o-effb').textContent = eur(ef.bustaMese);
@@ -455,7 +469,8 @@
       var qm = 'Prima delle imposte all\u2019uscita. Al netto, con Fondaereo tassato al ' + pct(res.tFondo) + ' e l\u2019accantonamento investito in strumenti finanziari tassati al 26% sui guadagni, il montante totale è di circa ' + eur(res.Mnetto) + '.';
       $('q-mt').setAttribute('data-tip', qm); $('q-mt').setAttribute('aria-label', 'Spiegazione: ' + qm);
       // strumento «Sono in linea?»: montanti attesi oggi secondo la simulazione da inizio carriera, confrontati con quelli reali
-      if ($('calcLinea')) {
+      trattini('calcLinea', vuotoId('v-eta') || vuotoId('v-fondo') || vuotoId('v-acc'));
+      if ($('calcLinea') && !$('calcLinea').classList.contains('vuoto')) {
         var eiI = oggi ? iniz : ei, pI = Object.assign({}, p, { etaInizio: eiI }); delete pI.oggi;
         var EL = Math.max(eiI + 1, Math.min(ep - 1, Math.round(num('v-eta', leggiStato().eta || 45)))), rI = calcola(pI), tj = rI.traj[EL - eiI - 1];
         var F0 = Math.max(0, num('v-fondo', 0)), A0 = Math.max(0, num('v-acc', 0)), dF = tj.F - F0, dA = tj.A - A0, nL = ep - EL;
@@ -560,7 +575,10 @@
     }
     boxes.forEach(function (box) {
       carica(box);
-      var f = box.id === 'calc62' ? tfr : fondo;
+      var f0 = box.id === 'calc62' ? tfr : fondo, f = function (b) {
+        var c = campi(b), m = !c.q.value || c.anz.value === '' || (c.eta && c.eta.value === '');
+        b.classList.toggle('vuoto', m); if (m) { b.querySelector('.calc-out').innerHTML = ''; return; } f0(b);
+      };
       box.addEventListener('input', function () { f(box); }); box.addEventListener('change', function () { f(box); });
       f(box);
     });
@@ -571,14 +589,15 @@
     var box = $('calcStip'); if (!box) return;
     var S = leggiStato();
     if (S.q && T[S.q]) $('s-ruolo').value = S.q; if (S.anz != null) $('s-anz').value = S.anz; if (S.ore) $('s-ore').value = S.ore;
-    if (S.eta) $('s-eta').value = S.eta;
     function n(id, d) { var x = parseFloat(String($(id).value).replace(',', '.')); return isFinite(x) ? x : d; }
     function riga(voce, qta, imp, cls) { return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + voce + '</td><td class="q">' + (qta || '') + '</td><td class="n">' + (imp == null ? '' : eur2(imp)) + '</td></tr>'; }
     function upd() {
       var q = $('s-ruolo').value, anz = Math.max(0, Math.min(45, Math.round(n('s-anz', 5)))), ore = Math.max(0, Math.min(110, n('s-ore', 65)));
       var gg = Math.max(0, Math.min(31, Math.round(n('s-gg', P.giorni)))), dg = Math.max(0, n('s-dg', P.diariaGiorno)), fo = $('s-fondo').checked, x14 = $('s-mese').value === 'x';
-      scriviStato({ q: q, anz: anz, ore: ore });
-      var b = bustaPaga(q, anz, ore, { giorni: gg, diaria: dg, fondaereo: fo, eta: Math.round(n('s-eta', 35)) }), M = b.mese, X = b.extra;
+      var so = {}; if (q) so.q = q; if (!vuotoId('s-anz')) so.anz = anz; if (!vuotoId('s-ore')) so.ore = ore; scriviStato(so);
+      var mancaS = !q || vuotoId('s-anz') || vuotoId('s-ore') || vuotoId('s-gg'); trattini('calcStip', mancaS);
+      if (mancaS) { $('s-busta').innerHTML = ''; return; }
+      var b = bustaPaga(q, anz, ore, { giorni: gg, diaria: dg, fondaereo: fo, eta: leggiStato().eta || 35 }), M = b.mese, X = b.extra;
       var h = '<table class="busta"><thead><tr><th>Voce</th><th class="q">Quantità</th><th class="n">Importo</th></tr></thead><tbody>';
       h += '<tr class="sez"><td colspan="3">Competenze</td></tr>';
       h += riga('Stipendio base', '', M.base);
@@ -626,7 +645,7 @@
     }
     // un calcolatore: nasconde i campi già inseriti e mostra al loro posto una riga di riepilogo con «Modifica»
     Array.prototype.slice.call(document.querySelectorAll('.calc')).forEach(function (box) {
-      var suoi = Array.prototype.slice.call(box.querySelectorAll('[data-k]')).filter(function (el) { return gia.indexOf(el.getAttribute('data-k')) >= 0; });
+      var suoi = Array.prototype.slice.call(box.querySelectorAll('[data-k]')).filter(function (el) { return gia.indexOf(el.getAttribute('data-k')) >= 0 && String(el.value).trim() !== ''; });
       if (!suoi.length) return;
       var lab = function (el) { return el.closest('label') || el.parentNode; };
       var riep = document.createElement('p'); riep.className = 'riep';
