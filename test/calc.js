@@ -200,16 +200,16 @@
     return prec ? { ivg: 0, diaria: 0 } : { ivg: d.ivg_giorno[q] * d.giornate_anno[g], diaria: d.ore_anno[g] * d.diaria_oraria };
   }
 
-  /* Un anno di retribuzione. o: { eta, anzAzienda (anni), fondaereo (bool) } */
+  /* Un anno di retribuzione. o: { eta, anzAzienda (anni), fondaereo (bool), k (crescita reale degli stipendi rispetto alle tabelle di oggi: moltiplica tutte le voci, non scaglioni e limiti) } */
   function anno(q, anz, ore, o) {
     o = o || {};
     var prec = !!o.precedente, t = (prec ? TP : T)[q], k = Math.min(anz, t.base.length - 1), mI = prec ? CP.mensilita_ivmg : 14; // precedente: contratto fino ad agosto 2026
-    var B = t.base[k], I = t.ivmg[k];
-    var fisso = 14 * B + mI * I, ivoA = 12 * ivo(q, anz, ore, prec);
-    var gg = o.giorni == null ? P.giorni : o.giorni, dg = o.diaria == null ? P.diariaGiorno : o.diaria;
+    var kS = o.k == null ? 1 : o.k, B = t.base[k] * kS, I = t.ivmg[k] * kS;
+    var fisso = 14 * B + mI * I, ivoA = 12 * ivo(q, anz, ore, prec) * kS;
+    var gg = o.giorni == null ? P.giorni : o.giorni, dg = (o.diaria == null ? P.diariaGiorno : o.diaria) * kS;
     var diarie = 12 * dg * gg, diarieImp = diarie * P.quotaDiarieImponibile;
-    var resp = 12 * gg * (prec ? 0 : P.respGiorno[q] || 0); // indennità giornaliera da responsabile di cabina, imponibile al 50%
-    var ferie = ferieAnno(q, anz, o.eta, prec), add = addestramentoAnno(q, prec);
+    var resp = 12 * gg * (prec ? 0 : P.respGiorno[q] || 0) * kS; // indennità giornaliera da responsabile di cabina, imponibile al 50%
+    var ferie = ferieAnno(q, anz, o.eta, prec) * kS, add = addestramentoAnno(q, prec); add.ivg *= kS; add.diaria *= kS;
     var lordo = fisso + ivoA + diarie + resp + ferie + add.ivg + add.diaria;
     var impPrev = 14 * B + 0.5 * (mI * I + ivoA + resp + add.ivg) + diarieImp + ferie;
     var prevCap = Math.min(impPrev, P.massimale), inps = P.inps * prevCap;
@@ -244,7 +244,7 @@
   // imposte (IRPEF + addizionali) risparmiate deducendo v euro da un anno già calcolato
   function risparmioDeduzione(a, v) { var i2 = a.impIrpef - v; return (a.irpefN + a.addiz) - (Math.max(0, irpef(i2) - detrLav(i2)) + P.addiz * i2); }
 
-  /* p: { etaInizio, etaPensione, carriera, ore, pctAccantona (0..1), rendF (Fondaereo), rendA (investimenti alternativi), entrambi inflazione compresa, fondaereo (bool) } */
+  /* p: { etaInizio, etaPensione, carriera, ore, pctAccantona (0..1), rendF (Fondaereo), rendA (investimenti alternativi), crescita (degli stipendi, facoltativa), tutti con l'inflazione compresa, fondaereo (bool) } */
   function calcola(p) {
     var anni = Math.max(1, p.etaPensione - p.etaInizio), tratti = null;
     if (p.passaggi) { // età dei passaggi scelte dall'utente: { linea: 'condotta'|'cabina', eta: [..] }
@@ -262,10 +262,11 @@
     var montINPS = p.oggi ? p.oggi.montINPS : 0, F = p.oggi ? p.oggi.F : 0, A = p.oggi ? (p.oggi.A || 0) : 0, CA = 0, CL = 0, VOL = 0, RISPT = 0, RISP = 0, ultimo = null, rF = reale(p.rendF), rA = reale(p.rendA);
     // basi fiscali (versato): le imposte colpiscono valori nominali, quindi in euro di oggi il versato perde ogni anno l'inflazione
     var BF = p.oggi ? p.oggi.F * (p.oggi.quotaF == null ? 1 : p.oggi.quotaF) : 0, BA = A;
+    var gS = p.crescita == null ? 0 : reale(p.crescita); // crescita reale: gli stipendi salgono con i contratti, scaglioni e limiti con i prezzi
     pc.forEach(function (x, y) {
-      var eta = p.etaInizio + y, a = anno(x.q, x.anz, p.ore, { eta: eta, anzAzienda: p.oggi ? 99 : y, fondaereo: p.fondaereo });
+      var kS = Math.pow(1 + gS, y), eta = p.etaInizio + y, a = anno(x.q, x.anz, p.ore, { k: kS, eta: eta, anzAzienda: p.oggi ? 99 : y, fondaereo: p.fondaereo });
       var lordo = a.lordo, prevCap = a.prevCap, lav = a.lav, az = a.az, impIrpef = a.impIrpef, irpefN = a.irpefN, addiz = a.addiz, netto = a.netto;
-      var netto0 = p.fondaereo ? anno(x.q, x.anz, p.ore, { eta: eta, anzAzienda: p.oggi ? 99 : y, fondaereo: false }).netto : netto;
+      var netto0 = p.fondaereo ? anno(x.q, x.anz, p.ore, { k: kS, eta: eta, anzAzienda: p.oggi ? 99 : y, fondaereo: false }).netto : netto;
       var acc = p.pctAccantona * (netto0 + 12 * P.speseFuoriBase); // quota del netto senza alcun versamento a Fondaereo, 2% compreso
       var vv = volontario(a, acc, p.volFondo), vol = vv.vol, risp = vv.risp, fuori = vv.fuori;
       montINPS = montINPS * (1 + P.rivalINPS) + P.computo * prevCap;
@@ -493,7 +494,7 @@
       if (manca9) return;
       var pass = { linea: linea(), eta: cab() ? [st.v[0], st.v[1]] : [st.v[0]] };
       var p = { etaInizio: ei, etaPensione: ep, carriera: linea() === 'condotta' ? 'FO-CPT' : 'AV-CC-CCS', passaggi: pass, ore: Math.max(30, Math.min(100, num('c-ore', 60))),
-        pctAccantona: Math.max(0, Math.min(50, num('c-acc', 10))) / 100, rendF: Math.max(0, Math.min(10, num('c-rendF', 3.5))) / 100, rendA: Math.max(0, Math.min(10, num('c-rendA', 5))) / 100, fondaereo: $('c-fondo').checked, volFondo: $('c-vol').checked };
+        pctAccantona: Math.max(0, Math.min(50, num('c-acc', 10))) / 100, rendF: Math.max(0, Math.min(10, num('c-rendF', 3.5))) / 100, rendA: Math.max(0, Math.min(10, num('c-rendA', 5))) / 100, crescita: Math.max(0, Math.min(10, num('c-cresc', DATI.calcolatore.crescita_stipendi))) / 100, fondaereo: $('c-fondo').checked, volFondo: $('c-vol').checked };
       p.conTFR = $('c-tfr').checked;
       if (oggi) {
         var Q = qs(), c = ci(), trP = [[Q[0], 0]];
