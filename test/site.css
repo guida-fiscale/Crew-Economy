@@ -344,6 +344,7 @@ input.inl{width:3.6em;padding:3px 5px;font:inherit;font-weight:600;text-align:ce
 .cs-oggi{position:absolute;top:-6px;bottom:-6px;width:2px;margin-left:-1px;background:var(--ink);pointer-events:none;z-index:1}
 .cs-oggi span{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font:600 10px/1 var(--sans);color:var(--ink);text-transform:uppercase;letter-spacing:.05em}
 .cs-past[hidden],.cs-oggi[hidden]{display:none}
+.car-slider:has(.cs-oggi:not([hidden])){margin-top:26px}
 .firma{text-align:right;font-style:italic;margin:1.2em 0 1.6em}
 .calc-piu{display:block;width:100%;margin:10px 0 4px;padding:9px 10px;font:inherit;font-size:14px;font-weight:600;color:var(--link);background:transparent;border:1px solid var(--line);border-radius:8px;cursor:pointer}
 .calc-piu:hover{border-color:var(--amber)}
@@ -383,6 +384,7 @@ input.inl{width:3.6em;padding:3px 5px;font:inherit;font-weight:600;text-align:ce
 .ck-menu summary::-webkit-details-marker{display:none}
 .ck-apri{margin-left:auto;font-size:12.5px;text-decoration:underline}
 .ck-head{text-align:right;font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0 0 -8px;padding-right:2px}
+.ck-avviso{border:1.5px solid var(--at);border-radius:8px;background:var(--atbg);color:var(--ink);padding:8px 10px;font-size:13px;line-height:1.4}
 .ck-menu ul{list-style:none;margin:6px 0 2px;padding:0;display:grid;gap:4px}
 .ck-menu li{display:flex;justify-content:space-between;gap:8px;align-items:baseline;color:var(--muted)}
 .ck-mod{font:inherit;font-size:12.5px;font-weight:600;color:var(--link);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;flex:none}

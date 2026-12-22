@@ -721,17 +721,20 @@
     });
     function conf() { var t = leggiStato().conf; return Array.isArray(t) ? t : []; }
     function vals() { var v = leggiStato().vals; return v && typeof v === 'object' ? v : {}; }
-    function salvaVal(k, x) { var v = vals(); v[k] = x; scriviStato({ vals: v }); }
+    function quando() { var d = leggiStato().quando; return d && typeof d === 'object' ? d : {}; }
+    function salvaVal(k, x) { var v = vals(), d = quando(); v[k] = x; d[k] = Date.now(); scriviStato({ vals: v, quando: d }); }
     function chiave(el) { return el.getAttribute('data-k') || el.id; }
     function nome(lab) {
       var s = lab.querySelector('span:not(.ck-row)'), t = (s || lab).cloneNode(true);
       Array.prototype.forEach.call(t.querySelectorAll('button,small,select,input,.ck'), function (x) { x.remove(); });
       return t.textContent.replace(/\s+/g, ' ').trim();
     }
-    // nomi brevi e unità per l'elenco «Dati salvati»; per i campi non elencati vale l'etichetta intera
-    var BREVI = { q: ['Ruolo'], anz: ['Anzianità', ' anni'], eta: ['Età attuale', ' anni'], ore: ['Ore di volo al mese'], 'c-inizio': ['Inizio carriera a', ' anni'], 'c-pensione': ['Pensione a', ' anni'],
-      'c-acc': ['Netto da accantonare', '%'], 'c-rendF': ['Rendimento Fondaereo', '%'], 'c-rendA': ['Rendimento altri investimenti', '%'], fondo0: ['In Fondaereo oggi', ' €'], acc0: ['Risparmi e investimenti oggi', ' €'],
-      'c-inps0': ['Montante INPS', ' €'], 's-gg': ['Giorni fuori base'], 's-dg': ['Diaria media al giorno', ' €'], 's-mese': ['Mese'] };
+    // si possono salvare (e nascondere) solo i dati che si aggiornano di rado; quelli con cui si fanno le prove (ore, percentuale, rendimenti) restano sempre visibili
+    var SALVABILI = ['q', 'anz', 'eta', 'c-inizio', 'c-pensione', 'fondo0', 'acc0', 'c-inps0', 's-gg', 's-dg'];
+    var SCADONO = ['anz', 'eta', 'fondo0', 'acc0', 'c-inps0'], ANNO_MS = 365 * 864e5; // dati da ricontrollare dopo un anno
+    // nomi brevi e unità per l'elenco «Dati salvati»
+    var BREVI = { q: ['Ruolo'], anz: ['Anzianità', ' anni'], eta: ['Età attuale', ' anni'], 'c-inizio': ['Inizio carriera a', ' anni'], 'c-pensione': ['Pensione a', ' anni'],
+      fondo0: ['In Fondaereo oggi', ' €'], acc0: ['Risparmi e investimenti oggi', ' €'], 'c-inps0': ['Montante INPS', ' €'], 's-gg': ['Giorni fuori base'], 's-dg': ['Diaria media al giorno', ' €'] };
     function voceBreve(v) {
       var b = BREVI[v.chiave] || [nome(v.lab)], x = valore(v.campo), u = b[1] || '';
       if (x === '') return b[0] + ': —';
@@ -741,12 +744,15 @@
     function valore(el) { return el.tagName === 'SELECT' ? (el.options[el.selectedIndex] || {}).text || '' : String(el.value); }
     var voci = [];
     Array.prototype.forEach.call(document.querySelectorAll('.calc .calc-in'), function (cin) {
-      var labs = Array.prototype.filter.call(cin.querySelectorAll('label'), function (l) { var f = l.querySelector('input,select'); return f && f.type !== 'checkbox' && f.type !== 'range'; });
+      var labs = Array.prototype.filter.call(cin.querySelectorAll('label'), function (l) { var f = l.querySelector('input,select'); return f && SALVABILI.indexOf(chiave(f)) >= 0; });
       if (!labs.length) return;
       var menu = document.createElement('details'); menu.className = 'ck-menu'; menu.hidden = true;
       menu.innerHTML = '<summary></summary><ul></ul>';
       var tit = cin.querySelector(':scope > .calc-tit'); if (tit) tit.insertAdjacentElement('afterend', menu); else cin.insertBefore(menu, cin.firstChild);
       var head = document.createElement('div'); head.className = 'ck-head'; head.textContent = 'Salva'; menu.insertAdjacentElement('afterend', head);
+      var avv = document.createElement('div'); avv.className = 'ck-avviso'; avv.hidden = true;
+      avv.innerHTML = '<span></span> <button type="button" class="ck-mod">Sono ancora giusti</button>'; menu.insertAdjacentElement('afterend', avv);
+      avv.querySelector('button').addEventListener('click', function () { var d = quando(); (avv.dataset.k || '').split(' ').forEach(function (k) { if (k) d[k] = Date.now(); }); scriviStato({ quando: d }); aggiornaMenu(); });
       labs.forEach(function (l) {
         var f = l.querySelector('input,select'), riga = document.createElement('span'); riga.className = 'ck-row';
         f.parentNode.insertBefore(riga, f); riga.appendChild(f);
@@ -768,6 +774,12 @@
     }
     function aggiornaMenu() {
       var t = conf();
+      Array.prototype.forEach.call(document.querySelectorAll('.ck-menu'), function (m) { // «Salva» solo se resta un dato da salvare
+        m.nextElementSibling.nextElementSibling.hidden = !voci.some(function (v) { return v.menu === m && t.indexOf(v.chiave) < 0 && !v.lab.hidden; });
+        var d = quando(), vecchi = voci.filter(function (v) { return v.menu === m && t.indexOf(v.chiave) >= 0 && !v.lab.hidden && SCADONO.indexOf(v.chiave) >= 0 && Date.now() - (d[v.chiave] || Date.now()) > ANNO_MS; });
+        var avv = m.nextElementSibling; avv.hidden = !vecchi.length; avv.dataset.k = vecchi.map(function (v) { return v.chiave; }).join(' ');
+        avv.querySelector('span').textContent = 'Salvati più di un anno fa, da controllare: ' + vecchi.map(function (v) { return BREVI[v.chiave][0].toLowerCase().replace('in fondaereo oggi', 'posizione in Fondaereo').replace('inps', 'INPS'); }).join(', ') + '.';
+      });
       Array.prototype.forEach.call(document.querySelectorAll('.ck-menu'), function (m) {
         var mie = voci.filter(function (v) { return v.menu === m && t.indexOf(v.chiave) >= 0 && !v.lab.hidden; });
         m.hidden = !mie.length; if (!mie.length) return;
@@ -784,12 +796,17 @@
         });
       });
     }
-    var V = vals(), tC = conf();
+    var V = vals(), tC = conf().filter(function (k) { return SALVABILI.indexOf(k) >= 0; });
+    if (tC.length !== conf().length) { // salvataggi di una versione precedente: tornano visibili
+      Object.keys(V).forEach(function (k) { if (SALVABILI.indexOf(k) < 0) delete V[k]; }); scriviStato({ conf: tC, vals: V });
+    }
     voci.forEach(function (v) {
       if (tC.indexOf(v.chiave) < 0 || V[v.chiave] == null || String(v.campo.value) === String(V[v.chiave])) return;
       if (v.campo.tagName === 'SELECT' && !Array.prototype.some.call(v.campo.options, function (op) { return op.value === String(V[v.chiave]); })) return;
       v.campo.value = V[v.chiave]; v.campo.dispatchEvent(new Event('change', { bubbles: true }));
     });
+    var dQ = quando(), nuovi = tC.filter(function (k) { return !dQ[k]; }); // salvataggi senza data: l'anno parte da ora
+    if (nuovi.length) { nuovi.forEach(function (k) { dQ[k] = Date.now(); }); scriviStato({ quando: dQ }); }
     applica();
     document.addEventListener('click', function (e) { if (e.target.closest('[role=tab]')) setTimeout(aggiornaMenu, 0); });
     Array.prototype.forEach.call(document.querySelectorAll('.ck-menu'), function (m) { m.addEventListener('toggle', aggiornaMenu); });
