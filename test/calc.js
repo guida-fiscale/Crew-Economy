@@ -552,7 +552,7 @@
           // differenza portata alla pensione, ciascuna al proprio rendimento: chi è avanti da una parte compensa l'altra
           var gA = reale(p.rendA), G = -(dF * Math.pow(1 + reale(p.rendF), nL) + dA * Math.pow(1 + gA, nL)), manco = G > 0.5;
           $('v-ok').hidden = manco; $('v-ko').hidden = !manco;
-          $('v-ok').textContent = 'Nel complesso siamo in linea' + (G < -0.5 ? ', anzi avanti: alla pensione ci sarebbero circa ' + eur(-G) + ' in più.' : '.');
+          $('v-ok').textContent = 'Nel complesso sono in linea' + (G < -0.5 ? ', anzi avanti: alla pensione ci sarebbero circa ' + eur(-G) + ' in più.' : '.');
           if (manco) {
             var Dy = Math.abs(gA) > 1e-9 ? G * gA / (Math.pow(1 + gA, nL) - 1) : G / nL;
             var baseMed = res.traj.reduce(function (s, x) { return s + x.base; }, 0) / res.traj.length, pN = p.pctAccantona + Dy / baseMed;
