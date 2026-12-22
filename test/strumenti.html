@@ -53,7 +53,7 @@
 </nav>
 <main id="main">
 <div class="strip"><span class="code">STRUMENTI</span></div><h2 id="strumenti">Strumenti</h2><p class="lead">Qui ci sono tutti i calcolatori della guida, uno sotto l'altro. Sono gli stessi che si trovano nei capitoli e condividono i dati: quello che si inserisce qui si ritrova là, e viceversa. I dati restano sul dispositivo e non vengono inviati a nessuno.</p>
-<nav aria-label="Strumenti" class="inchap"><div class="inchap-h">Strumenti</div><a href="#t-stip">Stima dello stipendio</a><a href="#t-sit">La mia situazione economica, oggi e in pensione</a><a href="#t-linea">Sono in linea?</a><a href="#t-uso">Cosa fare del montante</a><a href="#t-tfr">Il TFR</a><a href="#t-fondo">Fondaereo</a><a href="#t-50">Il regime al 50%</a></nav>
+<nav aria-label="Strumenti" class="inchap"><div class="inchap-h">Strumenti</div><a href="#t-stip">Stima dello stipendio</a><a href="#t-sit">La mia situazione economica, oggi e in pensione</a><a href="#t-uso">Cosa fare del montante</a><a href="#t-tfr">Il TFR</a><a href="#t-fondo">Fondaereo</a><a href="#t-50">Il regime al 50%</a></nav>
 <h3 id="t-stip">Stima dello stipendio</h3>
 <p>Una busta paga stimata, voce per voce, con il contratto attuale. È una stima: la busta vera può cambiare per straordinari, voli particolari, conguagli e addizionali, che si trattengono con un anno di ritardo.</p>
 <div class="calc" id="calcStip">
@@ -80,7 +80,7 @@
 </div>
 </div>
 <h3 id="t-sit">La mia situazione economica, oggi e in pensione</h3>
-<p>La simulazione del <a href="capitolo-9.html#s9-4">paragrafo 9.4</a>: quanto mettere da parte e che pensione aspettarsi.</p>
+<p>La simulazione del <a href="capitolo-9.html#s9-4">paragrafo 9.4</a>: quanto mettere da parte e che pensione aspettarsi. Con la scheda «Dalla mia situazione di oggi» mostra anche se i risparmi sono in linea con l'età.</p>
 <div class="calc" id="calc9">
 <div class="calc-in">
 <p class="calc-tit"><b>I dati</b></p>
@@ -98,10 +98,10 @@
 <div aria-label="Tipo di simulazione" class="calc-tabs" role="tablist"><button aria-selected="true" id="t-inizio" role="tab" type="button">Da inizio carriera</button><button aria-selected="false" id="t-oggi" role="tab" type="button">Dalla mia situazione di oggi</button></div>
 <label class="solo-oggi" hidden="">Età attuale<input data-k="eta" id="c-eta" inputmode="numeric" max="66" min="18" type="number" value="45"/></label>
 <label id="l-inizio"><span>Età di inizio carriera <button aria-label="Spiegazione: L'età del primo contributo al Fondo Volo, anche con un'altra compagnia." class="qtip" data-tip="L'età del primo contributo al Fondo Volo, anche con un'altra compagnia." type="button">?</button></span><input id="c-inizio" inputmode="numeric" max="50" min="18" type="number" value="25"/></label>
-<label class="solo-oggi" hidden=""><span>Posizione in Fondaereo oggi (€) <button aria-label="Spiegazione: Il saldo della posizione, TFR compreso." class="qtip" data-tip="Il saldo della posizione, TFR compreso." type="button">?</button></span><input data-k="fondo0" id="c-fondo0" inputmode="numeric" min="0" step="1000" type="number" value="0"/></label>
-<label class="solo-oggi" hidden=""><span>Risparmi e investimenti a oggi (€) <button aria-label="Spiegazione: Conto, titoli, ETF: tutto tranne la posizione in Fondaereo." class="qtip" data-tip="Conto, titoli, ETF: tutto tranne la posizione in Fondaereo." type="button">?</button></span><input data-k="acc0" id="c-acc0" inputmode="numeric" min="0" step="1000" type="number" value="0"/></label>
+<label class="solo-oggi" hidden=""><span>Posizione in Fondaereo oggi (€) <button aria-label="Spiegazione: Il saldo della posizione, TFR compreso." class="qtip" data-tip="Il saldo della posizione, TFR compreso." type="button">?</button></span><input data-k="fondo0" id="c-fondo0" inputmode="numeric" min="0" placeholder="0" step="1000" type="number"/></label>
+<label class="solo-oggi" hidden=""><span>Risparmi e investimenti a oggi (€) <button aria-label="Spiegazione: Conto, titoli, ETF: solo quelli messi da parte per la pensione, senza la posizione in Fondaereo." class="qtip" data-tip="Conto, titoli, ETF: solo quelli messi da parte per la pensione, senza la posizione in Fondaereo." type="button">?</button></span><input data-k="acc0" id="c-acc0" inputmode="numeric" min="0" placeholder="0" step="1000" type="number"/></label>
 <label class="solo-oggi" hidden="" id="l-inps0"><span>Montante contributivo INPS (€) <button aria-label="Spiegazione: Si trova sul sito dell'INPS, nel servizio «La mia pensione futura», sezione «Situazione attuale», con accesso tramite SPID o CIE." class="qtip" data-tip="Si trova sul sito dell'INPS, nel servizio «La mia pensione futura», sezione «Situazione attuale», con accesso tramite SPID o CIE." type="button">?</button> <a class="qlink" href="https://www.inps.it/content/inps-site/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.la-mia-pensione-futura-simulazione-della-propria-pensione-50033.la-mia-pensione-futura-simulazione-della-propria-pensione.html" rel="noopener" target="_blank">sito INPS</a></span><input aria-describedby="e-inps0" id="c-inps0" inputmode="numeric" min="0" step="1000" type="number" value="0"/><small class="calc-err" hidden="" id="e-inps0">Inserisci il montante contributivo INPS, oppure spunta «Non lo conosco: fai una stima». Senza questo dato la pensione INPS risulta quasi nulla e il tasso di sostituzione non ha senso.</small></label>
-<label class="chk solo-oggi" hidden="" id="l-stima"><input id="c-inpsstima" type="checkbox"/> <span>Non lo conosco: fai una stima <button aria-label="Spiegazione: La stima applica agli anni passati gli stipendi del contratto di oggi, seguendo la carriera indicata nel cursore. Se la carriera passata è stata diversa, per esempio con altre compagnie, periodi di cassa integrazione o contratti precedenti, la stima può essere anche molto sbagliata." class="qtip" data-tip="La stima applica agli anni passati gli stipendi del contratto di oggi, seguendo la carriera indicata nel cursore. Se la carriera passata è stata diversa, per esempio con altre compagnie, periodi di cassa integrazione o contratti precedenti, la stima può essere anche molto sbagliata." type="button">?</button></span></label>
+<label class="chk solo-oggi" hidden="" id="l-stima"><input id="c-inpsstima" type="checkbox"/> <span>Non lo conosco: fai una stima <button aria-label="Spiegazione: La stima applica agli anni passati gli stipendi del contratto in vigore fino ad agosto 2026, seguendo la carriera indicata nel cursore. Se la carriera passata è stata diversa, per esempio con altre compagnie, periodi di cassa integrazione o contratti precedenti, la stima può essere anche molto sbagliata." class="qtip" data-tip="La stima applica agli anni passati gli stipendi del contratto in vigore fino ad agosto 2026, seguendo la carriera indicata nel cursore. Se la carriera passata è stata diversa, per esempio con altre compagnie, periodi di cassa integrazione o contratti precedenti, la stima può essere anche molto sbagliata." type="button">?</button></span></label>
 <p class="calc-nota solo-oggi" hidden="" id="o-inps0"></p>
 <div class="clab"><span><span id="l-carriera">Carriera prevista</span> <button aria-label="Spiegazione: Sposta i segnalini per scegliere a che età avvengono i passaggi di qualifica; portati in fondo, il passaggio non avviene. Nella scheda «Dalla mia situazione di oggi» la parte chiara è la carriera già fatta." class="qtip" data-tip="Sposta i segnalini per scegliere a che età avvengono i passaggi di qualifica; portati in fondo, il passaggio non avviene. Nella scheda «Dalla mia situazione di oggi» la parte chiara è la carriera già fatta." type="button">?</button></span>
 <div class="car-slider" id="c-slider"><div class="cs-seg" id="cs-s0"></div><div class="cs-seg" id="cs-s1"></div><div class="cs-seg" id="cs-s2"></div><div class="cs-past" hidden="" id="cs-past"></div><div class="cs-oggi" hidden="" id="cs-oggi"><span>oggi</span></div><div class="cs-h" id="c-p1" role="slider" tabindex="0"></div><div class="cs-h" id="c-p2" role="slider" tabindex="0"></div></div>
@@ -110,15 +110,36 @@
 <div class="calc-out">
 <p class="out-tit">La mia situazione economica alla pensione</p>
 <div class="row tot"><span>Tasso di sostituzione senza accantonamento<small id="o-semaforo"></small></span><b id="o-tinps0"></b></div>
-<div class="row"><span>Pensione INPS netta mensile</span><b id="o-inps"></b></div>
-<div class="row"><span>Montante in Fondaereo <button aria-label="Spiegazione: Al ritiro si paga un'imposta dal 15% al 9%: scende dello 0,3% per ogni anno di iscrizione oltre il 15° e arriva al 9% dopo 35 anni. Si applica solo ai contributi dedotti e al TFR. I rendimenti hanno già pagato il 20% ogni anno dentro il fondo, e i contributi non dedotti (oltre i 5.300 € l'anno) all'uscita non si tassano." class="qtip" data-tip="Al ritiro si paga un'imposta dal 15% al 9%: scende dello 0,3% per ogni anno di iscrizione oltre il 15° e arriva al 9% dopo 35 anni. Si applica solo ai contributi dedotti e al TFR. I rendimenti hanno già pagato il 20% ogni anno dentro il fondo, e i contributi non dedotti (oltre i 5.300 € l'anno) all'uscita non si tassano." type="button">?</button></span><b id="o-mf"></b></div>
-<div class="row"><span>Montante dell'accantonamento <button aria-label="Spiegazione: Alla vendita si paga il 26% sui guadagni (non sul capitale versato) per ETF e azioni, il 12,5% per i titoli di Stato. Ogni anno si paga anche l'imposta di bollo dello 0,2% sul valore investito." class="qtip" data-tip="Alla vendita si paga il 26% sui guadagni (non sul capitale versato) per ETF e azioni, il 12,5% per i titoli di Stato. Ogni anno si paga anche l'imposta di bollo dello 0,2% sul valore investito." type="button">?</button></span><b id="o-ma"></b></div>
-<div class="row tot"><span>Montante lordo totale <button aria-label="Spiegazione: Prima delle imposte all'uscita." class="qtip" data-tip="Prima delle imposte all'uscita." id="q-mt" type="button">?</button></span><b id="o-mt"></b></div>
+<div class="row"><span>Pensione INPS netta mensile<small>in euro di oggi, al netto delle imposte</small></span><b id="o-inps"></b></div>
+<div class="row"><span>Montante in Fondaereo <button aria-label="Spiegazione: Al ritiro si paga un'imposta dal 15% al 9%: scende dello 0,3% per ogni anno di iscrizione oltre il 15° e arriva al 9% dopo 35 anni. Si applica solo ai contributi dedotti e al TFR. I rendimenti hanno già pagato il 20% ogni anno dentro il fondo, e i contributi non dedotti (oltre i 5.300 € l'anno) all'uscita non si tassano." class="qtip" data-tip="Al ritiro si paga un'imposta dal 15% al 9%: scende dello 0,3% per ogni anno di iscrizione oltre il 15° e arriva al 9% dopo 35 anni. Si applica solo ai contributi dedotti e al TFR. I rendimenti hanno già pagato il 20% ogni anno dentro il fondo, e i contributi non dedotti (oltre i 5.300 € l'anno) all'uscita non si tassano." type="button">?</button><small>in euro di oggi</small></span><b id="o-mf"></b></div>
+<div class="row"><span>Montante dell'accantonamento <button aria-label="Spiegazione: Alla vendita si paga il 26% sui guadagni (non sul capitale versato) per ETF e azioni, il 12,5% per i titoli di Stato. Ogni anno si paga anche l'imposta di bollo dello 0,2% sul valore investito." class="qtip" data-tip="Alla vendita si paga il 26% sui guadagni (non sul capitale versato) per ETF e azioni, il 12,5% per i titoli di Stato. Ogni anno si paga anche l'imposta di bollo dello 0,2% sul valore investito." type="button">?</button><small>in euro di oggi</small></span><b id="o-ma"></b></div>
+<div class="row tot"><span>Montante lordo totale <button aria-label="Spiegazione: Prima delle imposte all'uscita." class="qtip" data-tip="Prima delle imposte all'uscita." id="q-mt" type="button">?</button><small>in euro di oggi</small></span><b id="o-mt"></b></div>
 <button aria-controls="o-piu" aria-expanded="false" class="calc-piu" id="b-piu" type="button">Mostra altri risultati</button>
 <div hidden="" id="o-piu">
 <div class="row"><span>Messo da parte ogni mese<small id="l-media">media della carriera</small></span><b id="o-acc"></b></div>
 <div class="row"><span id="l-anni">Anni di carriera</span><b id="o-anni"></b></div>
 <div class="row"><span>Ultimo stipendio netto mensile<small>già tolti 500 € di diarie spese in trasferta</small></span><b id="o-ultimo"></b></div>
+</div>
+<div class="solo-oggi" hidden="" id="b-linea">
+<p class="out-tit">I miei risparmi sono in linea? <button aria-label="Spiegazione: Il valore atteso è quello che avremmo oggi mettendo da parte, dall'inizio della carriera, la stessa percentuale del netto indicata sopra, con gli stessi rendimenti e le stesse spunte." class="qtip" data-tip="Il valore atteso è quello che avremmo oggi mettendo da parte, dall'inizio della carriera, la stessa percentuale del netto indicata sopra, con gli stessi rendimenti e le stesse spunte." type="button">?</button></p>
+<p class="calc-nota" hidden="" id="v-vuoto">Per il confronto servono la posizione in Fondaereo e i risparmi a oggi (0 se non ce ne sono) e almeno un anno di carriera.</p>
+<div id="v-dati">
+<div class="row"><span>In Fondaereo oggi</span><b id="v-fho"></b></div>
+<div class="row"><span>Atteso alla nostra età</span><b id="v-fatt"></b></div>
+<div class="row tot"><span>Differenza</span><b id="v-fdiff"></b></div>
+<div class="row"><span>Risparmi e investimenti oggi</span><b id="v-aho"></b></div>
+<div class="row"><span>Attesi alla nostra età</span><b id="v-aatt"></b></div>
+<div class="row tot"><span>Differenza</span><b id="v-adiff"></b></div>
+<p class="calc-nota" hidden="" id="v-ok"></p>
+<div id="v-ko">
+<p class="out-tit">Per recuperare entro la pensione</p>
+<div class="row"><span>Mancherebbero alla pensione<small>la differenza di oggi, fatta crescere ai rendimenti indicati</small></span><b id="v-buco"></b></div>
+<div class="row tot"><span>Da accantonare in più ogni mese<small>in euro di oggi, investiti fuori dal fondo</small></span><b id="v-mese"></b></div>
+<div class="row"><span>Nuova percentuale del netto da accantonare</span><b id="v-pct"></b></div>
+<div class="row"><span>Tasso di sostituzione se si recupera<small>pensione INPS più rendita vitalizia di tutto il montante</small></span><b id="v-tprev"></b></div>
+<div class="row"><span>Tasso di sostituzione se non si recupera</span><b id="v-tgap"></b></div>
+</div>
+</div>
 </div>
 </div>
 </div>
@@ -136,32 +157,6 @@
 <div class="row tot"><span>Netto reale in un mese ordinario <button aria-label="Spiegazione: Il netto in busta meno l'accantonamento e le diarie spese. Comprende l'imposta risparmiata grazie al versamento in Fondaereo." class="qtip" data-tip="Il netto in busta meno l'accantonamento e le diarie spese. Comprende l'imposta risparmiata grazie al versamento in Fondaereo." type="button">?</button></span><b id="o-eff1"></b></div>
 <div class="row"><span>Netto reale a giugno e dicembre</span><b id="o-eff2"></b></div>
 <div class="row"><span>Netto reale in media <button aria-label="Spiegazione: La 13ª e la 14ª divise sui 12 mesi." class="qtip" data-tip="La 13ª e la 14ª divise sui 12 mesi." type="button">?</button></span><b id="o-eff3"></b></div>
-</div>
-</div>
-<h3 id="t-linea">Sono in linea?</h3>
-<p>Confronta quello che hai già messo da parte con quello che la simulazione qui sopra prevede alla tua età. I valori attesi usano i dati del calcolatore qui sopra (età di inizio carriera, carriera, percentuale, rendimenti e spunte), come se si fosse partiti da inizio carriera.</p>
-<div class="calc" id="calcLinea">
-<div class="calc-in">
-<label><span>Età attuale</span><input data-k="eta" id="v-eta" inputmode="numeric" max="66" min="19" type="number" value="45"/></label>
-<label><span>Posizione in Fondaereo oggi (€)<small>TFR compreso: si legge nell'area riservata del fondo</small></span><input data-k="fondo0" id="v-fondo" inputmode="decimal" min="0" step="1000" type="number" value="0"/></label>
-<label><span>Risparmi e investimenti oggi (€)<small>quelli messi da parte per la pensione</small></span><input data-k="acc0" id="v-acc" inputmode="decimal" min="0" step="1000" type="number" value="0"/></label>
-</div>
-<div class="calc-out">
-<p class="out-tit">Fondaereo a <span id="v-etad"></span> anni</p>
-<div class="row"><span>Previsto dalla simulazione</span><b id="v-fatt"></b></div>
-<div class="row tot"><span>Differenza</span><b id="v-fdiff"></b></div>
-<p class="out-tit">Accantonamento a <span id="v-etad2"></span> anni</p>
-<div class="row"><span>Previsto dalla simulazione</span><b id="v-aatt"></b></div>
-<div class="row tot"><span>Differenza</span><b id="v-adiff"></b></div>
-<p class="calc-nota" hidden="" id="v-ok"></p>
-<div id="v-ko">
-<p class="out-tit">Per recuperare entro la pensione</p>
-<div class="row"><span>Mancherebbero alla pensione<small>la differenza di oggi, fatta crescere ai rendimenti indicati</small></span><b id="v-buco"></b></div>
-<div class="row tot"><span>Da accantonare in più ogni mese<small>investiti agli stessi rendimenti degli investimenti alternativi</small></span><b id="v-mese"></b></div>
-<div class="row"><span>Nuova percentuale del netto da accantonare</span><b id="v-pct"></b></div>
-<div class="row"><span>Tasso di sostituzione previsto<small>pensione INPS più rendita vitalizia di tutto il montante</small></span><b id="v-tprev"></b></div>
-<div class="row"><span>Tasso di sostituzione se non si recupera</span><b id="v-tgap"></b></div>
-</div>
 </div>
 </div>
 <h3 id="t-uso">Cosa fare del montante</h3>
@@ -200,8 +195,8 @@
 <p>Guida indipendente a scopo informativo e divulgativo: non è consulenza fiscale, contabile o legale. <a href="avvertenze.html">Leggi le avvertenze complete</a>. Nessun cookie; solo statistiche anonime sul numero di visite (GoatCounter).</p>
 </div></footer>
 <script src="search-index.js"></script>
-<script src="dati.js?v=e17b6055"></script>
-<script src="calc.js?v=507a7bb1"></script>
+<script src="dati.js?v=0878d1d5"></script>
+<script src="calc.js?v=8a39be6c"></script>
 <script src="app.js?v=e491d843"></script>
 
 <div style="position:fixed;bottom:0;left:0;right:0;background:#c00;color:#fff;text-align:center;font:600 13px sans-serif;padding:4px;z-index:9999">VERSIONE DI PROVA – non è il sito ufficiale</div></body>
