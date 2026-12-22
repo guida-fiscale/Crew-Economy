@@ -1,0 +1,50 @@
+<p class="lead">Qui ci sono tutti i calcolatori della guida, uno sotto l'altro. Sono gli stessi che si trovano nei capitoli e condividono i dati: quello che si inserisce qui si ritrova là, e viceversa. I dati restano sul dispositivo e non vengono inviati a nessuno.</p>
+<nav class="inchap" aria-label="Strumenti"><div class="inchap-h">Strumenti</div><a href="#t-stip">Stima dello stipendio</a><a href="#t-sit">La mia situazione economica, oggi e in pensione</a><a href="#t-uso">Cosa fare del montante</a><a href="#t-tfr">Il TFR</a><a href="#t-fondo">Fondaereo</a><a href="#t-50">Il regime al 50%</a></nav>
+
+<h3 id="t-stip">Stima dello stipendio</h3>
+<p>Una busta paga stimata, voce per voce, con il contratto attuale. È una stima: la busta vera può cambiare per straordinari, voli particolari, conguagli e addizionali, che si trattengono con un anno di ritardo.</p>
+<div class="calc" id="calcStip">
+<div class="calc-in">
+<label><span>Ruolo</span><select id="s-ruolo" data-k="q"><option value="AV">Assistente di volo</option><option value="CC">Capo cabina</option><option value="CCS">Capo cabina senior</option><option value="FO" selected>Primo ufficiale</option><option value="CPT">Comandante</option></select></label>
+<label><span>Anzianità amministrativa</span><input id="s-anz" data-k="anz" type="number" min="0" max="45" value="5" inputmode="numeric"></label>
+<label><span>Ore di volo nel mese</span><input id="s-ore" data-k="ore" type="number" min="0" max="110" step="0.5" value="65" inputmode="decimal"></label>
+<label><span>Giorni fuori base con diaria</span><input id="s-gg" type="number" min="0" max="31" value="{{d:diarie.giorni_al_mese}}" inputmode="numeric"><small>con una diaria media di {{d:diarie.media_giornaliera}} € al giorno</small></label>
+<label><span>Mese</span><select id="s-mese"><option value="o">Mese ordinario</option><option value="x">Giugno o dicembre (14ª o 13ª)</option></select></label>
+<label class="chk"><input id="s-fondo" type="checkbox" checked> <span>Verso il 2% in Fondaereo</span></label>
+</div>
+<div class="calc-out">
+<p class="out-tit">Busta paga stimata</p>
+<div id="s-busta"></div>
+<p class="out-tit">Nell'anno</p>
+<div class="row"><span>Lordo annuo</span><b id="s-alordo"></b></div>
+<div class="row"><span>di cui imponibile al 50%<small>IVMG, IVO e indennità di volo</small></span><b id="s-a50"></b></div>
+<div class="row"><span>di cui diarie esenti</span><b id="s-aesenti"></b></div>
+<div class="row"><span>Imponibile previdenziale</span><b id="s-aprev"></b></div>
+<div class="row"><span>Imponibile IRPEF</span><b id="s-aimp"></b></div>
+<div class="row"><span>IRPEF e addizionali</span><b id="s-airpef"></b></div>
+<div class="row tot"><span>Netto annuo in busta</span><b id="s-anetto"></b></div>
+</div>
+</div>
+
+<h3 id="t-sit">La mia situazione economica, oggi e in pensione</h3>
+<p>La simulazione del <a href="capitolo-9.html#s9-4">paragrafo 9.4</a>: quanto mettere da parte e che pensione aspettarsi. Con la scheda «Dalla mia situazione di oggi» mostra anche se i risparmi sono in linea con l'età.</p>
+{{X_at94}}
+{{X_calc9}}
+{{X_calc94b}}
+
+<h3 id="t-uso">Cosa fare del montante</h3>
+{{X_p95}}
+{{X_calc95}}
+{{X_n95}}
+
+<h3 id="t-tfr">Il TFR</h3>
+<p>Il calcolatore del <a href="capitolo-6.html#s6-2">paragrafo 6.2</a>.</p>
+{{X_calc62}}
+
+<h3 id="t-fondo">Fondaereo</h3>
+<p>Il calcolatore del <a href="capitolo-7.html#s7-1">paragrafo 7.1</a>.</p>
+{{X_calc71}}
+
+<h3 id="t-50">Il regime al 50%</h3>
+<p>Il confronto del <a href="capitolo-5.html">capitolo 5</a>.</p>
+{{X_reg50}}

@@ -22,20 +22,22 @@ def DATIFILL(t):
     def r(m):
         p, _, d = m.group(1).partition('|')
         return _fmt(_dato(p), int(d) if d else None)
+    t = _re.sub(r'value="\{\{d:([^}|]+)\}\}"', lambda m: 'value="%s"' % _dato(m.group(1)), t)  # nei campi numerici serve il punto, non la virgola
     return _re.sub(r'\{\{d:([^}]+)\}\}', r, t)
 TPL = open(D + '/template.html').read()
 SITE = 'Guida alla busta paga del personale navigante'
 
-# ---- icone dei tre tipi di riquadro (forme diverse, non solo colori) ----
+# ---- icone dei quattro tipi di riquadro (forme diverse, non solo colori) ----
 SV = '<svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">%s</svg>'
 IC = {
+ 'AT': SV % '<circle cx="12" cy="12" r="9.2"/><path d="M12 7v6.2M12 16.6h.01" stroke-width="2.4"/>',
  'AP': SV % '<path d="M3 5.5C5.5 4.5 8.5 4.5 12 6.5c3.5-2 6.5-2 9-1v13c-2.5-1-5.5-1-9 1-3.5-2-6.5-2-9-1z"/><path d="M12 6.5v13"/>',
  'ES': SV % '<rect x="5" y="3" width="14" height="18" rx="2"/><rect x="8" y="6" width="8" height="3"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 17h.01M12 17h.01M15.5 17h.01"/>',
- 'DS': SV % '<path d="M12 3.5 22 20H2z"/><path d="M12 10v4.5M12 17.2h.01"/>',
+ 'DS': SV % '<path d="M9 17.5h6M10 21h4"/><path d="M12 3a6.5 6.5 0 0 0-4 11.6c.7.6 1 1.3 1 2.1v.8h6v-.8c0-.8.3-1.5 1-2.1A6.5 6.5 0 0 0 12 3z"/>',
 }
-LAB = {'AP': 'Approfondimento', 'ES': 'Esempio pratico', 'DS': 'Da sapere'}
+LAB = {'AT': 'Attenzione', 'AP': 'Approfondimento', 'ES': 'Esempio pratico', 'DS': 'Da sapere'}
 def summ(k): return IC[k] + '<span class="lab">%s</span><span class="chev" aria-hidden="true"></span>' % LAB[k]
-ORDER = ['ap', 'es', 'ds']
+ORDER = ['at', 'ap', 'es', 'ds']
 def tabs(html_):
     soup = BeautifulSoup(html_, 'html.parser')
     gid = [0]
@@ -99,6 +101,7 @@ def fill(t):
 NAV = '''<a class="n0" href="index.html">Introduzione</a>
 <a class="n0" href="avvertenze.html">Avvertenze</a>
 <a class="n0" href="home.html">Home</a>
+<a class="n0" href="strumenti.html">Strumenti</a>
 <a class="ng" href="domanda.html">Perché la pensione sarà più bassa?</a>
 <a class="ng" href="home.html#basi">Le basi: fisco e previdenza</a>
 <a class="nc" href="capitolo-1.html"><span class="nn">1</span>Dall'imponibile all'imposta</a>
@@ -177,12 +180,28 @@ for n, (ttl, grp, scope, desc) in CHAP.items():
     strip = '<div class="strip"><span class="code">CAP. %02d</span><span class="grp">%s</span><span class="chip scope">%s</span><span class="meta">RIF. 2027</span></div>' % (n, grp, scope)
     CHPAGES['capitolo-%d.html' % n] = ('%d. %s' % (n, ttl), strip + '<h2 id="s%d">%d. %s</h2>' % (n, n, ttl) + toc + c + (nextlink('capitolo-%d.html' % (n + 1), 'Capitolo %d · %s' % (n + 1, CHAP[n + 1][0])) if n < 9 else nextlink('home.html', '', False)), desc)
 
+# ---- pagina Strumenti: tutti i calcolatori, presi dai capitoli ----
+from bs4 import BeautifulSoup as _BS
+def _blocco(f, id_):
+    return str(_BS(open(D + '/' + f).read(), 'html.parser').find(id=id_))
+_c9 = open(D + '/cap9.html').read(); _c5 = open(D + '/cap5.html').read()
+_i = _c9.index('<p>Con i dati inseriti nel calcolatore, ecco quanto valgono'); _p95 = _c9[_i:_c9.index('</p>', _i) + 4]
+_i = _c9.index('<p class="note"><i>La tabella è puramente teorica'); _n95 = _c9[_i:_c9.index('</p>', _i) + 4]
+_i = _c5.index('<div class="slider" id="reg50">'); _r50 = _c5[_i:_c5.index('</p>', _c5.index('id="reg50-t"')) + 4]
+STRUM = open(D + '/strumenti.html').read()
+_i = _c9.index('<details class="more at">', _c9.index('id="s9-4"')); _at94 = _c9[_i:_c9.index('</details>', _i) + 10]  # stessa avvertenza del 9.4
+for _k, _v in {'calc9': _blocco('cap9.html', 'calc9'), 'calc94b': _blocco('cap9.html', 'calc94b'), 'calc95': _blocco('cap9.html', 'calc95'), 'at94': _at94, 'p95': _p95, 'n95': _n95,
+               'calc62': _blocco('cap6.html', 'calc62'), 'calc71': _blocco('cap7.html', 'calc71'), 'reg50': _r50}.items():
+    STRUM = STRUM.replace('{{X_%s}}' % _k, _v)
+STRUM = '<div class="strip"><span class="code">STRUMENTI</span></div><h2 id="strumenti">Strumenti</h2>' + sigle(tabs(fill(STRUM))) + nextlink('home.html', '', False)
+
 DOMANDA += nextlink('capitolo-1.html', "Capitolo 1 · " + CHAP[1][0])
 pages = {
  'index.html': ('Introduzione', INTROPAGE, 'Guida indipendente e gratuita per capire la busta paga del personale navigante.'),
  'home.html': ('Home', HOME, 'I capitoli della guida alla busta paga del personale navigante.'),
  'domanda.html': ('Perché la pensione sarà più bassa?', DOMANDA, 'La risposta in breve alla domanda da cui parte la guida.'),
  'avvertenze.html': ('Avvertenze', AVV, 'Avvertenze e informazioni sull\'uso della guida.'),
+ 'strumenti.html': ('Strumenti', STRUM, 'Tutti i calcolatori della guida: stima dello stipendio, simulazione della pensione, TFR, Fondaereo.'),
 }
 pages.update(CHPAGES)
 import hashlib
