@@ -467,6 +467,7 @@
     $('t-oggi').addEventListener('click', function () { scheda(true); });
     $('b-piu').addEventListener('click', function () { var o = $('o-piu'), ap = o.hidden; o.hidden = !ap; this.setAttribute('aria-expanded', ap); this.textContent = ap ? 'Nascondi gli altri risultati' : 'Mostra altri risultati'; });
     $('c-inpsstima').addEventListener('change', function () { $('l-inps0').hidden = this.checked; });
+    // campo vuoto: percentuali e importi valgono 0; se manca un dato indispensabile (ruolo, età, anzianità, ore) compaiono i trattini
     function num(id, def) { var x = parseFloat(String($(id).value).replace(',', '.')); return isFinite(x) ? x : def; }
     function upd() {
       var ei, ep = Math.round(num('c-pensione', 62)), oreS = Math.max(30, Math.min(100, num('c-ore', 60))), salva;
@@ -483,6 +484,7 @@
       }
       var VUOTI = { ei: 'c-inizio', ep: 'c-pensione', ore: 'c-ore', eta: 'c-eta', anz: 'c-anz', fondo0: 'c-fondo0', acc0: 'c-acc0', inps0: 'c-inps0' };
       Object.keys(VUOTI).forEach(function (k) { if (vuotoId(VUOTI[k])) delete salva[k]; });
+      if (oggi) [['fondo0', 'c-fondo0'], ['acc0', 'c-acc0'], ['inps0', 'c-inps0']].forEach(function (x) { if (vuotoId(x[1])) salva[x[0]] = null; }); // importo cancellato: resta vuoto anche alla visita successiva
       if (!ruolo.value) { delete salva.q; delete salva.v2Q; delete salva.linea; delete salva.vLinea; }
       scriviStato(salva);
       // anno del primo contributo, ricavato dalle due età
@@ -494,7 +496,7 @@
       if (manca9) return;
       var pass = { linea: linea(), eta: cab() ? [st.v[0], st.v[1]] : [st.v[0]] };
       var p = { etaInizio: ei, etaPensione: ep, carriera: linea() === 'condotta' ? 'FO-CPT' : 'AV-CC-CCS', passaggi: pass, ore: Math.max(30, Math.min(100, num('c-ore', 60))),
-        pctAccantona: Math.max(0, Math.min(50, num('c-acc', 10))) / 100, rendF: Math.max(0, Math.min(10, num('c-rendF', 3.5))) / 100, rendA: Math.max(0, Math.min(10, num('c-rendA', 5))) / 100, crescita: Math.max(0, Math.min(10, num('c-cresc', DATI.calcolatore.crescita_stipendi))) / 100, fondaereo: $('c-fondo').checked, volFondo: $('c-vol').checked };
+        pctAccantona: Math.max(0, Math.min(50, num('c-acc', 0))) / 100, rendF: Math.max(0, Math.min(10, num('c-rendF', 0))) / 100, rendA: Math.max(0, Math.min(10, num('c-rendA', 0))) / 100, crescita: Math.max(0, Math.min(10, num('c-cresc', 0))) / 100, fondaereo: $('c-fondo').checked, volFondo: $('c-vol').checked };
       p.conTFR = $('c-tfr').checked;
       if (oggi) {
         var Q = qs(), c = ci(), trP = [[Q[0], 0]];
@@ -563,7 +565,7 @@
         }
       }
       // paragrafo 9.5
-      var rB = Math.max(0, Math.min(10, num('c-rendB', 3.5))) / 100, fine = Math.max(res.etaPensione + 1, Math.min(110, Math.round(num('c-fine', 90)))), op = opzioniPure(res, rB, fine);
+      var rB = Math.max(0, Math.min(10, num('c-rendB', 0))) / 100, fine = Math.max(res.etaPensione + 1, Math.min(110, Math.round(num('c-fine', 90)))), op = opzioniPure(res, rB, fine);
       [['vit', 'Vit'], ['pre', 'Pre'], ['ced', 'Ced']].forEach(function (k) {
         var u = op[k[0]];
         $('p-' + k[0] + '-r').textContent = eur(u[k[0] + 'Mese']);
@@ -573,6 +575,7 @@
       $('p-ced-cap').textContent = eur(op.ced.capitaleIntegro);
       $('p-anni90').textContent = op.pre.n;
       Array.prototype.forEach.call(document.querySelectorAll('#calc95 td.inps'), function (td) { td.textContent = eur(res.pensINPSMese); });
+      if (vuotoId('c-fine')) ['p-pre-r', 'p-pre-tot', 'p-pre-t', 'p-anni90'].forEach(function (id) { $(id).textContent = '—'; });
       if (manca) {
         ['o-tinps0', 'o-inps', 'p-vit-tot', 'p-vit-t', 'p-pre-tot', 'p-pre-t', 'p-ced-tot', 'p-ced-t'].forEach(function (id) { $(id).textContent = '—'; });
         Array.prototype.forEach.call(document.querySelectorAll('#calc95 td.inps'), function (td) { td.textContent = '—'; });
@@ -665,11 +668,11 @@
     function riga(voce, qta, imp, cls) { return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + voce + '</td><td class="q">' + (qta || '') + '</td><td class="n">' + (imp == null ? '' : eur2(imp)) + '</td></tr>'; }
     function upd() {
       var q = $('s-ruolo').value, anz = Math.max(0, Math.min(45, Math.round(n('s-anz', 5)))), ore = Math.max(0, Math.min(110, n('s-ore', 65)));
-      var gg = Math.max(0, Math.min(31, Math.round(n('s-gg', P.giorni)))), dg = Math.max(0, n('s-dg', P.diariaGiorno)), fo = $('s-fondo').checked, x14 = $('s-mese').value === 'x';
+      var gg = Math.max(0, Math.min(31, Math.round(n('s-gg', P.giorni)))), fo = $('s-fondo').checked, x14 = $('s-mese').value === 'x';
       var so = {}; if (q) so.q = q; if (!vuotoId('s-anz')) so.anz = anz; if (!vuotoId('s-ore')) so.ore = ore; scriviStato(so);
       var mancaS = !q || vuotoId('s-anz') || vuotoId('s-ore') || vuotoId('s-gg'); trattini('calcStip', mancaS);
       if (mancaS) { $('s-busta').innerHTML = ''; return; }
-      var b = bustaPaga(q, anz, ore, { giorni: gg, diaria: dg, fondaereo: fo, eta: leggiStato().eta || 35 }), M = b.mese, X = b.extra;
+      var b = bustaPaga(q, anz, ore, { giorni: gg, fondaereo: fo, eta: leggiStato().eta || 35 }), M = b.mese, X = b.extra;
       var h = '<table class="busta"><thead><tr><th>Voce</th><th class="q">Quantità</th><th class="n">Importo</th></tr></thead><tbody>';
       h += '<tr class="sez"><td colspan="3">Competenze</td></tr>';
       h += riga('Stipendio base', '', M.base);
@@ -731,11 +734,11 @@
       return t.textContent.replace(/\s+/g, ' ').trim();
     }
     // si possono salvare (e nascondere) solo i dati che si aggiornano di rado; quelli con cui si fanno le prove (ore, percentuale, rendimenti) restano sempre visibili
-    var SALVABILI = ['q', 'anz', 'eta', 'c-inizio', 'c-pensione', 'fondo0', 'acc0', 'c-inps0', 's-gg', 's-dg'];
+    var SALVABILI = ['q', 'anz', 'eta', 'c-inizio', 'c-pensione', 'fondo0', 'acc0', 'c-inps0', 's-gg'];
     var SCADONO = ['anz', 'eta', 'fondo0', 'acc0', 'c-inps0'], ANNO_MS = 365 * 864e5; // dati da ricontrollare dopo un anno
     // nomi brevi e unità per l'elenco «Dati salvati»
     var BREVI = { q: ['Ruolo'], anz: ['Anzianità', ' anni'], eta: ['Età attuale', ' anni'], 'c-inizio': ['Inizio carriera a', ' anni'], 'c-pensione': ['Pensione a', ' anni'],
-      fondo0: ['In Fondaereo oggi', ' €'], acc0: ['Risparmi e investimenti oggi', ' €'], 'c-inps0': ['Montante INPS', ' €'], 's-gg': ['Giorni fuori base'], 's-dg': ['Diaria media al giorno', ' €'] };
+      fondo0: ['In Fondaereo oggi', ' €'], acc0: ['Risparmi e investimenti oggi', ' €'], 'c-inps0': ['Montante INPS', ' €'], 's-gg': ['Giorni fuori base'] };
     function voceBreve(v) {
       var b = BREVI[v.chiave] || [nome(v.lab)], x = valore(v.campo), u = b[1] || '';
       if (x === '') return b[0] + ': —';
