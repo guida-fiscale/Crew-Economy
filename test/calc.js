@@ -188,6 +188,18 @@
     return { vol: vol, risp: risp, fuori: Math.max(0, acc - a.lav - vol) };
   }
 
+  /* Indennità ferie fruite di un anno: tutti i giorni di ferie × 2,5 ore di IVO alla tariffa del primo scaglione. Imponibile al 100%. */
+  function ferieAnno(q, anz, eta, prec) {
+    var f = DATI.contratto.ferie, t = (prec ? TP : T)[q], k = Math.min(anz, t.r.length - 1), gg = f.giorni;
+    if (!prec) f.per_eta.forEach(function (x) { if ((eta || 0) > x[0]) gg = x[1]; });
+    return gg * f.ore_ivo_al_giorno * (t.pilota ? (prec ? t.r[k] / 2 : t.r0[k]) : t.r[k]);
+  }
+  /* Giornate di aula e simulatore di un anno: IVG (imponibile al 50%) e diaria nazionale a ore (esente). Dal contratto di settembre 2026. */
+  function addestramentoAnno(q, prec) {
+    var d = DATI.contratto.addestramento, g = T[q].pilota ? 'piloti' : 'cabina';
+    return prec ? { ivg: 0, diaria: 0 } : { ivg: d.ivg_giorno[q] * d.giornate_anno[g], diaria: d.ore_anno[g] * d.diaria_oraria };
+  }
+
   /* Un anno di retribuzione. o: { eta, anzAzienda (anni), fondaereo (bool) } */
   function anno(q, anz, ore, o) {
     o = o || {};
@@ -197,8 +209,9 @@
     var gg = o.giorni == null ? P.giorni : o.giorni, dg = o.diaria == null ? P.diariaGiorno : o.diaria;
     var diarie = 12 * dg * gg, diarieImp = diarie * P.quotaDiarieImponibile;
     var resp = 12 * gg * (prec ? 0 : P.respGiorno[q] || 0); // indennità giornaliera da responsabile di cabina, imponibile al 50%
-    var lordo = fisso + ivoA + diarie + resp;
-    var impPrev = 14 * B + 0.5 * (mI * I + ivoA + resp) + diarieImp;
+    var ferie = ferieAnno(q, anz, o.eta, prec), add = addestramentoAnno(q, prec);
+    var lordo = fisso + ivoA + diarie + resp + ferie + add.ivg + add.diaria;
+    var impPrev = 14 * B + 0.5 * (mI * I + ivoA + resp + add.ivg) + diarieImp + ferie;
     var prevCap = Math.min(impPrev, P.massimale), inps = P.inps * prevCap;
     var lav = 0, az = 0;
     if (o.fondaereo) { lav = P.fLav * fisso; az = o.aliquotaAzienda != null ? o.aliquotaAzienda * fisso : ((o.eta || 0) >= 50 && (o.anzAzienda == null ? anz : o.anzAzienda) >= P.fAnzMin ? P.fAz50 : P.fAz) * fisso; }
@@ -207,7 +220,7 @@
     var irpefN = Math.max(0, irpef(impIrpef) - detrLav(impIrpef)), addiz = P.addiz * impIrpef;
     var netto = lordo - inps - lav - irpefN - addiz - 12 * P.speseFuoriBase;
     var tfr = fisso / P.tfrDiv - P.tfrContr * prevCap;
-    return { q: q, anz: k, base: B, ivmgMese: I, fisso: fisso, ivoA: ivoA, diarie: diarie, resp: resp, lordo: lordo, impPrev: impPrev, prevCap: prevCap,
+    return { q: q, anz: k, base: B, ivmgMese: I, fisso: fisso, ivoA: ivoA, diarie: diarie, resp: resp, ferie: ferie, ivg: add.ivg, diariaAdd: add.diaria, lordo: lordo, impPrev: impPrev, prevCap: prevCap,
       inps: inps, lav: lav, az: az, eccedenza: eccedenza, impIrpef: impIrpef, irpefN: irpefN, addiz: addiz, netto: netto, tfr: tfr };
   }
   /* Busta paga stimata di un mese ordinario e della mensilità aggiuntiva (13ª o 14ª: stipendio base e IVMG), dall'anno di retribuzione.
@@ -219,13 +232,13 @@
     var prevX = base + 0.5 * ivmg, inpsX = a.inps * prevX / a.impPrev, lavX = a.lav / 14, impX = prevX - inpsX - lavX;
     var irpX = (irpef(a.impIrpef) - irpef(a.impIrpef - 2 * impX)) / 2;
     var gg = o.giorni == null ? P.giorni : o.giorni;
-    var M = { base: base, ivmg: ivmg, ivo: a.ivoA / 12, oreIvo: Math.max(0, ore - 30), diarie: a.diarie / 12, diarieImp: a.diarie * P.quotaDiarieImponibile / 12, giorni: gg, resp: a.resp / 12,
+    var M = { base: base, ivmg: ivmg, ivo: a.ivoA / 12, oreIvo: Math.max(0, ore - 30), diarie: a.diarie / 12, diarieImp: a.diarie * P.quotaDiarieImponibile / 12, giorni: gg, resp: a.resp / 12, ferie: a.ferie / 12, ivg: a.ivg / 12, diariaAdd: a.diariaAdd / 12,
       prev: (a.impPrev - 2 * prevX) / 12, inps: (a.inps - 2 * inpsX) / 12, lav: lavX, imp: (a.impIrpef - 2 * impX) / 12, irpef: (a.irpefN - 2 * irpX) / 12, addiz: a.addiz / 12 };
-    M.lordo = base + ivmg + M.ivo + M.diarie + M.resp;
+    M.lordo = base + ivmg + M.ivo + M.diarie + M.resp + M.ferie + M.ivg + M.diariaAdd;
     M.netto = M.lordo - M.inps - M.lav - M.irpef - M.addiz;
     var X = { lordo: base + ivmg, prev: prevX, inps: inpsX, lav: lavX, imp: impX, irpef: irpX };
     X.netto = X.lordo - X.inps - X.lav - X.irpef;
-    return { mese: M, extra: X, anno: { lordo: a.lordo, al50: 14 * ivmg + a.ivoA + a.resp, prev: a.impPrev, inps: a.inps, lav: a.lav, imp: a.impIrpef, irpef: a.irpefN, addiz: a.addiz, netto: a.netto + 12 * P.speseFuoriBase, diarieEsenti: a.diarie * (1 - P.quotaDiarieImponibile) } };
+    return { mese: M, extra: X, anno: { lordo: a.lordo, al50: 14 * ivmg + a.ivoA + a.resp + a.ivg, prev: a.impPrev, inps: a.inps, lav: a.lav, imp: a.impIrpef, irpef: a.irpefN, addiz: a.addiz, netto: a.netto + 12 * P.speseFuoriBase, diarieEsenti: a.diarie * (1 - P.quotaDiarieImponibile) + a.diariaAdd } };
   }
 
   // imposte (IRPEF + addizionali) risparmiate deducendo v euro da un anno già calcolato
@@ -265,8 +278,8 @@
       TRAJ.push({ eta: eta + 1, F: F, A: A, base: netto0 + 12 * P.speseFuoriBase });
       ultimo = { q: x.q, anz: x.anz, lordoMese: lordo / 12, nettoMese: (netto - fuori - vol) / 12, nettoPrimaMese: netto0 / 12, accMese: (lav + vol + fuori) / 12 };
     });
-    var anniTot = anni + (p.oggi ? p.oggi.anniPrima : 0); // dal primo contributo al Fondo Volo alla pensione: anticipo del coefficiente e anni di iscrizione a Fondaereo
-    var bonus = Math.min(P.bonusMax, Math.floor(anniTot / P.bonusOgni)), etaCoef = Math.max(etaMinC, Math.min(etaMaxC, p.etaPensione + bonus));
+    var anniTot = anni + (p.oggi ? p.oggi.anniPrima : 0); // dal primo contributo al Fondo Volo alla pensione: anni di iscrizione a Fondaereo
+    var bonus = P.bonusMax /* si assumono per tutti almeno 25 anni di volo */, etaCoef = Math.max(etaMinC, Math.min(etaMaxC, p.etaPensione + bonus));
     var pensLorda = montINPS * P.coefINPS[etaCoef];
     var pensNetta = nettoPensione(pensLorda);
     var tFondo = Math.max(P.fImpMin, P.fImpMax - P.fRid * Math.max(0, anniTot - 15));
@@ -613,7 +626,7 @@
       ]);
     }
     function fondo(box) {
-      var x = salva(box), s0 = anno(x.q, x.anz, x.ore, {}), a = anno(x.q, x.anz, x.ore, { fondaereo: true, eta: x.eta, anzAzienda: x.anz });
+      var x = salva(box), s0 = anno(x.q, x.anz, x.ore, { eta: x.eta }), a = anno(x.q, x.anz, x.ore, { fondaereo: true, eta: x.eta, anzAzienda: x.anz });
       var rispIrpef = (s0.irpefN + s0.addiz) - (a.irpefN + a.addiz), costo = a.lav - rispIrpef, pAz = a.az / a.fisso * 100;
       var spazio = Math.max(0, P.limiteDed - a.lav - a.az), lim = eur2(P.limiteDed).replace(',00', '');
       var r = [
@@ -663,6 +676,8 @@
       h += riga('Indennità di volo oraria (IVO)', (Math.round(M.oreIvo * 10) / 10).toLocaleString('it-IT') + ' ore', M.ivo);
       if (M.resp > 0) h += riga('Indennità responsabile di cabina', M.giorni + ' giorni', M.resp);
       h += riga('Diarie', M.giorni + ' giorni', M.diarie);
+      h += riga('Indennità ferie fruite', 'media mensile', M.ferie);
+      h += riga('IVG e diaria di aula' + (lineaDi(q) === 'condotta' ? ' e simulatore' : ''), 'media mensile', M.ivg + M.diariaAdd);
       if (x14) h += riga('Tredicesima o quattordicesima', 'base + IVMG', X.lordo);
       var lordo = M.lordo + (x14 ? X.lordo : 0), inps = M.inps + (x14 ? X.inps : 0), lav = fo ? M.lav + (x14 ? X.lav : 0) : 0, irp = M.irpef + (x14 ? X.irpef : 0), add = M.addiz;
       h += riga('<b>Totale competenze</b>', '', lordo, 'tot');
