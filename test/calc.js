@@ -36,10 +36,14 @@
     fImpMax: pc(F_.imposta_prestazione_massima), fImpMin: pc(F_.imposta_prestazione_minima), fRid: pc(F_.riduzione_per_anno_oltre_15),
     tfrDiv: DATI.tfr.divisore, tfrContr: pc(DATI.tfr.contributo_inps),
     coefINPS: coef(DATI.coefficienti_trasformazione), coefVit: coef(PI.coefficienti_vitalizio),
+    infl: pc(DATI.calcolatore.inflazione),
     bonusMax: DATI.fondo_volo.anticipo_massimo_anni, bonusOgni: DATI.fondo_volo.anni_di_volo_per_anno
   };
   var etaC = Object.keys(P.coefINPS).map(Number), etaMinC = Math.min.apply(null, etaC), etaMaxC = Math.max.apply(null, etaC);
   var etaV = Object.keys(P.coefVit).map(Number), etaMinV = Math.min.apply(null, etaV), etaMaxV = Math.max.apply(null, etaV);
+
+  // la carriera è simulata tutta con le regole di oggi e in euro di oggi: dai rendimenti indicati (inflazione compresa) si toglie l'inflazione
+  function reale(r) { return (1 + r) / (1 + P.infl) - 1; }
 
   function irpef(x) {
     var o = 0, da = 0;
@@ -77,6 +81,19 @@
     return out;
   }
   // Montante INPS già maturato, stimato dall'anzianità: carriera tipica (comandante dal 15° anno, capo cabina dal 9°, senior dal 18°)
+  /* quota della posizione Fondaereo di oggi fatta di contributi dedotti e TFR (il resto sono rendimenti, già tassati, e contributi non dedotti),
+     stimata ricostruendo gli anni passati con la carriera del cursore e il rendimento indicato */
+  function quotaImponibileF(anni, ore, tr, etaIniz, rF, conTFR) {
+    if (anni < 1) return 1;
+    tr = tr.map(function (x) { return [x[0], Math.min(x[1], Math.max(0, anni - 1))]; });
+    var F = 0, B = 0; rF = reale(rF);
+    percorso(null, anni, tr).forEach(function (x, y) {
+      var a = anno(x.q, x.anz, ore, { eta: etaIniz + y, anzAzienda: y, fondaereo: true }), v = a.lav + a.az + (conTFR ? a.tfr : 0);
+      F = F * (1 + rF) + v; B = B / (1 + P.infl) + v - a.eccedenza;
+    });
+    return F > 0 ? Math.max(0, Math.min(1, B / F)) : 1;
+  }
+
   function montantePassato(q, anni, ore, trScelti) {
     var tr = trScelti || { FO: [['FO', 0]], CPT: [['FO', 0], ['CPT', 15]], AV: [['AV', 0]], CC: [['AV', 0], ['CC', 9]], CCS: [['AV', 0], ['CC', 9], ['CCS', 18]] }[q];
     tr = tr.map(function (x) { return [x[0], Math.min(x[1], Math.max(0, anni - 1))]; });
@@ -187,17 +204,7 @@
   // imposte (IRPEF + addizionali) risparmiate deducendo v euro da un anno già calcolato
   function risparmioDeduzione(a, v) { var i2 = a.impIrpef - v; return (a.irpefN + a.addiz) - (Math.max(0, irpef(i2) - detrLav(i2)) + P.addiz * i2); }
 
-  /* p: { etaInizio, etaPensione, carriera, ore, pctAccantona (0..1), rendF (Fondaereo), rendA (investimenti alternativi), fondaereo (bool) } */
-  /* aumenti di stipendio per anno di calendario: tabelle del contratto fino al 2028 (solo stipendio base e IVMG),
-     poi una crescita annua oltre l'inflazione su tutta la retribuzione */
-  function fattori(Y, g) {
-    var A = DATI.contratto.aumenti || {}, f27 = A['2027'] || 1, f28 = A['2028'] || f27;
-    if (Y <= 2026) return { fb: 1, fi: 1 };
-    if (Y === 2027) return { fb: f27, fi: 1 };
-    var c = Math.pow(1 + g, Math.max(0, Y - 2028));
-    return { fb: f28 * c, fi: c };
-  }
-
+  /* p: { etaInizio, etaPensione, carriera, ore, pctAccantona (0..1), rendF (Fondaereo), rendA (investimenti alternativi), entrambi inflazione compresa, fondaereo (bool) } */
   function calcola(p) {
     var anni = Math.max(1, p.etaPensione - p.etaInizio), tratti = null;
     if (p.passaggi) { // età dei passaggi scelte dall'utente: { linea: 'condotta'|'cabina', eta: [..] }
@@ -212,21 +219,21 @@
     } else pc = percorso(p.carriera, anni, tratti);
     var PERC = pc;
     var TRAJ = [];
-    var montINPS = p.oggi ? p.oggi.montINPS : 0, F = p.oggi ? p.oggi.F : 0, A = p.oggi ? (p.oggi.A || 0) : 0, CF = 0, CA = 0, CL = 0, VOL = 0, RISPT = 0, RISP = 0, ultimo = null, rF = p.rendF, rA = p.rendA;
+    var montINPS = p.oggi ? p.oggi.montINPS : 0, F = p.oggi ? p.oggi.F : 0, A = p.oggi ? (p.oggi.A || 0) : 0, CA = 0, CL = 0, VOL = 0, RISPT = 0, RISP = 0, ultimo = null, rF = reale(p.rendF), rA = reale(p.rendA);
+    // basi fiscali (versato): le imposte colpiscono valori nominali, quindi in euro di oggi il versato perde ogni anno l'inflazione
+    var BF = p.oggi ? p.oggi.F * (p.oggi.quotaF == null ? 1 : p.oggi.quotaF) : 0, BA = A;
     pc.forEach(function (x, y) {
-      // anno di calendario: dalla scheda «oggi» il primo anno simulato è il 2027; da inizio carriera si risale con l'anzianità amministrativa di oggi
-      var fz = p.crescita == null ? { fb: 1, fi: 1 } : fattori(p.oggi ? 2027 + y : 2026 + (y - (p.anzOggi || 0)), p.crescita);
-      var eta = p.etaInizio + y, a = anno(x.q, x.anz, p.ore, { eta: eta, anzAzienda: p.oggi ? 99 : y, fondaereo: p.fondaereo, fb: fz.fb, fi: fz.fi });
+      var eta = p.etaInizio + y, a = anno(x.q, x.anz, p.ore, { eta: eta, anzAzienda: p.oggi ? 99 : y, fondaereo: p.fondaereo });
       var lordo = a.lordo, prevCap = a.prevCap, lav = a.lav, az = a.az, impIrpef = a.impIrpef, irpefN = a.irpefN, addiz = a.addiz, netto = a.netto;
-      var netto0 = p.fondaereo ? anno(x.q, x.anz, p.ore, { eta: eta, anzAzienda: p.oggi ? 99 : y, fondaereo: false, fb: fz.fb, fi: fz.fi }).netto : netto;
+      var netto0 = p.fondaereo ? anno(x.q, x.anz, p.ore, { eta: eta, anzAzienda: p.oggi ? 99 : y, fondaereo: false }).netto : netto;
       var acc = p.pctAccantona * (netto0 + 12 * P.speseFuoriBase); // quota del netto senza alcun versamento a Fondaereo, 2% compreso
       var vv = volontario(a, acc, p.volFondo), vol = vv.vol, risp = vv.risp, fuori = vv.fuori;
       montINPS = montINPS * (1 + P.rivalINPS) + P.computo * prevCap;
       var tfrF = p.conTFR ? a.tfr : 0; // nel calcolatore del 9.4 il TFR va in Fondaereo (non nella tabella del 9.3)
-      F = F * (1 + rF) + lav + az + vol + tfrF; CF += lav + az + vol + tfrF;
+      F = F * (1 + rF) + lav + az + vol + tfrF; BF = BF / (1 + P.infl) + lav + az + vol + tfrF - a.eccedenza;
       // l'imposta risparmiata con il versamento volontario si considera reinvestita negli investimenti alternativi,
       // così il confronto dei montanti con e senza spunta è a parità di netto speso (lo specchietto invece la lascia nello stipendio)
-      A = A * (1 + rA) + fuori + risp; CA += fuori + risp; CL += lav;
+      A = A * (1 + rA) + fuori + risp; CA += fuori + risp; BA = BA / (1 + P.infl) + fuori + risp; CL += lav;
       VOL += vol; RISP += risp; RISPT += risp + (lav > 0 ? -risparmioDeduzione(a, -lav) : 0);
       TRAJ.push({ eta: eta + 1, F: F, A: A, base: netto0 + 12 * P.speseFuoriBase });
       ultimo = { q: x.q, anz: x.anz, lordoMese: lordo / 12, nettoMese: (netto - fuori - vol) / 12, nettoPrimaMese: netto0 / 12, accMese: (lav + vol + fuori) / 12 };
@@ -235,11 +242,14 @@
     var pensLorda = montINPS * P.coefINPS[etaCoef];
     var pensNetta = nettoPensione(pensLorda);
     var tFondo = p.oggi ? P.fImpMin : Math.max(P.fImpMin, P.fImpMax - P.fRid * Math.max(0, anni - 15));
+    // imposta finale di Fondaereo: solo su contributi dedotti e TFR (i rendimenti hanno già pagato il 20% ogni anno, i contributi non dedotti sono esenti);
+    // la posizione di partenza della scheda «oggi»: quota di contributi dedotti e TFR stimata ricostruendo gli anni passati
+    var FB = Math.max(0, BF);
     return {
       percorso: PERC, traj: TRAJ,
       anni: anni, bonus: bonus, etaCoef: etaCoef, ultimo: ultimo,
       pensINPSLordaMese: pensLorda / 12, pensINPSMese: pensNetta / 12,
-      F: F, A: A, CF: CF, CA: CA, M: F + A, rispTot: RISPT, Mnetto: F * (1 - tFondo) + A - 0.26 * Math.max(0, A - CA - (p.oggi ? (p.oggi.A || 0) : 0)), tFondo: tFondo, rend: rA, etaPensione: p.etaPensione,
+      F: F, A: A, BA: BA, M: F + A, rispTot: RISPT, Fbase: FB, Mnetto: F - tFondo * FB + A - P.impETF * Math.max(0, A - BA), tFondo: tFondo, rend: rA, etaPensione: p.etaPensione,
       accMedioMese: (CA + CL + VOL) / (anni * 12), volMedioMese: VOL / (anni * 12), rispMedioMese: RISP / (anni * 12),
       tassoINPS: (pensNetta / 12) / ultimo.nettoMese, tassoINPS0: (pensNetta / 12) / ultimo.nettoPrimaMese
     };
@@ -251,16 +261,17 @@
     rB = rB == null ? pc(DATI.calcolatore.rendimento_obbligazioni) : rB; etaFine = etaFine || P.eta90;
     var eta = res.etaPensione, n = Math.max(1, etaFine - eta), cv = P.coefVit[Math.min(etaMaxV, Math.max(etaMinV, eta))];
     var tot = q.vit + q.pre + q.ced || 1, a = { vit: q.vit / tot, pre: q.pre / tot, ced: q.ced / tot };
-    // 1. vitalizio Fondaereo: la parte che viene dai contributi dedotti è tassata all'aliquota del fondo
-    var vit = res.F * a.vit * cv * (1 - res.tFondo) + res.A * a.vit * cv;
+    // gli ETF dell'accantonamento si vendono e si paga il 26% sui guadagni (versato e risparmi di partenza esclusi)
+    function etfNetto(s) { var aa = res.A * s, guad = Math.max(0, aa - res.BA * s); return aa - P.impETF * guad; }
+    // 1. vitalizio: la parte di Fondaereo è tassata all'aliquota del fondo; la parte di accantonamento entra al netto del 26% sui guadagni
+    var vit = ((res.F - res.tFondo * res.Fbase) * a.vit + etfNetto(a.vit)) * cv;
     // 2 e 3: si incassa il capitale. La parte di Fondaereo è tassata all'aliquota del fondo;
     // gli ETF dell'accantonamento si vendono e si paga il 26% sui guadagni.
     function capitaleNetto(s) {
-      var f = res.F * s, aa = res.A * s, guad = Math.max(0, aa - res.CA * s);
-      return f * (1 - res.tFondo) + aa - P.impETF * guad;
+      return (res.F - res.tFondo * res.Fbase) * s + etfNetto(s);
     }
     var X2 = capitaleNetto(a.pre), pre = X2 / n;           // prelievo: capitale diviso per gli anni fino a 90
-    var X3 = capitaleNetto(a.ced), ced = X3 * rB * (1 - P.impCedole); // cedole: si vive degli interessi
+    var X3 = capitaleNetto(a.ced), ced = X3 * Math.max(0, reale(rB * (1 - P.impCedole))); // cedole: si spende solo la parte che supera l'inflazione, il resto si reinveste
     var base = res.ultimo.nettoMese, inps = res.pensINPSMese;
     function tasso(annuo) { return (inps + annuo / 12) / base; }
     return {
@@ -281,7 +292,7 @@
     };
   }
 
-  var API = { DATI: DATI, T: T, MAXANZ: MAXANZ, CARRIERE: CARRIERE, PER_RUOLO: PER_RUOLO, P: P, irpef: irpef, detrLav: detrLav, anno: anno, effettivo: effettivo, montantePassato: montantePassato, percorsoOggi: percorsoOggi, risparmioDeduzione: risparmioDeduzione, bustaPaga: bustaPaga, calcola: calcola, uso: uso, opzioniPure: opzioniPure };
+  var API = { DATI: DATI, T: T, MAXANZ: MAXANZ, CARRIERE: CARRIERE, PER_RUOLO: PER_RUOLO, P: P, irpef: irpef, detrLav: detrLav, anno: anno, effettivo: effettivo, montantePassato: montantePassato, percorsoOggi: percorsoOggi, risparmioDeduzione: risparmioDeduzione, bustaPaga: bustaPaga, reale: reale, calcola: calcola, uso: uso, opzioniPure: opzioniPure };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   root.CrewCalc = API;
 
@@ -438,15 +449,15 @@
       if (manca9) return;
       var pass = { linea: linea(), eta: cab() ? [st.v[0], st.v[1]] : [st.v[0]] };
       var p = { etaInizio: ei, etaPensione: ep, carriera: linea() === 'condotta' ? 'FO-CPT' : 'AV-CC-CCS', passaggi: pass, ore: Math.max(30, Math.min(100, num('c-ore', 60))),
-        pctAccantona: Math.max(0, Math.min(50, num('c-acc', 10))) / 100, rendF: Math.max(0, Math.min(10, num('c-rendF', 3.5))) / 100, rendA: Math.max(0, Math.min(10, num('c-rendA', 5))) / 100, fondaereo: $('c-fondo').checked, volFondo: $('c-vol').checked,
-        crescita: Math.max(-3, Math.min(5, num('c-cresc', 1))) / 100, anzOggi: Math.max(0, Math.round(num('c-anz', 0))) };
+        pctAccantona: Math.max(0, Math.min(50, num('c-acc', 10))) / 100, rendF: Math.max(0, Math.min(10, num('c-rendF', 3.5))) / 100, rendA: Math.max(0, Math.min(10, num('c-rendA', 5))) / 100, fondaereo: $('c-fondo').checked, volFondo: $('c-vol').checked };
       p.conTFR = $('c-tfr').checked;
       if (oggi) {
         var Q = qs(), c = ci(), trP = [[Q[0], 0]];
         for (var k = 0; k < c; k++) trP.push([Q[k + 1], st.v[k] - iniz]);
         var mI = !$('c-inpsstima').checked ? Math.max(0, num('c-inps0', 0)) : montantePassato(ruolo.value, ei - iniz, p.ore, trP);
         $('o-inps0').textContent = !$('c-inpsstima').checked ? '' : 'Montante INPS stimato da ' + (ei - iniz) + ' anni di contributi: ' + eur(mI) + '. È una stima approssimativa: ricostruisce gli anni passati con la carriera indicata nel cursore e con gli stipendi del contratto di oggi, quindi può discostarsi molto dal valore reale, anche di decine di migliaia di euro. Per un risultato affidabile serve il dato dell\u2019INPS.';
-        p.oggi = { qs: Q.slice(c), anz: anzO, eta: st.v.slice(c, nH()), montINPS: mI, F: Math.max(0, num('c-fondo0', 0)), A: Math.max(0, num('c-acc0', 0)) };
+        p.oggi = { qs: Q.slice(c), anz: anzO, eta: st.v.slice(c, nH()), montINPS: mI, F: Math.max(0, num('c-fondo0', 0)), A: Math.max(0, num('c-acc0', 0)),
+          quotaF: quotaImponibileF(ei - iniz, p.ore, trP, iniz, p.rendF, p.conTFR) };
       }
       $('l-media').textContent = oggi ? 'media fino alla pensione' : 'media della carriera';
       var res = calcola(p), zero = calcola(Object.assign({}, p, { pctAccantona: 0 }));
@@ -480,7 +491,7 @@
       $('e-inps0').hidden = !manca; $('c-inps0').classList.toggle('err', manca); $('calc9').classList.toggle('dati-mancanti', manca);
       var m95 = $('m95'); if (m95) m95.setAttribute('data-tip', 'Con i dati inseriti nel calcolatore del paragrafo 9.4 il montante totale è ' + eur(res.M) + ': ' + eur(res.F) + ' in Fondaereo e ' + eur(res.A) + ' di accantonamento.');
       $('o-mf').textContent = eur(res.F); $('o-ma').textContent = eur(res.A); $('o-mt').textContent = eur(res.M);
-      var qm = 'Prima delle imposte all\u2019uscita. Al netto, con Fondaereo tassato al ' + pct(res.tFondo) + ' e l\u2019accantonamento investito in strumenti finanziari tassati al 26% sui guadagni, il montante totale è di circa ' + eur(res.Mnetto) + '.';
+      var qm = 'Prima delle imposte all\u2019uscita. Al netto, con il ' + pct(res.tFondo) + ' su contributi e TFR di Fondaereo e l\u2019accantonamento investito in strumenti finanziari tassati al 26% sui guadagni, il montante totale è di circa ' + eur(res.Mnetto) + '.';
       $('q-mt').setAttribute('data-tip', qm); $('q-mt').setAttribute('aria-label', 'Spiegazione: ' + qm);
       // strumento «Sono in linea?»: montanti attesi oggi secondo la simulazione da inizio carriera, confrontati con quelli reali
       trattini('calcLinea', vuotoId('v-eta') || vuotoId('v-fondo') || vuotoId('v-acc'));
@@ -492,8 +503,8 @@
         $('v-etad').textContent = EL; $('v-etad2').textContent = EL;
         $('v-fatt').textContent = eur(tj.F); $('v-fdiff').textContent = (dF > 0 ? '−' : '+') + eur(Math.abs(dF));
         $('v-aatt').textContent = eur(tj.A); $('v-adiff').textContent = (dA > 0 ? '−' : '+') + eur(Math.abs(dA));
-        var G = dF * Math.pow(1 + p.rendF, nL) + dA * Math.pow(1 + p.rendA, nL);
-        var Dy = G <= 0 ? 0 : (p.rendA > 0 ? G * p.rendA / (Math.pow(1 + p.rendA, nL) - 1) : G / nL);
+        var gF = reale(p.rendF), gA = reale(p.rendA), G = dF * Math.pow(1 + gF, nL) + dA * Math.pow(1 + gA, nL);
+        var Dy = G <= 0 ? 0 : (Math.abs(gA) > 1e-9 ? G * gA / (Math.pow(1 + gA, nL) - 1) : G / nL);
         var fut = rI.traj.slice(EL - eiI), baseMed = fut.reduce(function (s, x) { return s + x.base; }, 0) / Math.max(1, fut.length);
         var vitI = opzioniPure(rI, pc(DATI.calcolatore.rendimento_obbligazioni), P.eta90).vit.vitMese, nm = rI.ultimo.nettoMese;
         var tPrev = (rI.pensINPSMese + vitI) / nm, tGap = (rI.pensINPSMese + vitI * Math.max(0, 1 - Math.max(0, G) / rI.M)) / nm;
@@ -505,7 +516,7 @@
         $('v-tprev').textContent = pct(tPrev); $('v-tgap').textContent = pct(tGap);
       }
       // paragrafo 9.5
-      var rB = Math.max(0, Math.min(10, num('c-rendB', 3))) / 100, fine = Math.max(res.etaPensione + 1, Math.min(110, Math.round(num('c-fine', 90)))), op = opzioniPure(res, rB, fine);
+      var rB = Math.max(0, Math.min(10, num('c-rendB', 3.5))) / 100, fine = Math.max(res.etaPensione + 1, Math.min(110, Math.round(num('c-fine', 90)))), op = opzioniPure(res, rB, fine);
       [['vit', 'Vit'], ['pre', 'Pre'], ['ced', 'Ced']].forEach(function (k) {
         var u = op[k[0]];
         $('p-' + k[0] + '-r').textContent = eur(u[k[0] + 'Mese']);
@@ -578,7 +589,7 @@
         ['Contributo dell\u2019azienda (' + pAz.toFixed(0) + '%)', eur2(a.az), pAz > P.fAz * 100 + 0.5 ? 'aumentato dai 50 anni di età' : ''],
         ['Totale nella posizione Fondaereo', eur2(a.lav + a.az), '', true]
       ];
-      var rispDed = risparmioDeduzione(s0, a.lav), marg = a.impIrpef > 50000 ? 43 : a.impIrpef > 28000 ? 33 : 23;
+      var rispDed = risparmioDeduzione(s0, a.lav), marg = DATI.irpef.scaglioni.filter(function (s) { return s[0] == null || a.impIrpef <= s[0]; })[0][1];
       var notaDed = rispDed > a.lav * (marg + 3.5) / 100 ? 'più dell\u2019aliquota marginale: con meno imponibile aumentano anche le detrazioni da lavoro' : 'aliquota marginale ' + marg + '% più addizionali';
       r.push(['IRPEF e addizionali in meno', eur2(rispDed), notaDed]);
       if (a.eccedenza > 0) r.push(['IRPEF e addizionali in più', eur2(rispDed - rispIrpef), eur2(a.eccedenza) + ' di contributo dell\u2019azienda superano il limite di ' + lim + ': non si deducono e sono tassati come stipendio']);
