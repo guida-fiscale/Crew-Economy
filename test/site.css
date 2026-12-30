@@ -388,3 +388,8 @@ input.inl{width:3.6em;padding:3px 5px;font:inherit;font-weight:600;text-align:ce
 .ck-menu ul{list-style:none;margin:6px 0 2px;padding:0;display:grid;gap:4px}
 .ck-menu li{display:flex;justify-content:space-between;gap:8px;align-items:baseline;color:var(--muted)}
 .ck-mod{font:inherit;font-size:12.5px;font-weight:600;color:var(--link);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;flex:none}
+
+/* iPhone e iPad ingrandiscono la pagina quando si tocca un campo con testo sotto i 16px: i tasti a destra finiscono fuori schermo */
+@media (pointer:coarse){.calc-in input,.calc-in select,.qrow input,.search input{font-size:16px}}
+.calc-out label.chk{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:10px 0;cursor:pointer}
+.calc-nota.rec{border-left:3px solid var(--link);padding-left:8px;color:var(--ink);font-weight:600}
