@@ -93,14 +93,29 @@
 <div class="row"><span>Risparmi e investimenti oggi</span><b id="v-aho"></b></div>
 <div class="row"><span>Attesi alla mia età</span><b id="v-aatt"></b></div>
 <div class="row tot"><span>Differenza</span><b id="v-adiff"></b></div>
+</div>
+<p class="out-tit">I miei contributi INPS sono in linea? <button type="button" class="qtip" data-tip="Il valore atteso è il montante che ci sarebbe oggi con la carriera indicata nel cursore, tutta in ITA e senza interruzioni. Chi ha lavorato con altre compagnie, in part-time o con periodi di cassa integrazione può avere una cifra molto diversa. È una stima: le piccole differenze non contano." aria-label="Spiegazione: Il valore atteso è il montante che ci sarebbe oggi con la carriera indicata nel cursore, tutta in ITA e senza interruzioni. Chi ha lavorato con altre compagnie, in part-time o con periodi di cassa integrazione può avere una cifra molto diversa. È una stima: le piccole differenze non contano.">?</button></p>
+<p class="calc-nota" id="v-inps-no" hidden>Per il confronto serve il montante contributivo che si legge sul sito dell'INPS: con la stima non c'è nulla da confrontare.</p>
+<div id="v-inps">
+<div class="row"><span>Montante INPS oggi</span><b id="v-iho"></b></div>
+<div class="row"><span>Atteso alla mia età</span><b id="v-iatt"></b></div>
+<div class="row tot"><span>Differenza</span><b id="v-idiff"></b></div>
+<div class="row"><span>Effetto sulla pensione INPS netta<small>al mese, in euro di oggi; già compreso nei risultati sopra</small></span><b id="v-ipens"></b></div>
+</div>
+<div id="v-tot">
+<p class="out-tit">Nel complesso</p>
 <p class="calc-nota" id="v-ok" hidden></p>
 <div id="v-ko">
-<p class="out-tit">Per recuperare entro la pensione</p>
-<div class="row"><span>Mancherebbero alla pensione<small>la differenza di oggi, fatta crescere ai rendimenti indicati</small></span><b id="v-buco"></b></div>
-<div class="row tot"><span>Da accantonare in più ogni mese<small>in euro di oggi, investiti fuori dal fondo</small></span><b id="v-mese"></b></div>
-<div class="row"><span>Nuova percentuale del netto da accantonare</span><b id="v-pct"></b></div>
+<div class="row tot"><span>Mancherebbero alla pensione<small id="v-buco-n"></small></span><b id="v-buco"></b></div>
+<label class="chk"><input id="c-recup" type="checkbox"> <span>Voglio recuperare la differenza</span></label>
+<div id="v-rec" hidden>
+<div class="row tot"><span>Percentuale del netto da accantonare<small>al posto di quella indicata sopra, fino alla pensione</small></span><b id="v-pct"></b></div>
+<div class="row"><span>In più ogni mese<small>in media fino alla pensione, in euro di oggi</small></span><b id="v-mese"></b></div>
 <div class="row"><span>Tasso di sostituzione se si recupera<small>pensione INPS più rendita vitalizia di tutto il montante</small></span><b id="v-tprev"></b></div>
 <div class="row"><span>Tasso di sostituzione se non si recupera</span><b id="v-tgap"></b></div>
+<p class="calc-nota" id="v-alto" hidden>È più di metà dello stipendio netto: recuperare tutto non è realistico. Meglio alzare la percentuale di quanto è possibile, sapendo che la pensione sarà più bassa.</p>
+<p class="calc-nota">Lo specchietto «La mia situazione economica oggi», qui sotto, ora usa questa percentuale.</p>
+</div>
 </div>
 </div>
 </div>
@@ -112,6 +127,7 @@
 <p class="calc-nota">Lo specchietto aiuta a capire come suddividere lo stipendio della busta paga. Si parte dal totale, cioè la busta paga come sarebbe senza versare neanche il 2% in Fondaereo; poi si vede quanto e dove accantonare; infine il netto reale, cioè il valore da tenere a mente quando ci chiediamo «ma io quanto guadagno effettivamente?». Il netto reale è il netto in busta a cui si tolgono l'accantonamento e {{d:diarie.spese_fuori_base_mese}} € di diarie, che realisticamente vengono spese in avvicendamento e sono spese extra.</p>
 </div>
 <div class="calc-out">
+<p class="calc-nota rec" id="o-recup" hidden></p>
 <div class="row"><span>Stipendio netto in busta paga <button type="button" class="qtip" data-tip="È il netto di un mese ordinario, con ruolo e anzianità di oggi, come sarebbe se non versassimo neanche il 2% in Fondaereo. Su questo importo si calcola la quota da accantonare." aria-label="Spiegazione: È il netto di un mese ordinario, con ruolo e anzianità di oggi, come sarebbe se non versassimo neanche il 2% in Fondaereo. Su questo importo si calcola la quota da accantonare.">?</button></span><b id="o-effb"></b></div>
 <div class="row tot"><span>Quanto accantonare in totale <button type="button" class="qtip" data-tip="La quota scelta nel calcolatore sopra, applicata ogni mese al netto in busta. Nei mesi della 13ª e della 14ª si accantona in più la stessa quota della mensilità aggiuntiva." aria-label="Spiegazione: La quota scelta nel calcolatore sopra, applicata ogni mese al netto in busta. Nei mesi della 13ª e della 14ª si accantona in più la stessa quota della mensilità aggiuntiva.">?</button></span><b id="o-eff0"></b></div>
 <div class="row" id="r-efff" hidden><span>di cui in Fondaereo <button type="button" class="qtip" data-tip="Equivale alla percentuale indicata qui sotto, applicata alla retribuzione utile al TFR: il 2% più l&#x27;eventuale versamento volontario. Si trattiene direttamente in busta paga." aria-label="Spiegazione: Equivale alla percentuale indicata qui sotto, applicata alla retribuzione utile al TFR: il 2% più l&#x27;eventuale versamento volontario. Si trattiene direttamente in busta paga.">?</button></span><b id="o-efff"></b></div>
@@ -142,6 +158,7 @@
 </ul>
 <p><b>Nella scheda «Dalla mia situazione di oggi».</b> La posizione di partenza in Fondaereo comprende il TFR già versato. L'anzianità amministrativa serve solo a trovare lo stipendio in tabella. Gli anni di contributi si contano invece dall'età di inizio carriera, senza interruzioni: da questi dipende l'imposta sulla prestazione di Fondaereo (dal 15% al 9%), considerando l'iscrizione al fondo dallo stesso anno del primo contributo. Se gli anni lavorati sono più dell'anzianità, per i primi si usa lo stipendio iniziale della tabella. Per chi ha contributi versati prima del 1996 la pensione INPS non si può calcolare con questo metodo: la stima la tratta come se fosse tutta contributiva.</p>
 <p><b>Nel confronto «I miei risparmi sono in linea?».</b> Gli anni passati sono ricostruiti con la carriera del cursore, riportata all'anzianità di oggi, con le tabelle del contratto in vigore fino ad agosto 2026 (CCNL del 2021, tabelle MOD. 1) e con il contributo dell'azienda del 2%. In quel contratto l'IVMG era più bassa, perché non comprendeva le prime 30 ore di volo, ed era pagata per 12 mensilità; non c'era l'IVG per aula e simulatore. La base di TFR e Fondaereo era quindi più piccola di quella di oggi. Per il passato i rendimenti comprendono l'inflazione, come sull'estratto conto.</p>
+<p><b>Nel confronto «I miei contributi INPS sono in linea?».</b> Il montante atteso è ricostruito allo stesso modo: 33% dell'imponibile previdenziale di ogni anno, rivalutato. La differenza dice quanto la carriera reale si è discostata da quella indicata nel cursore. Per recuperare, una pensione INPS più bassa è convertita nel capitale che darebbe la stessa cifra come rendita vitalizia; chi è avanti da una parte compensa l'altra. Con la spunta «Voglio recuperare la differenza» cambia solo lo specchietto «La mia situazione economica oggi»: i risultati alla pensione e il paragrafo 9.5 usano ancora la percentuale indicata in alto.</p>
 <p><b>Nello stipendio effettivo.</b> La 13ª e la 14ª sono fatte di stipendio base e IVMG, senza IVO né diarie, e sono tassate all'aliquota più alta raggiunta.</p>
 </div></details>
 <details class="more ds"><summary>{{DS}}</summary><div class="more-b">

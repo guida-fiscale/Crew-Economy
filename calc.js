@@ -459,17 +459,19 @@
     function scheda(o) {
       oggi = o; st = o ? st2 : st1;
       $('t-inizio').setAttribute('aria-selected', !o); $('t-oggi').setAttribute('aria-selected', o);
-      document.querySelectorAll('.solo-oggi').forEach(function (e) { e.hidden = !o || (e.id === 'l-inps0' && $('c-inpsstima').checked); });
+      document.querySelectorAll('.solo-oggi').forEach(function (e) { e.hidden = !o; });
       $('l-carriera').textContent = o ? 'Carriera passata e prevista' : 'Carriera prevista';
       scriviStato({ tab: o ? 'oggi' : 'inizio' }); upd();
     }
     $('t-inizio').addEventListener('click', function () { scheda(false); });
     $('t-oggi').addEventListener('click', function () { scheda(true); });
     $('b-piu').addEventListener('click', function () { var o = $('o-piu'), ap = o.hidden; o.hidden = !ap; this.setAttribute('aria-expanded', ap); this.textContent = ap ? 'Nascondi gli altri risultati' : 'Mostra altri risultati'; });
-    $('c-inpsstima').addEventListener('change', function () { $('l-inps0').hidden = this.checked; });
+    // Safari può ripristinare i campi dopo l'avvio della pagina, senza avvisare: si ricalcola tutto
+    window.addEventListener('pageshow', function () { setTimeout(upd, 0); });
     // campo vuoto: percentuali e importi valgono 0; se manca un dato indispensabile (ruolo, età, anzianità, ore) compaiono i trattini
     function num(id, def) { var x = parseFloat(String($(id).value).replace(',', '.')); return isFinite(x) ? x : def; }
     function upd() {
+      $('l-inps0').hidden = !oggi || $('c-inpsstima').checked;
       var ei, ep = Math.round(num('c-pensione', 62)), oreS = Math.max(30, Math.min(100, num('c-ore', 60))), salva;
       if (oggi) {
         var etaA = Math.max(18, Math.min(66, Math.round(num('c-eta', 45)))); ep = Math.max(Math.max(62, etaA + 1), Math.min(67, ep));
@@ -509,24 +511,6 @@
       $('l-media').textContent = oggi ? 'media fino alla pensione' : 'media della carriera';
       var res = calcola(p), zero = calcola(Object.assign({}, p, { pctAccantona: 0 }));
       $('l-anni').textContent = oggi ? 'Anni alla pensione' : 'Anni di carriera';
-      trattini('calc94b', vuotoId('c-anz'));
-      var ea = $('c-anz'); if (ea && !vuotoId('c-anz')) {
-        var qE = ruolo.value, aE = Math.max(0, Math.min(MAXANZ, Math.round(+ea.value || 0))), etaE = leggiStato().eta || (ei + aE);
-        var ef = effettivo(qE, aE, etaE, p);
-        $('o-effb').textContent = eur(ef.bustaMese);
-        $('o-eff0').textContent = eur(ef.accMese);
-        var conF = p.fondaereo || p.volFondo;
-        $('r-efff').hidden = $('r-effa').hidden = !conF; $('r-effv').hidden = !p.volFondo;
-        if (conF) {
-          $('o-efff').textContent = eur(ef.fondoMese);
-          $('o-effv').textContent = (Math.floor(ef.aliquota * 1000) / 10).toLocaleString('it-IT') + '%';
-          $('o-effa').textContent = eur(ef.fuoriMese);
-        }
-        $('o-eff1').textContent = eur(ef.normale);
-        $('o-eff2').textContent = eur(ef.conAggiuntiva);
-        $('o-eff3').textContent = eur(ef.media);
-        scriviStato({ anz: aE });
-      }
       $('o-anni').textContent = res.anni + ' anni';
       $('o-ultimo').textContent = eur(res.ultimo.nettoPrimaMese);
       $('o-acc').textContent = eur(res.accMedioMese);
@@ -541,16 +525,32 @@
       var qm = 'Prima delle imposte all\u2019uscita. Al netto, con il ' + (Math.round(res.tFondo * 1000) / 10).toLocaleString('it-IT') + '% su contributi e TFR di Fondaereo e l\u2019accantonamento investito in strumenti finanziari tassati al 26% sui guadagni, il montante totale è di circa ' + eur(res.Mnetto) + '.';
       $('q-mt').setAttribute('data-tip', qm); $('q-mt').setAttribute('aria-label', 'Spiegazione: ' + qm);
       // «Sono in linea?», nella scheda «Dalla mia situazione di oggi»
+      var pRec = null, dP = 0, dec1 = function (x) { return (Math.round(x * 1000) / 10).toLocaleString('it-IT') + '%'; };
       if (oggi) {
+        // contributi INPS: montante vero contro quello di una carriera come quella del cursore
+        var cInps = !$('c-inpsstima').checked && num('c-inps0', 0) > 0 && ei - iniz >= 1;
+        $('v-inps-no').hidden = cInps; $('v-inps').hidden = !cInps;
+        if (cInps) {
+          var aI = montantePassato(ruolo.value, ei - iniz, p.ore, trP, anzO), dI = p.oggi.montINPS - aI;
+          dP = res.pensINPSMese - calcola(Object.assign({}, p, { oggi: Object.assign({}, p.oggi, { montINPS: aI }) })).pensINPSMese;
+          var sg = function (x) { return (x < 0 ? '−' : '+') + eur(Math.abs(x)); };
+          $('v-iho').textContent = eur(p.oggi.montINPS); $('v-iatt').textContent = eur(aI); $('v-idiff').textContent = sg(dI); $('v-ipens').textContent = sg(dP);
+        }
         var senza = vuotoId('c-fondo0') || vuotoId('c-acc0') || ei - iniz < 1;
-        $('v-vuoto').hidden = !senza; $('v-dati').hidden = senza;
+        $('v-vuoto').hidden = !senza; $('v-dati').hidden = $('v-tot').hidden = senza;
         if (!senza) {
           var at = attesiOggi(p, ei - iniz, anzO, trP, iniz), dF = p.oggi.F - at.F, dA = p.oggi.A - at.A, nL = ep - ei;
           var segno = function (x) { return (x < 0 ? '−' : '+') + eur(Math.abs(x)); };
           $('v-fho').textContent = eur(p.oggi.F); $('v-fatt').textContent = eur(at.F); $('v-fdiff').textContent = segno(dF);
           $('v-aho').textContent = eur(p.oggi.A); $('v-aatt').textContent = eur(at.A); $('v-adiff').textContent = segno(dA);
           // differenza portata alla pensione, ciascuna al proprio rendimento: chi è avanti da una parte compensa l'altra
-          var gA = reale(p.rendA), G = -(dF * Math.pow(1 + reale(p.rendF), nL) + dA * Math.pow(1 + gA, nL)), manco = G > 0.5;
+          var gA = reale(p.rendA), G = -(dF * Math.pow(1 + reale(p.rendF), nL) + dA * Math.pow(1 + gA, nL));
+          // pensione INPS più bassa (o più alta) dell'atteso: capitale che dà la stessa cifra come rendita vitalizia, prima delle imposte sui guadagni
+          if (dP) {
+            var su = calcola(Object.assign({}, p, { pctAccantona: p.pctAccantona + 0.01 }));
+            G += -dP * res.Mnetto / opzioniPure(res).vit.vitMese * (su.M - res.M) / (su.Mnetto - res.Mnetto);
+          }
+          var manco = G > 0.5;
           $('v-ok').hidden = manco; $('v-ko').hidden = !manco;
           $('v-ok').textContent = 'Nel complesso sono in linea' + (G < -0.5 ? ', anzi avanti: alla pensione ci sarebbero circa ' + eur(-G) + ' in più.' : '.');
           if (manco) {
@@ -558,11 +558,34 @@
             var baseMed = res.traj.reduce(function (s, x) { return s + x.base; }, 0) / res.traj.length, pN = p.pctAccantona + Dy / baseMed;
             var tasso = function (z) { return opzioniPure(z).vit.tassoVit; }, noINPS = !$('c-inpsstima').checked && !(num('c-inps0', 0) > 0);
             $('v-buco').textContent = eur(G); $('v-mese').textContent = eur(Dy / 12);
-            $('v-pct').textContent = (Math.round(pN * 1000) / 10).toLocaleString('it-IT') + '%';
+            $('v-pct').textContent = dec1(pN);
+            $('v-buco-n').textContent = cInps ? 'risparmi e contributi INPS insieme, in euro di oggi' : 'solo risparmi, in euro di oggi: per contare anche i contributi serve il montante INPS';
+            $('v-rec').hidden = !$('c-recup').checked; $('v-alto').hidden = pN <= 0.5;
+            if ($('c-recup').checked && pN < 1) pRec = pN;
             $('v-tgap').textContent = noINPS ? '—' : pct(tasso(res));
             $('v-tprev').textContent = noINPS || pN >= 1 ? '—' : pct(tasso(calcola(Object.assign({}, p, { pctAccantona: pN }))));
           }
         }
+      }
+      trattini('calc94b', vuotoId('c-anz'));
+      var ea = $('c-anz'); if (ea && !vuotoId('c-anz')) {
+        var qE = ruolo.value, aE = Math.max(0, Math.min(MAXANZ, Math.round(+ea.value || 0))), etaE = leggiStato().eta || (ei + aE);
+        var ef = effettivo(qE, aE, etaE, pRec == null ? p : Object.assign({}, p, { pctAccantona: pRec }));
+        $('o-recup').hidden = pRec == null;
+        if (pRec != null) $('o-recup').textContent = 'Calcolato mettendo da parte il ' + dec1(pRec) + ' del netto, per recuperare, invece del ' + dec1(p.pctAccantona) + '.';
+        $('o-effb').textContent = eur(ef.bustaMese);
+        $('o-eff0').textContent = eur(ef.accMese);
+        var conF = p.fondaereo || p.volFondo;
+        $('r-efff').hidden = $('r-effa').hidden = !conF; $('r-effv').hidden = !p.volFondo;
+        if (conF) {
+          $('o-efff').textContent = eur(ef.fondoMese);
+          $('o-effv').textContent = (Math.floor(ef.aliquota * 1000) / 10).toLocaleString('it-IT') + '%';
+          $('o-effa').textContent = eur(ef.fuoriMese);
+        }
+        $('o-eff1').textContent = eur(ef.normale);
+        $('o-eff2').textContent = eur(ef.conAggiuntiva);
+        $('o-eff3').textContent = eur(ef.media);
+        scriviStato({ anz: aE });
       }
       // paragrafo 9.5
       var rB = Math.max(0, Math.min(10, num('c-rendB', 0))) / 100, fine = Math.max(res.etaPensione + 1, Math.min(110, Math.round(num('c-fine', 90)))), op = opzioniPure(res, rB, fine);
@@ -746,6 +769,13 @@
       return b[0] + ': ' + x + (u === ' anni' && x === '1' ? ' anno' : u);
     }
     function valore(el) { return el.tagName === 'SELECT' ? (el.options[el.selectedIndex] || {}).text || '' : String(el.value); }
+    // dati senza i quali il risultato non si calcola: vuoti (o montante INPS a zero) non si possono salvare
+    function mancante(k, x) { return k === 'c-inps0' ? !(parseFloat(x) > 0) : k !== 'fondo0' && k !== 'acc0' && String(x == null ? '' : x) === ''; }
+    function avvisa(f) {
+      f.focus(); if (!f.setCustomValidity) return;
+      f.setCustomValidity('Prima va inserito un valore.'); f.reportValidity();
+      f.addEventListener('input', function () { f.setCustomValidity(''); }, { once: true }); setTimeout(function () { f.setCustomValidity(''); }, 3000);
+    }
     var voci = [];
     Array.prototype.forEach.call(document.querySelectorAll('.calc .calc-in'), function (cin) {
       var labs = Array.prototype.filter.call(cin.querySelectorAll('label'), function (l) { var f = l.querySelector('input,select'); return f && SALVABILI.indexOf(chiave(f)) >= 0; });
@@ -764,7 +794,9 @@
         b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
         riga.appendChild(b);
         b.addEventListener('click', function (e) {
-          e.preventDefault(); b.classList.add('ok'); var k = chiave(f), t = conf(); if (t.indexOf(k) < 0) t.push(k); scriviStato({ conf: t }); salvaVal(k, f.value);
+          e.preventDefault();
+          if (mancante(chiave(f), f.value)) { avvisa(f); return; } // un dato mancante, se nascosto, non si troverebbe più
+          b.classList.add('ok'); var k = chiave(f), t = conf(); if (t.indexOf(k) < 0) t.push(k); scriviStato({ conf: t }); salvaVal(k, f.value);
           setTimeout(applica, 350);
         });
         voci.push({ lab: l, campo: f, menu: menu, chiave: chiave(f) });
@@ -800,9 +832,9 @@
         });
       });
     }
-    var V = vals(), tC = conf().filter(function (k) { return SALVABILI.indexOf(k) >= 0; });
-    if (tC.length !== conf().length) { // salvataggi di una versione precedente: tornano visibili
-      Object.keys(V).forEach(function (k) { if (SALVABILI.indexOf(k) < 0) delete V[k]; }); scriviStato({ conf: tC, vals: V });
+    var V = vals(), tC = conf().filter(function (k) { return SALVABILI.indexOf(k) >= 0 && !(k in V && mancante(k, V[k])); });
+    if (tC.length !== conf().length) { // salvataggi di una versione precedente o senza valore: tornano visibili
+      Object.keys(V).forEach(function (k) { if (tC.indexOf(k) < 0) delete V[k]; }); scriviStato({ conf: tC, vals: V });
     }
     voci.forEach(function (v) {
       if (tC.indexOf(v.chiave) < 0 || V[v.chiave] == null || String(v.campo.value) === String(V[v.chiave])) return;
