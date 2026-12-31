@@ -466,12 +466,16 @@
     $('t-inizio').addEventListener('click', function () { scheda(false); });
     $('t-oggi').addEventListener('click', function () { scheda(true); });
     $('b-piu').addEventListener('click', function () { var o = $('o-piu'), ap = o.hidden; o.hidden = !ap; this.setAttribute('aria-expanded', ap); this.textContent = ap ? 'Nascondi gli altri risultati' : 'Mostra altri risultati'; });
+    // il versamento volontario presuppone il 2%: una spunta trascina l'altra (prima di upd, che ascolta sul contenitore)
+    $('c-vol').addEventListener('input', function () { if (this.checked) $('c-fondo').checked = true; });
+    $('c-fondo').addEventListener('input', function () { if (!this.checked) $('c-vol').checked = false; });
     // Safari può ripristinare i campi dopo l'avvio della pagina, senza avvisare: si ricalcola tutto
     window.addEventListener('pageshow', function () { setTimeout(upd, 0); });
     // campo vuoto: percentuali e importi valgono 0; se manca un dato indispensabile (ruolo, età, anzianità, ore) compaiono i trattini
     function num(id, def) { var x = parseFloat(String($(id).value).replace(',', '.')); return isFinite(x) ? x : def; }
     function upd() {
       $('l-inps0').hidden = !oggi || $('c-inpsstima').checked;
+      if ($('c-vol').checked && !$('c-fondo').checked) $('c-vol').checked = false;
       var ei, ep = Math.round(num('c-pensione', 62)), oreS = Math.max(30, Math.min(100, num('c-ore', 60))), salva;
       if (oggi) {
         var etaA = Math.max(18, Math.min(66, Math.round(num('c-eta', 45)))); ep = Math.max(Math.max(62, etaA + 1), Math.min(67, ep));
@@ -576,10 +580,12 @@
         $('o-effb').textContent = eur(ef.bustaMese);
         $('o-eff0').textContent = eur(ef.accMese);
         var conF = p.fondaereo || p.volFondo;
-        $('r-efff').hidden = $('r-effa').hidden = !conF; $('r-effv').hidden = !p.volFondo;
+        $('r-efff').hidden = $('r-effa').hidden = !conF; $('r-effv').hidden = false; // sempre visibile: 2% senza volontario, 0% senza alcun versamento
+        // 2% e versamento volontario scritti separati; il volontario è arrotondato per difetto, per non superare il limite
+        var ba = p.fondaereo ? P.fLav : 0, vo = Math.floor((ef.aliquota - ba) * 1000 + 1e-6) / 10;
+        $('o-effv').textContent = [ba ? (ba * 100).toLocaleString('it-IT') + '%' : '', vo > 0 ? vo.toLocaleString('it-IT') + '% volontario' : ''].filter(Boolean).join(' + ') || '0%';
         if (conF) {
           $('o-efff').textContent = eur(ef.fondoMese);
-          $('o-effv').textContent = (Math.floor(ef.aliquota * 1000) / 10).toLocaleString('it-IT') + '%';
           $('o-effa').textContent = eur(ef.fuoriMese);
         }
         $('o-eff1').textContent = eur(ef.normale);
